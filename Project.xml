@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
-	<meta title="TH2L Merged" package="online.th2l.merged" version="0.8.0" company="zeelingAQ" />
+	<meta title="TH2L 0.8" package="online.th2l.native08" version="0.8.0" company="zeelingAQ" />
 	<app main="Main" path="bin" file="TH2LMerged" />
 	<window width="1280" height="720" orientation="landscape" fullscreen="true" background="#0E0E14" />
 	<template path="tpl" />
