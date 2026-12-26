@@ -81,8 +81,8 @@ class MenuState extends FlxState {
 	}
 
 	/** 文本：cx 为水平中心（或左边界），baseline 为基线（按字体 ascender 反推 y） */
-	function addText(cx:Float, baseline:Double, size:Double, txt:String, font:String, color:Int = 0xFFFFFFFF,
-			border:Double = 0, borderColor:Int = 0xFF181821, spacing:Double = 0, center:Bool = true):FlxText {
+	function addText(cx:Float, baseline:Float, size:Float, txt:String, font:String, color:Int = 0xFFFFFFFF,
+			border:Float = 0, borderColor:Int = 0xFF181821, spacing:Float = 0, center:Bool = true):FlxText {
 		var px = Std.int(size * S);
 		var f = new FlxText(0, 0, 0, txt, px);
 		var fn = Assets.getFont(FON + font).fontName;
