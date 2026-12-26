@@ -6,19 +6,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  assertions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Install Haxe 4.3.6
         run: |
           set -euo pipefail
           curl -fsSL -o haxe.tar.gz https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-linux64.tar.gz
-          mkdir -p "$HOME/haxe"
-          tar -xzf haxe.tar.gz -C "$HOME/haxe" --strip-components=1
+          mkdir -p "$HOME/haxe" && tar -xzf haxe.tar.gz -C "$HOME/haxe" --strip-components=1
           "$HOME/haxe/haxe" --version
-
       - name: Run assertions
         run: |
           set -euo pipefail
@@ -27,16 +24,69 @@ jobs:
           grep -q "全部通过" test.log
           echo "OK: $(grep -c '\[OK\]' test.log) assertions"
 
-      - name: Package source
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Haxe + Neko
         run: |
           set -euo pipefail
-          mkdir -p dist
-          zip -qr "dist/TH2L-Core-Rewrite.zip" src tests data flixel-adapter refs 0.5-lua README.md LAYOUT.md tests.hxml run.sh
-          cp test.log "dist/test.log"
-          ls -lh dist
+          curl -fsSL -o haxe.tar.gz https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-linux64.tar.gz
+          mkdir -p "$HOME/haxe" && tar -xzf haxe.tar.gz -C "$HOME/haxe" --strip-components=1
+          curl -fsSL -o neko.tar.gz https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-linux64.tar.gz
+          mkdir -p "$HOME/neko" && tar -xzf neko.tar.gz -C "$HOME/neko" --strip-components=1
+          echo "$HOME/haxe" >> $GITHUB_PATH
+          echo "$HOME/neko" >> $GITHUB_PATH
+          export LD_LIBRARY_PATH="$HOME/neko:$LD_LIBRARY_PATH"
+          "$HOME/haxe/haxe" --version
+          "$HOME/neko/neko" -version
 
-      - uses: actions/upload-artifact@v4
+      - name: Install haxelibs
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="$HOME/neko:$LD_LIBRARY_PATH"
+          echo "$HOME/neko" >> $GITHUB_PATH
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.2 --quiet
+          haxelib install flixel 5.6.1 --quiet
+          haxelib list
+
+      - name: Setup Java + Android
+        uses: actions/setup-java@v4
         with:
-          name: th2l-core-rewrite
-          path: dist/*
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure lime for Android
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="$HOME/neko:$LD_LIBRARY_PATH"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          NDK="$(ls -d $SDK/ndk/* 2>/dev/null | sort -V | tail -1)"
+          echo "SDK=$SDK"; echo "NDK=$NDK"
+          haxelib run lime config ANDROID_SDK "$SDK" || true
+          haxelib run lime config ANDROID_NDK "$NDK" || true
+          haxelib run lime config JAVA_HOME "$JAVA_HOME" || true
+          haxelib run lime setup android || true
+
+      - name: Build APK
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="$HOME/neko:$LD_LIBRARY_PATH"
+          haxelib run lime build android -Dandroid -verbose 2>&1 | tail -200
+          find . -name "*.apk" -o -name "*.aab" | head
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: th2l-android
+          path: |
+            bin/**/*.apk
+            bin/**/*.aab
           retention-days: 14
+          if-no-files-found: warn

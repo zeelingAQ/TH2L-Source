@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="TH2L Merged" package="online.th2l.merged" version="0.6.1" company="zeelingAQ" />
+	<app main="Main" path="bin" file="TH2LMerged" />
+	<window width="1280" height="720" orientation="landscape" fullscreen="true" background="#0E0E14" />
+	<source path="app" />
+	<source path="src" />
+	<haxelib name="flixel" />
+	<haxelib name="openfl" />
+	<haxelib name="lime" />
+	<assets path="assets" rename="assets" />
+	<config:android min-sdk-version="21" target-sdk-version="33" />
+</project>
