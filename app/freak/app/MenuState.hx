@@ -332,6 +332,8 @@ class MenuState extends FlxState {
 		for (i in 0...3) addTextC(1100 + i * 74, 58, 21, "0", "audex.ttf", 0xFFFFFFFF, 2);
 
 		// ⑥ 底栏：长条在下、盘在上（素材自带 −12°，勿再旋转）+ 条内居中标签
+		//    底栏前先压一层底部暗化：GL 实测有 (0,620,1280,100) 的遮罩，逐像素反推 alpha≈0.33
+		addBmd(new BitmapData(1280, 100, true, 0xFF000000), 0, 620, 1, 0.33);
 		for (i in 0...BAR_IDS.length) {
 			var x = 149.0 + 200 * i;
 			var bar = addImg(M + "but_menu.png", 205 + 200 * i, 660, 0.625);
