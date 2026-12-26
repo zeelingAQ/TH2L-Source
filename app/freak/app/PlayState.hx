@@ -6,7 +6,7 @@ import flixel.FlxState;
 import flixel.text.FlxText;
 import freak.chart.ChartLoader;
 import freak.chart.SongChart;
-import freak.play.ActiveNote;
+
 import freak.play.Session;
 
 /**
@@ -85,7 +85,7 @@ class PlayState extends FlxState {
 			var sp = noteSprites[i];
 			if (i >= vis.length) sp.visible = false;
 			else {
-				var n:ActiveNote = vis[i];
+				var n = vis[i];
 				sp.visible = true;
 				sp.x = session.scroller.laneX(n.strumline, n.lane, 1);
 				sp.y = session.scroller.yFor(n.data, session.conductor.songPosition);

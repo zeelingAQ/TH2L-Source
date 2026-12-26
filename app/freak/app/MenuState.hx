@@ -15,7 +15,7 @@ import freak.ui.Screen;
 class MenuState extends FlxState {
 	static inline var REF_W = 844.0;
 	static inline var REF_H = 390.0;
-	static inline var SLOTS = [205.0, 292.0, 379.0, 466.0, 552.0, 639.0, 726.0];
+	static var SLOTS:Array<Float> = [205.0, 292.0, 379.0, 466.0, 552.0, 639.0, 726.0];
 
 	var s:Float = 1;
 	var oy:Float = 0;
