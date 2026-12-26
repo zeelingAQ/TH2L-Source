@@ -80,6 +80,78 @@ class MenuState extends FlxState {
 		return s;
 	}
 
+	/** 去色：与静态稿 gray(im, keep) 完全一致（keep=0 全灰，0.10 留一成原色） */
+	function grayBmd(bd:BitmapData, keep:Float):BitmapData {
+		var o = bd.clone();
+		o.lock();
+		var w = o.width, h = o.height;
+		var y = 0;
+		while (y < h) {
+			var x = 0;
+			while (x < w) {
+				var c = o.getPixel32(x, y);
+				var a = (c >>> 24) & 0xFF;
+				if (a != 0) {
+					var r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+					var l = (r + g + b) / 3.0;
+					var nr = Std.int(l * (1 - keep) + r * keep);
+					var ng = Std.int(l * (1 - keep) + g * keep);
+					var nb = Std.int(l * (1 - keep) + b * keep);
+					o.setPixel32(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+				}
+				x++;
+			}
+			y++;
+		}
+		o.unlock();
+		return o;
+	}
+
+	/** 高光提亮：亮度 >100 的像素向白靠拢，峰值 55%（静态稿顶栏白框做法） */
+	function liftBmd(bd:BitmapData):BitmapData {
+		var o = bd.clone();
+		o.lock();
+		var w = o.width, h = o.height;
+		var y = 0;
+		while (y < h) {
+			var x = 0;
+			while (x < w) {
+				var c = o.getPixel32(x, y);
+				var a = (c >>> 24) & 0xFF;
+				if (a != 0) {
+					var r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+					var l = (r + g + b) / 3.0;
+					var t = (l - 100) / 60;
+					if (t < 0) t = 0;
+					if (t > 1) t = 1;
+					var ww = t * 0.55;
+					var nr = Std.int(r * (1 - ww) + 255 * ww);
+					var ng = Std.int(g * (1 - ww) + 255 * ww);
+					var nb = Std.int(b * (1 - ww) + 255 * ww);
+					o.setPixel32(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+				}
+				x++;
+			}
+			y++;
+		}
+		o.unlock();
+		return o;
+	}
+
+	/** 直接贴一张已合成的 BitmapData */
+	function addBmd(bd:BitmapData, x:Float, y:Float, k:Float = 1, alpha:Float = 1):FlxSprite {
+		var s = new FlxSprite();
+		s.loadGraphic(bd);
+		s.antialiasing = true;
+		s.origin.set(0, 0);
+		s.scale.set(S * k, S * k);
+		s.x = x * S;
+		s.y = y * S;
+		s.alpha = alpha;
+		add(s);
+		return s;
+	}
+
 	/** 文本：cx 为水平中心（或左边界），baseline 为基线（按字体 ascender 反推 y） */
 	function addText(cx:Float, baseline:Float, size:Float, txt:String, font:String, color:Int = 0xFFFFFFFF,
 			border:Float = 0, borderColor:Int = 0xFF181821, spacing:Float = 0, center:Bool = true):FlxText {
@@ -217,19 +289,20 @@ class MenuState extends FlxState {
 		hot(1210, 322, 60, 60, "variant:var_sun");
 		hot(1210, 386, 60, 60, "variant:var_cloud");
 
-		// ⑤ 顶栏五键（buttom.png 素材自带 −9.35° 倾角，勿再旋转）+ 货币 + 进度两行
+		// ⑤ 顶栏五键（buttom.png 素材自带 −9.35° 倾角，勿再旋转；组 84×84 中心落在 x+28,38）
 		for (i in 0...TOP_ICONS.length) {
 			var x = [18.0, 85.0, 155.0, 224.0, 292.0][i];
 			var last = (i == TOP_ICONS.length - 1);
 			var k = 0.669;
-			var plate = addImg(M + (last ? "but_orders.png" : "buttom.png"), 0, 0, k);
-			plate.origin.set(plate.width / 2, plate.height / 2);
-			plate.x = (x + 56) * S - plate.width / 2;
-			plate.y = 38 * S - plate.height / 2;
-			var ic = addImg(M + TOP_ICONS[i] + ".png", 0, 0, k);
-			ic.origin.set(ic.width / 2, ic.height / 2);
-			ic.x = (x + 56) * S - ic.width / 2;
-			ic.y = 38 * S - ic.height / 2;
+			var grp = new BitmapData(84, 84, true, 0);
+			var pl = bmd(M + (last ? "but_orders.png" : "buttom.png"));
+			grp.draw(last ? grayBmd(pl, 0.10) : liftBmd(pl));
+			var ic = bmd(M + TOP_ICONS[i] + ".png");
+			grp.draw(last ? grayBmd(ic, 0.0) : ic);
+			var s = addBmd(grp, 0, 0, k);
+			s.origin.set(s.width / 2, s.height / 2);
+			s.x = (x + 28) * S - s.width / 2;
+			s.y = 38 * S - s.height / 2;
 			hot(x, 10, 56, 56, "top:" + TOP_ICONS[i]);
 		}
 		for (i in 0...3) addImg(IMG + "menu/" + ["coins.png", "keys.png", "cds.png"][i], 1041 + i * 74, 10, 0.668);
@@ -244,8 +317,9 @@ class MenuState extends FlxState {
 			var x = 149.0 + 200 * i;
 			var bar = addImg(M + "but_menu.png", 205 + 200 * i, 660, 0.625);
 			bar.scale.y *= 1.04;
-			addImg(M + "menu_" + BAR_IDS[i] + ".png", x, 650, 0.67);
-			addImg(M + BAR_ICONS[i] + ".png", x + 17, 650 + 17, 0.62);
+			// 盘与图标都去色（Awards 留 62% 原色，其余留 10%），图标缩到 82/99 后落在盘内 (8,8)
+			addBmd(grayBmd(bmd(M + "menu_" + BAR_IDS[i] + ".png"), BAR_IDS[i] == "awards" ? 0.62 : 0.10), x, 650, 0.67);
+			addBmd(grayBmd(bmd(M + BAR_ICONS[i] + ".png"), 0.0), x + 8 * 0.67, 650 + 8 * 0.67, 0.67 * 82 / 99);
 			barTexts.push(addTextL(268 + 200 * i, 691, 23, BAR_LABELS[i], "right.ttf", 0xFF9696A1, 0, 0, 0.4));
 			hot(149 + 200 * i, 645, 200, 74, "bar:" + BAR_IDS[i]);
 		}
