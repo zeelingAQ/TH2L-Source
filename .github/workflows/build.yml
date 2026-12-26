@@ -47,6 +47,14 @@ jobs:
           echo "$HOME/neko" >> $GITHUB_PATH
           echo "HAXE_STD_PATH=$HOME/haxe/std" >> $GITHUB_ENV
           echo "LD_LIBRARY_PATH=$HOME/neko" >> $GITHUB_ENV
+          # Gradle 7.4.2(AGP) 只支持到 JDK 17，runner 默认 JDK 是 25 会报 class major 69
+          if [ -n "${JAVA_HOME_17_X64:-}" ]; then
+            echo "JAVA_HOME=$JAVA_HOME_17_X64" >> $GITHUB_ENV
+          else
+            sudo apt-get -qq update && sudo apt-get -qq install -y openjdk-17-jdk-headless
+            echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> $GITHUB_ENV
+          fi
+          "$JAVA_HOME_17_X64/bin/java" -version 2>&1 | head -1 || true
           ls "$HOME/neko" | head
           "$HOME/haxe/haxe" --version
 
