@@ -42,12 +42,12 @@ class MenuState extends FlxState {
 	static var TOP_ICONS = ["ico_set", "ico_donate", "ico_help", "ico_netplay", "ico_orders"];
 	static var TOP_ANGLES = [-3.0, -2.0, 2.0, -3.0, 3.0];
 
-	static var CHARS = [
+	static var CHARS:Array<Dynamic> = [
 		{frame: "seiko0000", plateY: 439.0, headY: 430.0},
 		{frame: "bf0000", plateY: 529.0, headY: 520.0}
 	];
 
-	static var SONG_CARDS = [
+	static var SONG_CARDS:Array<Dynamic> = [
 		{img: "erazor", x: 748.0, y: 306.0, w: 0.67, song: "bf-erazor"},
 		{img: "locked", x: 803.0, y: 440.0, w: 0.657, song: null},
 		{img: "locked", x: 803.0, y: 573.0, w: 0.657, song: null}
@@ -65,7 +65,7 @@ class MenuState extends FlxState {
 	inline function bmd(p:String):BitmapData return Assets.getBitmapData(p);
 	inline function snd(p:String):Dynamic return Assets.getSound(p);
 
-	function addImg(path:String, x:Float, y:Float, k:Float = 1, angle:Float = 0, add:Bool = false, alpha:Float = 1):FlxSprite {
+	function addImg(path:String, x:Float, y:Float, k:Float = 1, angle:Float = 0, additive:Bool = false, alpha:Float = 1):FlxSprite {
 		var s = new FlxSprite();
 		s.loadGraphic(bmd(path));
 		s.antialiasing = true;
@@ -75,7 +75,7 @@ class MenuState extends FlxState {
 		s.y = y * S;
 		s.angle = angle;
 		s.alpha = alpha;
-		if (add) s.blend = BlendMode.ADD;
+		if (additive) s.blend = BlendMode.ADD;
 		add(s);
 		return s;
 	}
@@ -93,7 +93,6 @@ class MenuState extends FlxState {
 			f.borderSize = border * S;
 			f.borderColor = borderColor;
 		}
-		if (spacing != 0) f.letterSpacing = spacing * S;
 		f.antialiasing = true;
 		f.updateHitbox();
 		f.x = center ? (cx * S - f.width / 2) : cx * S;
@@ -162,7 +161,7 @@ class MenuState extends FlxState {
 		Input.init();
 
 		// 渲染面 = 屏幕物理像素（NO_SCALE + 把游戏尺寸改成 stage 尺寸），S = 屏高/720
-		FlxG.scaleMode = StageScaleMode.NO_SCALE;
+		FlxG.scaleMode = new flixel.system.scaleModes.StageSizeScaleMode();
 		var sw = Std.int(FlxG.stage.stageWidth), sh = Std.int(FlxG.stage.stageHeight);
 		if (sw > 0 && sh > 0 && (Std.int(FlxG.width) != sw || Std.int(FlxG.height) != sh)) FlxG.resizeGame(sw, sh);
 		S = FlxG.height / BH;
@@ -172,10 +171,10 @@ class MenuState extends FlxState {
 
 		// 主菜单 BGM = Sunlight Blessing（0.6 实际播放曲）
 		FlxG.sound.playMusic(snd(MUS + "Sunlight Blessing.ogg"), 0.75, true);
-		FlxG.stage.addEventListener(Event.RESIZE, onResize);
+		FlxG.stage.addEventListener(Event.RESIZE, onStageResize);
 	}
 
-	function onResize(e:Event):Void {
+	function onStageResize(e:Event):Void {
 		if (!ready) return;
 		var sw = Std.int(FlxG.stage.stageWidth), sh = Std.int(FlxG.stage.stageHeight);
 		if (sw <= 0 || sh <= 0) return;
@@ -183,7 +182,7 @@ class MenuState extends FlxState {
 		if (Math.abs(ns - S) < 0.01) return;
 		S = ns;
 		FlxG.resizeGame(sw, sh);
-		removeAll();
+		clear();
 		bump = [];
 		bumpId = [];
 		barTexts = [];
@@ -251,7 +250,6 @@ class MenuState extends FlxState {
 		addText(642, 58, 36, "0.0%", "vipna.otf", 0xFFFFFFFF, 0, 0xFF181821, 0, true);
 		// 货币数字：0.6 实际字体 audex 21；$ 与三个 0 分开落点
 		var dollar = addTextC(1086.5, 57, 21, "$", "audex.ttf", 0xFFFFFFFF, 2);
-		dollar.letterSpacing = 0;
 		for (i in 0...3) addTextC(1100 + i * 74, 58, 21, "0", "audex.ttf", 0xFFFFFFFF, 2);
 
 		// ⑥ 底栏：长条在下、盘在上（素材自带 −12°，勿再旋转）+ 条内居中标签
@@ -333,7 +331,7 @@ class MenuState extends FlxState {
 				case "mod": FlxG.switchState(new ModuleState("modules"));
 				case "arena": FlxG.switchState(new ModuleState("arena"));
 				case "awards": FlxG.switchState(new ModuleState("awards"));
-				default:
+				default: null;
 			}
 		} else if (StringTools.startsWith(id, "song:")) {
 			playSfx("click");
