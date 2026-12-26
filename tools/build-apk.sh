@@ -8,6 +8,7 @@ PLAT="$(ls -d "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)"
 echo "build-tools=$BT"; echo "android.jar=$PLAT"
 
 cd "$ROOT"
+mkdir -p "$ROOT/dist"
 haxelib run lime build html5 -debug
 
 rm -rf build/apk && mkdir -p build/apk/assets build/apk/classes build/apk/dex
