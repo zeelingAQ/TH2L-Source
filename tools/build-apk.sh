@@ -19,7 +19,7 @@ cp tools/android/MainActivity.java build/apk/src/online/th2l/merged/
 
 cd build/apk
 "$BT/aapt2" link -o base.apk -I "$PLAT" --manifest AndroidManifest.xml -A assets \
-  --min-sdk-version 21 --target-sdk-version 33 --version-code 1 --version-name 0.6.1
+  --min-sdk-version 21 --target-sdk-version 33 --version-code 1 --version-name 0.6.2
 javac -source 8 -target 8 -nowarn -bootclasspath "$PLAT" -d classes src/online/th2l/merged/MainActivity.java
 "$BT/d8" --lib "$PLAT" --min-api 21 --output dex $(find classes -name '*.class')
 python3 - <<'PY'
@@ -35,6 +35,6 @@ if [ ! -f "$ROOT/debug.keystore" ]; then
     -dname "CN=Android Debug,O=Android,C=US"
 fi
 "$BT/apksigner" sign --ks "$ROOT/debug.keystore" --ks-pass pass:android --key-pass pass:android \
-  --out "$ROOT/dist/TH2L-Merged-0.6.1.apk" aligned.apk
-"$BT/apksigner" verify --print-certs "$ROOT/dist/TH2L-Merged-0.6.1.apk" | head -3
-ls -lh "$ROOT/dist/TH2L-Merged-0.6.1.apk"
+  --out "$ROOT/dist/TH2L-Merged-0.6.2.apk" aligned.apk
+"$BT/apksigner" verify --print-certs "$ROOT/dist/TH2L-Merged-0.6.2.apk" | head -3
+ls -lh "$ROOT/dist/TH2L-Merged-0.6.2.apk"

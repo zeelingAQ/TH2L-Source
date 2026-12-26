@@ -1,5 +1,9 @@
+bin/
+obj/
+temp/
+dist/*.apk
+dist/*.aab
+dist/*.idsig
+debug.keystore
 haxe-4.3.6/
-dist/
-*.zip
-test.log
-.DS_Store
+*.log

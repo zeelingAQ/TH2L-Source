@@ -4,59 +4,100 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.text.FlxText;
+import openfl.display.BitmapData;
+import openfl.utils.Assets;
 import freak.chart.ChartLoader;
 import freak.chart.SongChart;
-
 import freak.play.Session;
 
 /**
- * 打歌：用真实 0.6 谱面（Erazor，154bpm，276 音符）驱动 Session / NoteScroller / FreakConductor。
- * 判定线在 y=600 上滚；音频用 assets/music/inst.ogg，时间轴取音频播放位置。
+ * 打歌：真实 0.6 谱面（Erazor / 154 BPM / 276 音符 / 439 事件 / 3 段变速）。
+ * 舞台背景取 0.6 images/stages/limestreet/day，判定线与音符用 0.6 ui/note.png 分轨染色。
  */
 class PlayState extends FlxState {
-	static var LANE_COLORS = [0xFFC24B99, 0xFF00C8D7, 0xFF12C21A, 0xFFD63A3F];
+	static var LANE_COLORS:Array<Int> = [0xFFC24B99, 0xFF00C8D7, 0xFF12C21A, 0xFFD63A3F];
 	static inline var STRUM_Y = 600.0;
 
 	var chart:SongChart;
 	var session:Session;
 	var noteSprites:Array<FlxSprite> = [];
-	var receptors:Array<FlxSprite> = [];
 	var hud:FlxText;
 	var rating:FlxText;
+	var comboText:FlxText;
 	var started:Bool = false;
 	var startDelay:Float = 0;
 
 	public function new() super();
 
+	function img(n:String):BitmapData return Assets.getBitmapData("assets/menu/" + n + ".png");
+
 	override public function create():Void {
 		super.create();
 		FlxG.camera.bgColor = 0xFF101018;
-		chart = ChartLoader.loadNative(openfl.utils.Assets.getText("assets/charts/bf-erazor.json"));
+		Input.init();
+
+		var sky = new FlxSprite();
+		sky.loadGraphic(img("stage/sky"));
+		sky.origin.set(0, 0);
+		var k = FlxG.width / sky.width;
+		sky.scale.set(k, k);
+		sky.alpha = 0.95;
+		add(sky);
+
+		var bd = new FlxSprite();
+		bd.loadGraphic(img("stage/builds0"));
+		bd.origin.set(0, 0);
+		bd.scale.set(k, k);
+		bd.y = FlxG.height - bd.height - 40;
+		add(bd);
+
+		var fr = new FlxSprite();
+		fr.loadGraphic(img("stage/front"));
+		fr.origin.set(0, 0);
+		fr.scale.set(k, k);
+		fr.y = FlxG.height - fr.height;
+		add(fr);
+
+		var dark = new FlxSprite(0, 0);
+		dark.makeGraphic(FlxG.width, FlxG.height, 0x66000000);
+		add(dark);
+
+		chart = ChartLoader.loadNative(Assets.getText("assets/charts/bf-erazor.json"));
 		session = new Session(chart, false);
 		session.scroller.strumY = STRUM_Y;
-		session.scroller.laneWidth = 96;
+		session.scroller.laneWidth = 112;
 
-		var lanes = 4;
-		for (l in 0...lanes) {
-			var r = new FlxSprite(session.scroller.laneX(0, l, 1));
-			r.y = STRUM_Y;
-			r.makeGraphic(92, 18, LANE_COLORS[l]);
-			r.alpha = 0.35;
+		for (l in 0...4) {
+			var r = new FlxSprite(0, 0);
+			r.loadGraphic(img("notes/note"));
+			r.setGraphicSize(96, 96);
+			r.updateHitbox();
+			r.x = session.scroller.laneX(0, l, 1) + 8;
+			r.y = STRUM_Y - 48;
+			r.color = LANE_COLORS[l];
+			r.alpha = 0.28;
 			add(r);
-			receptors.push(r);
 		}
 
-		hud = new FlxText(16, 12, 900, chart.meta.title + "  ·  " + chart.bpm + " BPM  ·  " + Std.string(chart.notes.length) + " notes", 16);
+		hud = new FlxText(16, 10, 1240, "", 16);
 		hud.color = 0xFFEDEDF4;
 		add(hud);
 
-		rating = new FlxText(16, 40, 900, "READY — 点击屏幕开始", 14);
+		comboText = new FlxText(0, 150, FlxG.width, "", 64);
+		comboText.color = 0xFFFFFFFF;
+		comboText.alignment = "center";
+		add(comboText);
+
+		rating = new FlxText(0, 300, FlxG.width, "READY — 点击屏幕开始", 22);
 		rating.color = 0xFFFFC85A;
+		rating.alignment = "center";
 		add(rating);
 
-		for (i in 0...90) {
-			var sp = new FlxSprite(0, -100);
-			sp.makeGraphic(90, 16, 0xFFFFFFFF);
+		for (i in 0...120) {
+			var sp = new FlxSprite(0, -200);
+			sp.loadGraphic(img("notes/note"));
+			sp.setGraphicSize(88, 88);
+			sp.updateHitbox();
 			sp.visible = false;
 			add(sp);
 			noteSprites.push(sp);
@@ -68,7 +109,8 @@ class PlayState extends FlxState {
 
 		if (!started) {
 			startDelay += elapsed;
-			if (startDelay > 0.35 && (FlxG.mouse.justPressed || FlxG.keys.justPressed.SPACE || FlxG.keys.justPressed.ENTER)) {
+			hud.text = chart.meta.title + "  ·  " + chart.bpm + " BPM  ·  " + Std.string(chart.notes.length) + " notes  ·  " + Std.string(chart.events.length) + " events";
+			if (startDelay > 0.4 && (Input.take() || FlxG.keys.justPressed.SPACE || FlxG.keys.justPressed.ENTER)) {
 				started = true;
 				FlxG.sound.playMusic("assets/music/inst.ogg", 0.9);
 				rating.text = "";
@@ -79,7 +121,6 @@ class PlayState extends FlxState {
 		var pos:Float = (FlxG.sound.music != null && FlxG.sound.music.playing) ? FlxG.sound.music.time : 0;
 		session.update(pos);
 
-		// 渲染可视音符
 		var vis = session.visibleNotes();
 		for (i in 0...noteSprites.length) {
 			var sp = noteSprites[i];
@@ -87,29 +128,29 @@ class PlayState extends FlxState {
 			else {
 				var n = vis[i];
 				sp.visible = true;
-				sp.x = session.scroller.laneX(n.strumline, n.lane, 1);
-				sp.y = session.scroller.yFor(n.data, session.conductor.songPosition);
+				sp.x = session.scroller.laneX(n.strumline, n.lane, 1) + 12;
+				sp.y = session.scroller.yFor(n.data, session.conductor.songPosition) - 44;
 				sp.color = LANE_COLORS[n.lane % 4];
 			}
 		}
 
-		// 触控：屏幕分四列，按下判该 lane
-		if (FlxG.mouse.justPressed) {
-			var lane = Std.int(FlxG.mouse.x / (FlxG.width / 4));
+		if (Input.take()) {
+			var lane = Std.int(Input.x / (FlxG.width / 4));
 			if (lane < 0) lane = 0;
 			if (lane > 3) lane = 3;
 			var hit = session.press(0, lane);
-			if (hit != null) rating.text = hit.rating.toUpperCase() + "  (+" + Std.string(session.stats.score) + ")";
-			else rating.text = "MISS CLICK";
+			rating.text = (hit != null) ? hit.rating.toUpperCase() + "  +" + Std.string(session.stats.score) : "MISS";
 		}
 
-		hud.text = chart.meta.title + "   score " + Std.string(session.stats.score) + "   combo " + Std.string(session.stats.combo)
-			+ "   acc " + Std.string(Math.round(session.accuracy() * 10000) / 100) + "%   miss " + Std.string(session.stats.miss);
+		comboText.text = session.stats.combo > 2 ? Std.string(session.stats.combo) : "";
+		hud.text = chart.meta.title + "   SCORE " + Std.string(session.stats.score)
+			+ "   ACC " + Std.string(Math.round(session.accuracy() * 10000) / 100) + "%"
+			+ "   MISS " + Std.string(session.stats.miss) + "   MAXCOMBO " + Std.string(session.stats.maxCombo);
 
 		if (session.finished) {
-			FlxG.sound.music.stop();
-			rating.text = "FINISHED — 点击回到主菜单";
-			if (FlxG.mouse.justPressed) FlxG.switchState(new MenuState());
+			if (FlxG.sound.music != null && FlxG.sound.music.playing) FlxG.sound.music.stop();
+			rating.text = "FINISHED  SCORE " + Std.string(session.stats.score) + "   点击回主菜单";
+			if (Input.take()) FlxG.switchState(new MenuState());
 		}
 	}
 }
