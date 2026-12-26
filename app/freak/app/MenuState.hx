@@ -264,10 +264,12 @@ class MenuState extends FlxState {
 	function onStageResize(e:Event):Void {}
 
 	function build():Void {
-		// ① 背景：day_bg(1280×570) y=75 + day_x1 向右补宽 + 0.6 反解太阳层（普通 alpha 叠加，不用 ADD）
+		// ① 背景：day_bg(1280×570) y=75 + day_x1 向右补宽
+		//    太阳层：GL 顶点实测 = day_sunx1.png(966×966) 画成 1112.2×1112.2 @(483.9,-193.1)，k=1.1513
+		//    （此前误用 0.5 版 sun_layer_06.png 整屏铺，素材与位姿都错，普通 alpha 叠加）
 		addImg(M + "bg/day_bg.png", 0, 75);
 		addImg(M + "bg/day_x1.png", 1280, 75);
-		addImg(M + "bg/sun_layer_06.png", 0, 0);
+		addImg(M + "bg/day_sunx1.png", 483.9, -193.1, 1.1513);
 
 		// ② Mia idle：mei.png 是两帧横拼图集(1986×767)，必须按 xml 取单帧，否则会出现两个 Mia
 		//    静态稿：aframe('idle0000') @(-15,-12) 0.93 + eyes 'idle0002' 同位置叠眼睛
