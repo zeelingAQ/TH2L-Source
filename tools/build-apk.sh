@@ -3,8 +3,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SDK="${ANDROID_SDK_ROOT:?need ANDROID_SDK_ROOT}"
-BT="$SDK/build-tools/33.0.2"
-PLAT="$(ls -d $SDK/platforms/android-*/android.jar | head -1)"
+BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+PLAT="$(ls -d "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)"
+echo "build-tools=$BT"; echo "android.jar=$PLAT"
 
 cd "$ROOT"
 haxelib run lime build html5 -debug
