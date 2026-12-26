@@ -1,0 +1,6 @@
+{
+	"format": 1,
+	"events": [
+		{"id": "basicHit", "title": "Basic Hit", "color": "FBFF9A", "sound": "warns/basic", "params": []}
+	]
+}

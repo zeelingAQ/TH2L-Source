@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="mei.png">
+<SubTexture name="1mode0000" x="0" y="0" width="122" height="122" frameX="0" frameY="0" frameWidth="122" frameHeight="122" />
+<SubTexture name="2mode0000" x="122" y="0" width="122" height="122" frameX="0" frameY="0" frameWidth="122" frameHeight="122" />
+<SubTexture name="3mode0000" x="0" y="122" width="122" height="122" frameX="0" frameY="0" frameWidth="122" frameHeight="122" />
+</TextureAtlas>

@@ -1,0 +1,147 @@
+{
+	"format": "Lines: '# ' title, '## ' heading, '- ' bullet, 'Key | text' shortcut row, [[Key]] inline key, **bold**. Empty line = gap.",
+	"topics": [
+		{
+			"id": "start",
+			"title": "Getting started",
+			"body": [
+				"# Getting started",
+				"The note skin editor changes assets/ui/noteSkins/config.json: the main skin, named skins, note types and per-song skins. Open it from a script with [[state:change('noteskineditor')]]. [[Esc]] goes back.",
+				"",
+				"## Where things are",
+				"- **Top bar**: File, Edit, View, Preview and Help menus. On the right: the problem count (click it for the list) and **Playtest**.",
+				"- **Outline**, a small window you can drag anywhere, shown only in Pose mode: Skin, Receptor (Static, Pressed, Confirm), Note (Position, Look), Hold, Splash, Cover. Pick one and the editor goes there: receptor states and note position open Pose, Hold, Splash and Cover open their tab and play on the lanes. **missing** in yellow means the atlas lacks that receptor animation. Its close button or View › Outline hides it.",
+				"- **Panel** on the right: the tabs Skin, Notes, Holds and Effects. **Editing** at the top picks what you change. In Pose mode only the **Pose** tab is shown.",
+				"- **View** in the middle: a looping pattern of notes plays on the receptors, with a dotted box and a centre mark on each lane.",
+				"- **Bottom bar**: what you edit, zoom, scroll speed, play / pause and playback speed.",
+				"- Hover any field or button for a short explanation.",
+				"",
+				"## First steps",
+				"- Pick an atlas in Skin. Check the problem count in the top bar.",
+				"- Click a receptor for Pose mode, double-click it and line up pressed and confirm with the static receptor.",
+				"- [[T]] plays a short chart with the skin. [[Ctrl+S]] saves."
+			]
+		},
+		{
+			"id": "targets",
+			"title": "Skins, note types and songs",
+			"body": [
+				"# Skins, note types and songs",
+				"**Editing** picks one of these. Every field you leave alone comes from the main skin.",
+				"- **Main skin**: what every chart uses.",
+				"- **Skin**: a whole skin a script or a chart can switch to.",
+				"- **Note type**: how notes of one chart note type look. Receptor fields and Lane spacing are hidden here: note types don't change receptors.",
+				"- **Song**: changes for one song only.",
+				"New, Rename and Delete sit under Editing and in the Edit menu. [[Ctrl+Z]] brings back a deleted one."
+			]
+		},
+		{
+			"id": "view",
+			"title": "Preview",
+			"body": [
+				"# Preview",
+				"Changes show at once, without restarting the pattern.",
+				"The **Notes** and **Holds** tabs open as a **Still** frame instead of the moving pattern. Notes: one row sits right on the receptors as at the moment of a hit, the next rows are 1, 2 and 3 beats away. Holds: a hold of 3, 3, 1.5 and 0.5 beats on each lane. [[Space]] or **Play** starts the pattern, **Still** in the bottom bar brings the frame back.",
+				"Space | play or pause",
+				"Wheel | zoom",
+				"Shift+Wheel | scrub while paused",
+				"Left / Right | scrub while paused, Shift for bigger steps",
+				"Drag | pan the view (right or middle button anywhere but on a receptor)",
+				"R | reset zoom and pan",
+				"D F J K | press the receptors",
+				"Q / E | slower / faster scroll",
+				"1 2 3 4 | playback 0.25x to 2x",
+				"B | downscroll",
+				"O | opponent side",
+				"G | lane boxes and centres",
+				"",
+				"## Preview menu",
+				"**Splash on the lanes**, **Hold cover on the lanes** and **Long hold on the lanes** send that effect on every lane, or on the lane picked in Pose mode. **Hold length** sets how long the hold and the cover last. None of this is saved."
+			]
+		},
+		{
+			"id": "pose",
+			"title": "Pose mode and offsets",
+			"body": [
+				"# Pose mode and offsets",
+				"Click a receptor (or [[P]]) to freeze the receptors on one frame so offsets can be set by eye. The panel shows only the **Pose** tab until you leave with [[Esc]].",
+				"",
+				"## Picking a lane",
+				"- Click a receptor to edit only that lane. [[Tab]] cycles All lanes, Left, Down, Up, Right.",
+				"- Double-click a receptor to edit it alone: the view zooms in, centers it on the stage and hides the other lanes. [[Tab]] moves to the next lane, [[Esc]] shows every lane again.",
+				"",
+				"## Pose tab",
+				"- Pick the state in **Outline** (Static, Pressed, Confirm, Note Position) or with keys [[1]] to [[4]]. The line under the title shows the animation tag, fps, loop and frame. **missing** in yellow means the atlas has no such animation.",
+				"- **Applies to**: All lanes moves every lane together, This lane only the picked one.",
+				"- **Offset X / Y**: type or step it. Or drag the receptor in the view, or use the arrows: [[Shift]] x10, [[Alt]] x0.25. One drag is one [[Ctrl+Z]].",
+				"- **Auto-align to static** measures the visible pixels of the first frame and centres them on the static receptor, per lane. **Reset** goes back to 0, 0.",
+				"",
+				"## Scale",
+				"- **Scale** sizes this state on top of the skin scale, for all lanes or the picked one. It grows from the centre, so the offset stays put. [[-]] and [[=]] change it, [[Shift]] for small steps. The line under it shows the all-lanes value and the final size.",
+				"- **Match static size** measures the visible pixels and sizes this state like the static receptor. **Reset scale** goes back to 1.",
+				"",
+				"## Right-click a receptor",
+				"Opens a menu for that lane (outside Pose it turns Pose on first):",
+				"- **Copy offset and scale** ([[Ctrl+C]]) remembers them, **Paste offset and scale** ([[Ctrl+V]]) puts them into the current state and lane. The last line of the Pose tab shows what is copied.",
+				"- **Copy to ...** gives another state the same offsets and scale, every lane, in one click.",
+				"- **Auto-align to static**, **Match static size**, **Same on all lanes** (every lane gets this lane's offset and scale), **Mirror to ...** (X flipped), **Reset** (offset and scale).",
+				"- **Only this lane** / **Show every lane**.",
+				"",
+				"## Frame and view",
+				"- [[[]] and [[]]] step frames, [[Space]] plays the animation once.",
+				"- In the **View** menu: **Onion** shows the static receptor faded under pressed and confirm. **Pivot and lane boxes** draws the lane boxes ([[G]]). **All states side by side** shows the other states in rows.",
+				"",
+				"## How lanes are saved",
+				"The offset of all lanes is staticOffset, pressedOffset, confirmOffset or noteOffset. A lane with its own offset is saved in staticOffsets, pressedOffsets, confirmOffsets or noteOffsets, a list of four pairs that replaces the all-lanes value. Moving all lanes moves those along.",
+				"Downscroll has its own offsets. Press [[B]]: every offset you set from then on (receptors, notes and holds) goes into the downscroll set, saved under downscroll in the skin. Until you change one, downscroll uses the upscroll value. The Pose title says downscroll while you edit it.",
+				"Scale works the same way: staticScale, pressedScale, confirmScale and noteSize for all lanes, staticScales, pressedScales, confirmScales and noteSizes for one value per lane. A scale of 1 is not written."
+			]
+		},
+		{
+			"id": "effects",
+			"title": "Splashes and hold covers",
+			"body": [
+				"# Splashes and hold covers",
+				"Effects tab. Turn the effect on, pick its atlas, then its animations.",
+				"- **Pick from the atlas** opens the frames of the atlas. Click an animation to use it.",
+				"- When every lane has the same animation with a lane word in it, the name is saved with {dir} (left, down, up, right) or {color} (Purple, Blue, Green, Red). Otherwise a list of four names is saved.",
+				"- **Per lane** offsets move the effect on one lane. **Animation offsets** move start, loop or end of a cover.",
+				"- **Preview › Splash on the lanes** and **Hold cover on the lanes** play them on the receptors."
+			]
+		},
+		{
+			"id": "problems",
+			"title": "Problems",
+			"body": [
+				"# Problems",
+				"The top bar counts what is wrong with the skin. Click it, or Edit › Problems, for the list:",
+				"- animations missing from the atlas, per lane",
+				"- images that are not found",
+				"- a pixel grid image that does not divide into its cells",
+				"- splash and cover animations that are not in their atlas, per lane",
+				"- a lane spacing smaller than the receptor"
+			]
+		},
+		{
+			"id": "import",
+			"title": "Import, export, playtest",
+			"body": [
+				"# Import, export, playtest",
+				"## Import (File › Import)",
+				"- **Psych Engine** and **Codename Engine** note skins: pick the png, its xml must sit next to it. Both are copied into assets/ui/noteSkins and a new skin is made.",
+				"- **Psych Engine splashes**: pick the json, its png and xml must sit next to it. The splash settings of what you edit are filled in.",
+				"- **V-Slice note style**: pick the json from data/notestyles. The atlas is found from its assetPath, the animation names are renamed to the ones this engine uses. Holds use separate images in V-Slice: set Hold piece and Hold end afterwards.",
+				"- **Exported json**: a skin saved with Export.",
+				"",
+				"## Export",
+				"File › Export saves what you edit as its own json.",
+				"",
+				"## Playtest",
+				"[[T]] plays a short built-in chart with the skin, both sides. [[Esc]] comes back. Note types are tested with every note of that type.",
+				"",
+				"## Saving",
+				"[[Ctrl+S]] writes config.json. If the file has comments, the first [[Ctrl+S]] warns that they will be dropped; the second saves."
+			]
+		}
+	]
+}

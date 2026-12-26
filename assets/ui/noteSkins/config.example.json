@@ -1,0 +1,39 @@
+{
+	"image": "NOTE_assets_",
+	"scale": 0.68,
+	"antialiasing": true,
+	"staticOffset": [0, 0],
+	"pressedOffset": [0, 0],
+	"confirmOffset": [0, 0],
+	"noteOffset": [0, 0],
+
+	"notes": "shared/arrow",
+	"noteAngles": [0, 90, 270, 180],
+	"holdBody":   "shared/holdPiece",
+	"holdEnd":    "shared/holdEnd",
+	"holdScaleX": 0.9,
+
+	"receptor": "shared/receptor",
+	"pressed":  "shared/receptorPressed",
+	"confirm":  "shared/receptorConfirm",
+
+	"noteTypes": {
+		"Hurt Note": {
+			"notes":    ["hurt/left", "hurt/down", "hurt/up", "hurt/right"],
+			"holdBody": "hurt/hold",
+			"holdEnd":  "hurt/holdEnd",
+			"scale":    0.72
+		},
+		"Gold Note": {
+			"notes":      "gold/arrow",
+			"noteAngles": [0, 90, 270, 180],
+			"scale":      0.8
+		}
+	},
+
+	"songs": {
+		"test": {
+			"scale": 0.6
+		}
+	}
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="box.png">
+<SubTexture name="box0000" x="0" y="0" width="210" height="60" frameX="0" frameY="0" frameWidth="210" frameHeight="60" />
+<SubTexture name="false0000" x="0" y="60" width="210" height="60" frameX="0" frameY="0" frameWidth="210" frameHeight="60" />
+<SubTexture name="list0000" x="0" y="120" width="210" height="60" frameX="0" frameY="0" frameWidth="210" frameHeight="60" />
+<SubTexture name="true0000" x="210" y="0" width="210" height="60" frameX="0" frameY="0" frameWidth="210" frameHeight="60" />
+</TextureAtlas>

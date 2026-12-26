@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="coconut.png">
+<SubTexture name="idle0000" x="1075" y="0" width="558" height="591" frameX="-281" frameY="-59" frameWidth="1550" frameHeight="650" />
+<SubTexture name="idle0001" x="0" y="628" width="557" height="591" frameX="-281" frameY="-59" frameWidth="1550" frameHeight="650" />
+<SubTexture name="hold0000" x="1633" y="0" width="703" height="584" frameX="-15" frameY="-66" frameWidth="1550" frameHeight="650" />
+<SubTexture name="hold0001" x="557" y="628" width="725" height="589" frameX="-2" frameY="-61" frameWidth="1550" frameHeight="650" />
+<SubTexture name="attack0000" x="593" y="1219" width="1487" height="551" frameX="-33" frameY="-99" frameWidth="1550" frameHeight="650" />
+<SubTexture name="attack0001" x="2336" y="0" width="1261" height="465" frameX="-227" frameY="-185" frameWidth="1550" frameHeight="650" />
+<SubTexture name="attack0002" x="2336" y="1345" width="1179" height="391" frameX="-313" frameY="-259" frameWidth="1550" frameHeight="650" />
+<SubTexture name="0dir0000" x="0" y="1219" width="593" height="563" frameX="-127" frameY="-87" frameWidth="1550" frameHeight="650" />
+<SubTexture name="0dir0001" x="1633" y="584" width="588" height="569" frameX="-138" frameY="-81" frameWidth="1550" frameHeight="650" />
+<SubTexture name="3dir0000" x="683" y="1782" width="705" height="546" frameX="-395" frameY="-104" frameWidth="1550" frameHeight="650" />
+<SubTexture name="3dir0001" x="0" y="1782" width="683" height="550" frameX="-398" frameY="-100" frameWidth="1550" frameHeight="650" />
+<SubTexture name="1dir0000" x="2336" y="910" width="738" height="435" frameX="-235" frameY="-215" frameWidth="1550" frameHeight="650" />
+<SubTexture name="1dir0001" x="2336" y="465" width="728" height="445" frameX="-240" frameY="-205" frameWidth="1550" frameHeight="650" />
+<SubTexture name="2dir0000" x="0" y="0" width="529" height="628" frameX="-302" frameY="-22" frameWidth="1550" frameHeight="650" />
+<SubTexture name="2dir0001" x="529" y="0" width="546" height="619" frameX="-293" frameY="-31" frameWidth="1550" frameHeight="650" />
+</TextureAtlas>

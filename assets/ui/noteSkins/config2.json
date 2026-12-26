@@ -1,0 +1,19 @@
+{
+	"image": "NOTE_assets_",
+	"scale": 0.7,
+	"antialiasing": true,
+	"staticOffset": [0, 0],
+	"pressedOffset": [0, 0],
+	"confirmOffset": [0, 0],
+	"noteOffset": [0, 0],
+	"songs": {
+		"test": {
+			"image": "NOTE_assets_",
+			"scale": 0.7,
+			"staticOffset": [0, 0],
+			"pressedOffset": [0, 0],
+			"confirmOffset": [0, 0],
+			"noteOffset": [0, 0]
+		}
+	}
+}

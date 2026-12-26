@@ -1,0 +1,15 @@
+{
+	"format": 1,
+	"events": [
+		{
+			"id": "zoom",
+			"title": "Zoom (Old)",
+			"description": "Use the New One!",
+			"color": "666F84",
+			"params": [
+				{"key": "value1", "label": "Zoom (Default 1.1)", "type": "text", "defaultVal": "1.2"},
+				{"key": "value2", "label": "Time", "type": "text", "defaultVal": "2"}
+			]
+		}
+	]
+}

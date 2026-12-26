@@ -11,13 +11,15 @@ import freak.chart.SongChart;
 import freak.play.Session;
 
 /**
- * 打歌：真实 0.6 谱面（Erazor / 154 BPM / 276 音符 / 439 事件 / 3 段变速）。
- * 舞台背景取 0.6 images/stages/limestreet/day，判定线与音符用 0.6 ui/note.png 分轨染色。
+ * 打歌：真正的 0.6 谱面 + 0.6 音频 + 0.6 舞台与音符贴图。
+ * 工程内置完整 0.6 素材树（charts / audio / images / ui / fonts / lang / data），
+ * 每首歌从 assets/charts/<id>/<id>.json 与 assets/audio/music/<id>/inst.ogg 读。
  */
 class PlayState extends FlxState {
 	static var LANE_COLORS:Array<Int> = [0xFFC24B99, 0xFF00C8D7, 0xFF12C21A, 0xFFD63A3F];
 	static inline var STRUM_Y = 600.0;
 
+	var songId:String;
 	var chart:SongChart;
 	var session:Session;
 	var noteSprites:Array<FlxSprite> = [];
@@ -26,10 +28,14 @@ class PlayState extends FlxState {
 	var comboText:FlxText;
 	var started:Bool = false;
 	var startDelay:Float = 0;
+	var loadError:Bool = false;
 
-	public function new() super();
+	public function new(song:String) {
+		super();
+		this.songId = song;
+	}
 
-	function img(n:String):BitmapData return Assets.getBitmapData("assets/menu/" + n + ".png");
+	function full(n:String):BitmapData return Assets.getBitmapData("assets/" + n + ".png");
 
 	override public function create():Void {
 		super.create();
@@ -37,47 +43,29 @@ class PlayState extends FlxState {
 		Input.init();
 
 		var sky = new FlxSprite();
-		sky.loadGraphic(img("stage/sky"));
+		sky.loadGraphic(full("images/stages/limestreet/day/sky"));
 		sky.origin.set(0, 0);
 		var k = FlxG.width / sky.width;
 		sky.scale.set(k, k);
-		sky.alpha = 0.95;
 		add(sky);
 
 		var bd = new FlxSprite();
-		bd.loadGraphic(img("stage/builds0"));
+		bd.loadGraphic(full("images/stages/limestreet/day/builds0"));
 		bd.origin.set(0, 0);
 		bd.scale.set(k, k);
 		bd.y = FlxG.height - bd.height - 40;
 		add(bd);
 
 		var fr = new FlxSprite();
-		fr.loadGraphic(img("stage/front"));
+		fr.loadGraphic(full("images/stages/limestreet/day/front"));
 		fr.origin.set(0, 0);
 		fr.scale.set(k, k);
 		fr.y = FlxG.height - fr.height;
 		add(fr);
 
 		var dark = new FlxSprite(0, 0);
-		dark.makeGraphic(FlxG.width, FlxG.height, 0x66000000);
+		dark.makeGraphic(FlxG.width, FlxG.height, 0x55000000);
 		add(dark);
-
-		chart = ChartLoader.loadNative(Assets.getText("assets/charts/bf-erazor.json"));
-		session = new Session(chart, false);
-		session.scroller.strumY = STRUM_Y;
-		session.scroller.laneWidth = 112;
-
-		for (l in 0...4) {
-			var r = new FlxSprite(0, 0);
-			r.loadGraphic(img("notes/note"));
-			r.setGraphicSize(96, 96);
-			r.updateHitbox();
-			r.x = session.scroller.laneX(0, l, 1) + 8;
-			r.y = STRUM_Y - 48;
-			r.color = LANE_COLORS[l];
-			r.alpha = 0.28;
-			add(r);
-		}
 
 		hud = new FlxText(16, 10, 1240, "", 16);
 		hud.color = 0xFFEDEDF4;
@@ -88,31 +76,64 @@ class PlayState extends FlxState {
 		comboText.alignment = "center";
 		add(comboText);
 
-		rating = new FlxText(0, 300, FlxG.width, "READY — 点击屏幕开始", 22);
+		rating = new FlxText(0, 300, FlxG.width, "正在读取谱面…", 22);
 		rating.color = 0xFFFFC85A;
 		rating.alignment = "center";
 		add(rating);
 
-		for (i in 0...120) {
+		var json:String = null;
+		var path = "assets/charts/" + songId + "/" + songId + ".json";
+		if (Assets.exists(path)) json = Assets.getText(path);
+		if (json == null) {
+			loadError = true;
+			rating.text = "找不到谱面 " + path;
+			return;
+		}
+		chart = ChartLoader.loadNative(json);
+		session = new Session(chart, false);
+		session.scroller.strumY = STRUM_Y;
+		session.scroller.laneWidth = 112;
+
+		for (l in 0...4) {
+			var r = new FlxSprite(0, 0);
+			r.loadGraphic(full("ui/note"));
+			r.setGraphicSize(96, 96);
+			r.updateHitbox();
+			r.x = session.scroller.laneX(0, l, 1) + 8;
+			r.y = STRUM_Y - 48;
+			r.color = LANE_COLORS[l];
+			r.alpha = 0.28;
+			add(r);
+		}
+
+		for (i in 0...140) {
 			var sp = new FlxSprite(0, -200);
-			sp.loadGraphic(img("notes/note"));
+			sp.loadGraphic(full("ui/note"));
 			sp.setGraphicSize(88, 88);
 			sp.updateHitbox();
 			sp.visible = false;
 			add(sp);
 			noteSprites.push(sp);
 		}
+
+		rating.text = "READY — 点击屏幕开始";
 	}
 
 	override public function update(elapsed:Float):Void {
 		super.update(elapsed);
+		if (loadError) {
+			if (Input.take() || FlxG.keys.justPressed.ESCAPE) FlxG.switchState(new MenuState());
+			return;
+		}
 
 		if (!started) {
 			startDelay += elapsed;
-			hud.text = chart.meta.title + "  ·  " + chart.bpm + " BPM  ·  " + Std.string(chart.notes.length) + " notes  ·  " + Std.string(chart.events.length) + " events";
+			hud.text = songId + "   " + chart.bpm + " BPM   " + Std.string(chart.notes.length) + " notes   "
+				+ Std.string(chart.events.length) + " events   " + Std.string(chart.timeChanges.length) + " 段变速";
 			if (startDelay > 0.4 && (Input.take() || FlxG.keys.justPressed.SPACE || FlxG.keys.justPressed.ENTER)) {
 				started = true;
-				FlxG.sound.playMusic("assets/music/inst.ogg", 0.9);
+				var audio = "assets/audio/music/" + songId + "/inst.ogg";
+				if (Assets.exists(audio)) FlxG.sound.playMusic(audio, 0.9);
 				rating.text = "";
 			}
 			return;
@@ -143,9 +164,9 @@ class PlayState extends FlxState {
 		}
 
 		comboText.text = session.stats.combo > 2 ? Std.string(session.stats.combo) : "";
-		hud.text = chart.meta.title + "   SCORE " + Std.string(session.stats.score)
+		hud.text = songId + "   SCORE " + Std.string(session.stats.score)
 			+ "   ACC " + Std.string(Math.round(session.accuracy() * 10000) / 100) + "%"
-			+ "   MISS " + Std.string(session.stats.miss) + "   MAXCOMBO " + Std.string(session.stats.maxCombo);
+			+ "   MISS " + Std.string(session.stats.miss) + "   MAX " + Std.string(session.stats.maxCombo);
 
 		if (session.finished) {
 			if (FlxG.sound.music != null && FlxG.sound.music.playing) FlxG.sound.music.stop();

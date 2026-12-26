@@ -14,13 +14,13 @@ haxelib run lime build html5 -debug
 rm -rf build/apk && mkdir -p build/apk/assets build/apk/classes build/apk/dex
 cp -r bin/html5/bin build/apk/assets/www
 cp tools/android/AndroidManifest.xml build/apk/
-mkdir -p build/apk/src/online/th2l/merged
-cp tools/android/MainActivity.java build/apk/src/online/th2l/merged/
+mkdir -p build/apk/src/online/th2l/merged07
+cp tools/android/MainActivity.java build/apk/src/online/th2l/merged07/
 
 cd build/apk
 "$BT/aapt2" link -o base.apk -I "$PLAT" --manifest AndroidManifest.xml -A assets \
-  --min-sdk-version 21 --target-sdk-version 33 --version-code 1 --version-name 0.6.2
-javac -source 8 -target 8 -nowarn -bootclasspath "$PLAT" -d classes src/online/th2l/merged/MainActivity.java
+  --min-sdk-version 21 --target-sdk-version 33 --version-code 70 --version-name 0.7.0
+javac -source 8 -target 8 -nowarn -bootclasspath "$PLAT" -d classes src/online/th2l/merged07/MainActivity.java
 "$BT/d8" --lib "$PLAT" --min-api 21 --output dex $(find classes -name '*.class')
 python3 - <<'PY'
 import zipfile
@@ -29,12 +29,12 @@ for it in src.infolist(): out.writestr(it.filename, src.read(it.filename))
 out.writestr('classes.dex', open('dex/classes.dex','rb').read()); out.close()
 PY
 "$BT/zipalign" -f -p 4 unsigned.apk aligned.apk
-if [ ! -f "$ROOT/debug.keystore" ]; then
-  keytool -genkeypair -keystore "$ROOT/debug.keystore" -storepass android -keypass android \
+if [ ! -f "$ROOT/tools/th2l.keystore" ]; then
+  keytool -genkeypair -keystore "$ROOT/tools/th2l.keystore" -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Android,C=US"
 fi
-"$BT/apksigner" sign --ks "$ROOT/debug.keystore" --ks-pass pass:android --key-pass pass:android \
-  --out "$ROOT/dist/TH2L-Merged-0.6.2.apk" aligned.apk
-"$BT/apksigner" verify --print-certs "$ROOT/dist/TH2L-Merged-0.6.2.apk" | head -3
-ls -lh "$ROOT/dist/TH2L-Merged-0.6.2.apk"
+"$BT/apksigner" sign --ks "$ROOT/tools/th2l.keystore" --ks-pass pass:android --key-pass pass:android \
+  --out "$ROOT/dist/TH2L-Merged-0.7.0.apk" aligned.apk
+"$BT/apksigner" verify --print-certs "$ROOT/dist/TH2L-Merged-0.7.0.apk" | head -3
+ls -lh "$ROOT/dist/TH2L-Merged-0.7.0.apk"

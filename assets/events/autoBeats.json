@@ -1,0 +1,14 @@
+{
+	"format": 1,
+	"events": [
+		{
+			"id": "autoBeats",
+			"title": "Auto Beat",
+			"color": "A15EFF",
+			"params": [
+				{"key": "beats", "label": "Beats", "type": "stepper", "defaultVal": 1, "max": 4, "min": 0, "step": 1},
+				{"key": "force", "label": "Zoom", "type": "stepper", "defaultVal": 0.05, "max": 0.3, "min": 0, "step": 0.05}
+			]
+		}
+	]
+}

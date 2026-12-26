@@ -1,4 +1,4 @@
-package online.th2l.merged;
+package online.th2l.merged07;
 
 import android.app.Activity;
 import android.os.Bundle;

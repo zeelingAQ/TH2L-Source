@@ -1,0 +1,6 @@
+{
+	"format": 1,
+	"events": [
+		{"id": "switchWarn", "title": "Switch Warning", "color": "6CF7FF", "sound": "Switch_warning", "params": []}
+	]
+}

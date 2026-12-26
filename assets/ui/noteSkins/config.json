@@ -1,0 +1,18 @@
+{
+	"spacing": 93,
+	"notes": "thwl/arrow",
+	"scale": .8,
+	"noteAngles": [0, 270, 90, 180],
+	"receptor": "thwl/default",
+	"holdBody": "thwl/hold",
+	"holdEnd": "thwl/end",
+	"holdScaleX": 0.9,
+	"holdScaleY": 1,
+	"strums": {
+		"player": {"up": [877, 44]}
+	},
+	"noteTypes": {"Hurt Note": {"notes": "thwl/mine", "avoid": true, "scale": .8}},
+	"songs": {
+		"untitled": {"holdEndOffset": [0, 1]}
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"format": "freak-engine",
+	"song": "ARENA",
+	"bpm": 160,
+	"speed": 1,
+	"gfVersion": "gf",
+	"player1": "gf",
+	"player2": "gf",
+	"stage": "stage",
+	"audio": {
+		"vocals": [{"file": "arena/calm", "role": "both"}]
+	},
+	"meta": {"artist": "thwl.bpm", "charter": "The Atrox Mass", "title": "Arena Erazing"},
+	"timeChanges": [
+		{"t": 0, "bpm": 160}
+	],
+	"strumlines": [
+		{"character": "gf", "hideEmpty": true, "playable": false},
+		{"character": "gf", "hideEmpty": true, "playable": true}
+	],
+	"events": [],
+	"notes": []
+}

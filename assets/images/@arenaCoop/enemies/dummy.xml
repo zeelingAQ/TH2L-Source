@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="dummy.png">
+<SubTexture name="idle0000" x="0" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="hurt0000" x="200" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="hurt0001" x="400" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="hurt0002" x="0" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+</TextureAtlas>

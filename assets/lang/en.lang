@@ -1,0 +1,335 @@
+# -- MAIN MENU --
+
+main.gameProgress=GAME PROGRESS
+main.shop=Shop
+main.wishes=Wishes
+main.mod=Modules
+main.arena=Arena
+main.awards=Awards
+main.act=ACT
+
+main.act1=Save our Haven
+main.act2=Blind by Greed
+main.blood1=Boiling Soul
+main.blood2=Mindful Grief
+main.cloud1=Passive Conflict
+
+main.pickSong=Pick a Song!
+
+main.buySong=Unlock Song
+main.buySongDesc=To take on this new battle, you need to meet the following requirements. Are you sure you want to unlock it?
+main.yes=Yes
+main.ups=Oops...
+main.no=No
+main.liteVersion=End of the Demo
+main.liteVersionDesc=This is an incomplete version of the game. We're working on adding new content over time. Please be patient!
+main.ok=Okay
+
+
+
+
+# -- IN-GAME --
+
+game.timeleft=TIME LEFT
+game.sing=SING
+game.fight=FIGHT
+game.hp=HP
+
+game.stunned=STUNNED
+game.crushed=CRUSHED
+game.defeat=DEFEAT
+game.draw=DRAW
+game.order=DONE
+
+game.cbp=PERFECT
+game.cbe=EXCELLENT
+game.cbg=GOOD
+game.cbn=NICE
+game.combo=COMBO
+
+game.paused=PAUSED
+game.resume=RESUME
+game.restart=RESTART
+game.quit=QUIT TO MENU
+
+game.switch=SWITCH!
+
+game.practice=Practice
+game.freeMode=Free Mode
+
+# -- LOADING --
+
+loading.stage=Loading Stage...
+loading.characters=Loading Characters...
+loading.shaders=Loading Shaders...
+loading.audio=Loading Sounds...
+loading.ready=Done!
+loading.error=Oops...!
+
+# -- PAUSE --
+
+pause.continue=Continue
+pause.restart=Restart
+pause.practice=Practice
+pause.practicing=Practicing...
+pause.exit=Exit
+pause.coop=Co-op
+pause.netplay=Netplay
+pause.options=Options
+pause.coins=Coins
+pause.cds=CDs
+
+
+
+
+# -- RESULTS --
+
+results.final=FINAL RESULTS
+results.time=Total time
+results.notes=Notes
+results.dmg=Dealt
+results.style=Style
+results.miss=Misses
+results.taken=Taken
+results.items=Items
+results.restart=Restart
+results.continue=Continue
+
+
+
+
+
+# -- OPTIONS --
+
+options.1cat=GENERAL
+options.2cat=VISUALS
+options.3cat=SOUND
+options.4cat=CONTROLS
+options.5cat=BACK
+options.mobCat=BUTTONS
+
+options.-screen=Screen
+options.-gameplay=Gameplay
+options.-interface=Interface
+options.-misc=Miscellaneous
+options.-generalQuality=General Quality
+options.-visualEffects=Visual Effects
+options.-events=Events
+options.-offset=Offsets
+options.-singer=Singer
+options.-coop=Co-op
+options.-fighter=Fighter
+options.-both=Additional
+
+options.1cat_title=General Options
+options.2cat_title=Visual Effects
+options.3cat_title=Game Volume
+options.4cat_title=Keybindings
+
+options.fullscreen=Fullscreen
+options.downscroll=Downscroll
+options.showctrl=Show Controls
+options.lang=Language
+options.v_lang=Voices Language
+options.tutor=Tutor Solar
+options.sectionsfx=Section Switch Sound
+options.notespeed=Scroll Speed
+options.notespeed_chart=Chart
+options.vibration=Vibration
+options.mobAlpha=Buttons Opacity
+options.discordrpc=Discord Rich Presence
+options.cinematic=Cinematic Mode
+
+options.renderer=Renderer
+options.fps=Frame Rate
+options.quality=Game Quality
+options.uiQuality=Ui Quality
+options.ratio=Screen Ratio
+options.shaders=Lighting
+options.details=Details
+options.flashes=Flashes
+options.shake=Screen Shakes
+options.zoom=Camera Zooms
+options.offset=Audio Offset
+options.v_offset=Note Offset
+
+options.master=Master Volume
+options.music=Music Volume
+options.sound=Sound Volume
+options.uiSound=Interface Volume
+options.dialogs=Dialogs Volume
+options.notehit=Note Hit Sound
+
+options.left=Note Left
+options.down=Note Down
+options.up=Note Up
+options.right=Note Right
+options.singerSwitch=Singer Switch Request
+options.basic=Basic Move
+options.sec=Secondary Move
+options.special=Special Move
+options.block=Block
+options.switch=Switch Character
+options.item1=Item #1
+options.item2=Item #2
+options.pet=Pet
+
+options.quality1=High
+options.quality0.75=Medium
+options.quality0.4=Low
+options.quality0.15=Very Low
+options.ratio_base=Base
+
+
+
+
+# -- ORDERS --
+
+orders.title1=DAILY
+orders.title2=ORDERS
+orders.rewards=REWARDS
+
+orders.auto=Automate
+orders.start=I'll Take It!
+
+orders.common=Common
+orders.fightless=Fightless
+
+order.switch=SWITCH
+order.noheal=NO HEALING
+order.fragile=FRAGILE
+order.weak=WEAKENED
+order.speedup=SPEED UP
+order.entity=ENTITY
+order.blind=BLINDNESS
+order.fightless=FIGHTLESS
+
+order.desc_switch=Survive using only the Switch-Block.
+order.descLight_switch=Switch-Block
+order.desc_noheal=Survive without being able to heal.
+order.descLight_noheal=heal
+order.desc_fragile=Survive with only 1 Health Point.
+order.descLight_fragile=1 Health Point
+order.desc_weak=Defeat the enemy while weakened.
+order.descLight_weak=weakened
+order.desc_speedup=Survive with increased speed.
+order.descLight_speedup=increased speed
+order.desc_entity=The Cursed Sun and the Bloom are stalking you.
+order.descLight_entity=stalking
+order.desc_blind=Survive with reduced vision.
+order.descLight_blind=reduced vision
+order.desc_fightless=Freely play the Fightless Remixes.
+order.descLight_fightless=Fightless
+
+
+# -- SOLAR WISHES --
+
+wishes.title=SOLAR\nWISHES
+wishes.inventory=INVENTORY
+wishes.inv1=Characters
+wishes.inv2=Companions
+wishes.inv3=Singer Skins
+wishes.inv4=Note Skins
+wishes.inv5=Hope Modules
+wishes.pullsLeft=Pulls Left to get a Prominent Wish!
+
+
+# -- AWARDS --
+
+awards.title1=THE
+awards.title2=AWARDS
+
+awards.points=Points
+awards.achievements=Achievements
+awards.of=of
+award.completed=COMPLETED
+award.locked=LOCKED
+# -- basic
+award.firstCrush=CRUSHING
+award.firstCrush_desc=Crush an enemy in a song for the first time
+award.firstDeath=Forgive me, Lord
+award.firstDeath_desc=Lose to an enemy in a song for the first time
+award.fighterDead=Who will save me now?
+award.fighterDead_desc=Lose your fighter while your singer is alive
+award.noMiss=So Talented
+award.noMiss_desc=Finish a song without missing any notes
+award.noHit=Don’t lay a finger on me
+award.noHit_desc=Finish a song without taking direct damage
+award.50Crush=OVERKILL!
+award.50Crush_desc=Crush any enemies 50 times
+# -- advanced
+award.noDmg=Pacifist
+award.noDmg_desc=Finish a song without damaging the enemy
+award.quickHitSB=SUPERREFLEX
+award.quickHitSB_desc=Switch-Block a Quick Hit
+award.mineBlock=Not Today
+award.mineBlock_desc=Block the hit of a Mine Note
+award.perfectBloodmoon=Bloody Fists
+award.perfectBloodmoon_desc=Finish a Bloodmoon song with the highest rank
+award.meiBombCritic=HYPERBOOM!
+award.meiBombCritic_desc=Land a critical hit with Mei's bomb
+# -- modes
+award.netplayWin=Power of Friendship
+award.netplayWin_desc=Finish a song with a friend using Netplay
+award.soloFighterWin=Im better alone
+award.soloFighterWin_desc=Finish a song with only your fighter alive
+award.fightlessWin=Rap King
+award.fightlessWin_desc=Finish a "Fightless" song
+award.round30=Insane Genocide
+award.round30_desc=Reach Loop 30 in the Arena
+# -- menus
+award.allWishes=Glambling Master
+award.allWishes_desc=Unlock all Solar Wishes
+award.allAwards=Solar Defender
+award.allAwards_desc=Unlock all Achievements
+
+# -- AWARDS SHOP --
+awardshop.icons=ICONS
+awardshop.banners=BANNERS
+awardshop.netprofile=Netplay Profile
+
+awardshop.default=Default
+awardshop.seiko=Seiko Kamado
+awardshop.mei=Mei Marley
+awardshop.gf=Girlfriend
+awardshop.neva=Neva Crystals
+awardshop.teto=Teto Kasane
+awardshop.miku=Miku Hatsune
+awardshop.tutor=Tutor Solar
+
+awardshop.day=Sunny Haven
+awardshop.cloudy=Cloudy Haven
+awardshop.bloodmoon=Bloody Haven
+awardshop.sunny=Little Suns
+awardshop.moony=Little Moons
+
+awardshop.username=player
+
+# -- NETPLAY --
+netplay.title=Netplay
+netplay.parties=Parties
+netplay.party=Party
+netplay.makeParty=Make Party
+netplay.host=Host
+netplay.hostPerson=Host
+netplay.hosting=Hosting...
+netplay.nickname=Nickname
+netplay.server=Server
+netplay.partyName=Party Name
+netplay.gamemode=Gamemode
+netplay.role=Role
+netplay.players=Players
+netplay.leave=Leave
+netplay.start=Start
+netplay.ready=Ready
+netplay.player=player
+
+netplay.fighter=Fighter
+netplay.singer=Singer
+netplay.hostChoosing=Picking a Song...
+
+net.idle=Idle
+net.connecting=Connecting...
+net.connected=Connected
+net.hosting=Hosting
+net.closed=Closed

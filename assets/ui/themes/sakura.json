@@ -1,0 +1,39 @@
+{
+	"name": "Sakura",
+	"colors": {
+		"Background": "#2A1A24",
+		"Cell A": "#F6E4EC",
+		"Cell B": "#EBD3DE",
+		"Divider": "#3A2430",
+		"Playhead": "#FF5C8A",
+		"Beat line": "#C79AB0",
+		"Section line": "#8C5A72",
+		"Section number": "#FFFFFF",
+		"Minimap": "#24161E",
+		"Hover box": "#FF8FB1",
+		"Waveform inst": "#F2A0C0",
+		"Waveform player": "#7FC8F8",
+		"Waveform opponent": "#FF6F91"
+	},
+	"ui": {
+		"window": "#E62A1622",
+		"accent": "#FF6F91",
+		"panel": "#2A1622",
+		"panelHead": "#3A1F2E",
+		"popup": "#331B29",
+		"list": "#27141F",
+		"barTop": "#3A1F2E",
+		"barBottom": "#261420",
+		"button": "#3F2334",
+		"buttonHover": "#5A2E46",
+		"buttonDown": "#2C1824",
+		"field": "#24131D",
+		"border": "#55FFC2D6",
+		"text": "#FFF3F7",
+		"textDim": "#F0C4D4",
+		"textMuted": "#A57890"
+	},
+	"prefs": {
+		"waveStyle": "Mirrored"
+	}
+}

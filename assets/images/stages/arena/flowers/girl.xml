@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="girl.png">
+<SubTexture name="idle0000" x="0" y="0" width="162" height="299" frameX="-20" frameY="-15" frameWidth="200" frameHeight="350" />
+<SubTexture name="idle0001" x="162" y="0" width="162" height="297" frameX="-19" frameY="-16" frameWidth="200" frameHeight="350" />
+<SubTexture name="idle0002" x="324" y="0" width="161" height="297" frameX="-20" frameY="-15" frameWidth="200" frameHeight="350" />
+</TextureAtlas>

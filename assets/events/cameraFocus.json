@@ -1,0 +1,16 @@
+{
+	"format": 1,
+	"events": [
+		{
+			"id": "cameraFocus",
+			"title": "Camera Focus",
+			"description": "Moves the camera to a character.",
+			"color": "79BCFD",
+			"params": [
+				{"key": "point", "label": "Point to Focus", "type": "dropdown", "defaultVal": "Player", "options": ["Player", "Both", "Enemy"]},
+				{"key": "time", "label": "Time", "type": "text"},
+				{"key": "ease", "label": "Animation Ease", "type": "ease", "defaultVal": "circOut"}
+			]
+		}
+	]
+}

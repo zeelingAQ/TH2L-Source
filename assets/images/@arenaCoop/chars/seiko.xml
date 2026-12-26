@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="seiko.png">
+<SubTexture name="idle0000" x="0" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="jump0000" x="200" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="fall0000" x="400" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="run0000" x="0" y="255" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="block0000" x="200" y="255" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="hurt0000" x="400" y="255" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="turn0000" x="600" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="basic0000" x="600" y="255" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="double0000" x="0" y="510" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="up0000" x="200" y="510" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="book0000" x="400" y="510" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="hold0000" x="600" y="510" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+<SubTexture name="special0000" x="800" y="0" width="200" height="255" frameX="0" frameY="0" frameWidth="200" frameHeight="255" />
+</TextureAtlas>

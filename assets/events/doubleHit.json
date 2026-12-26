@@ -1,0 +1,6 @@
+{
+	"format": 1,
+	"events": [
+		{"id": "doubleHit", "title": "Double Hit", "color": "FFBC7C", "sound": "warns/double", "params": []}
+	]
+}

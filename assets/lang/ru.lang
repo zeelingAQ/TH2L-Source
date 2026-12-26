@@ -1,0 +1,348 @@
+# -- MAIN MENU --
+
+main.gameProgress=ПРОГРЕСС ИГРЫ
+main.shop=Магазин
+main.wishes=Желания
+main.mod=Модули
+main.arena=Арена
+main.awards=Награды
+main.act=АКТ
+
+main.act1=Спасти наш Приют
+main.act2=Слепая Алчность
+main.blood1=Кипящая Душа
+main.blood2=Осознанное Горе
+main.cloud1=Тихий Конфликт
+
+main.pickSong=Выберите песню!
+
+main.buySong=Открыть песню
+main.buySongDesc=Для этой новой битвы нужно выполнить следующие условия. Точно открыть песню?
+main.yes=Да
+main.ups=Упс...
+main.no=Нет
+main.liteVersion=Конец демо
+main.liteVersionDesc=Это неполная версия игры. Мы постепенно добавляем новый контент. Пожалуйста, наберитесь терпения!
+main.ok=Ок
+
+# -- IN-GAME --
+
+game.timeleft=ОСТАЛОСЬ
+game.sing=ПЕНИЕ
+game.fight=БОЙ
+game.hp=ОЗ
+
+game.stunned=ОГЛУШЁН
+game.crushed=РАЗГРОМ
+game.defeat=ПРОВАЛ
+game.draw=НИЧЬЯ
+game.order=ГОТОВО
+
+game.cbp=ИДЕАЛЬНОЕ
+game.cbe=ОТЛИЧНОЕ
+game.cbg=ХОРОШЕЕ
+game.cbn=НЕПЛОХОЕ
+game.combo=КОМБО
+
+game.paused=ПАУЗА
+game.resume=ПРОДОЛЖИТЬ
+game.restart=ЗАНОВО
+game.quit=ВЫЙТИ В МЕНЮ
+
+game.switch=СМЕНА!
+
+game.practice=Тренировка
+game.freeMode=Свободно
+
+# -- LOADING --
+
+loading.stage=Загружаем сцену...
+loading.characters=Зовём персонажей...
+loading.shaders=Настраиваем свет...
+loading.audio=Загружаем звуки...
+loading.ready=Готово!
+loading.error=Упс...!
+
+# -- PAUSE --
+
+pause.continue=Продолжить
+pause.restart=Заново
+pause.practice=Тренировка
+pause.practicing=Тренировка...
+pause.exit=Выход
+pause.coop=Кооп
+pause.netplay=Онлайн
+pause.options=Настройки
+pause.coins=Монеты
+pause.cds=Диски
+
+# -- RESULTS --
+
+results.final=ИТОГИ
+results.time=Общее время
+results.notes=Ноты
+results.dmg=Урон
+results.style=Стиль
+results.miss=Промахи
+results.taken=Потери
+results.items=Предметы
+results.restart=Заново
+results.continue=Далее
+
+# -- OPTIONS --
+
+options.1cat=ОБЩИЕ
+options.2cat=ГРАФИКА
+options.3cat=ЗВУК
+options.4cat=УПРАВЛЕНИЕ
+options.5cat=НАЗАД
+options.mobCat=КНОПКИ
+
+options.1cat_title=Общие Настройки
+options.2cat_title=Визуальные Эффекты
+options.3cat_title=Громкость
+options.4cat_title=Назначение Клавиш
+
+# ---- general
+options.-screen=Экран
+options.fullscreen=Полный Экран
+options.-gameplay=Геймплей
+options.downscroll=Ноты Снизу
+options.scrollspeed=Скорость Нот
+options.notespeed=Скорость Нот
+options.notespeed_chart=Чарт
+options.vibration=Вибрация
+options.mobAlpha=Прозрачность кнопок
+options.-interface=Интерфейс
+options.showctrl=Показ Управления
+options.lang=Язык
+options.v_lang=Язык Озвучки
+options.tutor=Подсказки Солара
+options.-misc=Прочее
+options.sectionsfx=Звук Секций
+options.discordrpc=Статус в Discord
+options.cinematic=Кино-режим
+
+# ---- visuals
+options.-generalQuality=Качество
+options.renderer=Рендер
+options.fps=Частота Кадров
+options.quality=Качество игры
+options.uiQuality=Качество UI
+options.-visualEffects=Визуальные Эффекты
+options.ratio=Пропорции
+options.shaders=Освещение
+options.-events=События
+options.details=Детали
+options.flashes=Вспышки
+options.shake=Тряска Экрана
+options.zoom=Зум Камеры
+options.-offset=Задержки
+options.offset=Задержка Звука
+options.v_offset=Задержка Нот
+
+options.master=Общая Громкость
+options.music=Музыка
+options.sound=Звуки
+options.uiSound=Звуки UI
+options.dialogs=Диалоги
+options.notehit=Звук Попадания
+
+# ---- input
+options.-singer=Певец
+options.left=Нота Влево
+options.down=Нота Вниз
+options.up=Нота Вверх
+options.right=Нота Вправо
+options.-coop=Кооп
+options.-fighter=Боец
+options.basic=Атака
+options.sec=Вторая Атака
+options.special=Особая Атака
+options.-both=Дополнительно
+options.block=Блок
+options.switch=Смена Героя
+options.singerSwitch=Запрос Смены Певца
+options.item1=Предмет #1
+options.item2=Предмет #2
+options.pet=Питомец
+
+options.quality1=Высокое
+options.quality0.75=Среднее
+options.quality0.4=Низкое
+options.quality0.15=Картошка
+options.ratio_base=Базовое
+
+
+
+
+# -- ORDERS --
+
+orders.title1=ДНЕВНЫЕ
+orders.title2=ЗАКАЗЫ
+orders.rewards=НАГРАДЫ
+
+orders.auto=Авто
+orders.start=Беру!
+
+orders.common=Обычные
+orders.fightless=Без боя
+
+order.switch=СМЕНА
+order.noheal=БЕЗ ХИЛА
+order.fragile=ХРУПКОСТЬ
+order.weak=СЛАБОСТЬ
+order.speedup=УСКОРЕНИЕ
+order.entity=СУЩНОСТЬ
+order.blind=ВСЛЕПУЮ
+order.fightless=БЕЗ БОЯ
+
+order.desc_switch=Выживите, блокируя только сменой героя.
+order.descLight_switch=сменой героя
+order.desc_noheal=Выживите без лечения.
+order.descLight_noheal=без лечения
+order.desc_fragile=Выживите всего с 1 очком здоровья.
+order.descLight_fragile=1 очком здоровья
+order.desc_weak=Победите врага, будучи ослабленным.
+order.descLight_weak=ослабленным
+order.desc_speedup=Выживите на повышенной скорости.
+order.descLight_speedup=повышенной скорости
+order.desc_entity=Проклятое Солнце и Цветение преследуют вас.
+order.descLight_entity=преследуют
+order.desc_blind=Выживите с ограниченным обзором.
+order.descLight_blind=ограниченным обзором
+order.desc_fightless=Свободно играйте ремиксы без боя.
+order.descLight_fightless=без боя
+
+# -- SOLAR WISHES --
+
+wishes.title=СОЛНЕЧНЫЕ\nЖЕЛАНИЯ
+wishes.inventory=ИНВЕНТАРЬ
+wishes.inv1=Персонажи
+wishes.inv2=Компаньоны
+wishes.inv3=Облики Певцов
+wishes.inv4=Облики Нот
+wishes.inv5=Модули Надежды
+wishes.pullsLeft=круток до Особого Желания!
+
+
+# -- AWARDS --
+
+awards.title1=ЗАЛ
+awards.title2=НАГРАД
+
+awards.points=Очки
+awards.achievements=Достижения
+awards.of=из
+award.completed=ПОЛУЧЕНО
+award.locked=ЗАКРЫТО
+
+# -- basic
+
+award.firstCrush=РАЗГРОМ
+award.firstCrush_desc=Разгромите врага в песне
+
+award.firstDeath=Прости, Господи
+award.firstDeath_desc=Проиграйте врагу в песне
+
+award.fighterDead=Кто меня спасёт?
+award.fighterDead_desc=Потеряйте бойца, но выживите
+
+award.50Crush=ПЕРЕБОР!
+award.50Crush_desc=Разгромите врагов 50 раз
+
+# -- advanced
+
+award.noMiss=Какой Талант
+award.noMiss_desc=Пройдите песню без промахов
+
+award.noHit=Не трогай меня
+award.noHit_desc=Пройдите песню без урона
+
+award.quickHitSB=СУПЕРРЕФЛЕКС
+award.quickHitSB_desc=Заблокируйте быстрый удар сменой героя
+
+award.mineBlock=Не Сегодня
+award.mineBlock_desc=Заблокируйте ноту-мину
+
+award.perfectBloodmoon=Кровавые Кулаки
+award.perfectBloodmoon_desc=Bloodmoon на высший ранг
+
+award.meiBombCritic=ГИПЕРБУМ!
+award.meiBombCritic_desc=Крит бомбой Мэй
+
+# -- modes
+
+award.noDmg=Пацифист
+award.noDmg_desc=Пройдите песню, не нанеся урона
+
+award.netplayWin=Сила Дружбы
+award.netplayWin_desc=Пройдите песню онлайн
+
+award.soloFighterWin=Один в поле воин
+award.soloFighterWin_desc=Победите одним бойцом
+
+award.fightlessWin=Король Рэпа
+award.fightlessWin_desc=Пройдите песню "Без боя"
+
+award.round30=Безумный Геноцид
+award.round30_desc=Переживите 30 волн арены
+
+# -- menus
+
+award.allWishes=Мастер Азарта
+award.allWishes_desc=Откройте все Желания
+
+award.allAwards=Защитник Солнца
+award.allAwards_desc=Получите все награды
+
+# -- AWARDS SHOP --
+awardshop.icons=ИКОНКИ
+awardshop.banners=БАННЕРЫ
+awardshop.netprofile=Профиль Онлайн
+
+awardshop.default=Обычный
+awardshop.seiko=Сейко Камадо
+awardshop.mei=Мэй Марли
+awardshop.gf=Девушка
+awardshop.neva=Нева Кристалс
+awardshop.teto=Тето Касане
+awardshop.miku=Мику Хацунэ
+awardshop.tutor=Солнце-гид
+
+awardshop.day=Солнечный Приют
+awardshop.cloudy=Облачный Приют
+awardshop.bloodmoon=Кровавый Приют
+awardshop.sunny=Солнышки
+awardshop.moony=Луняшки
+
+awardshop.username=игрок
+
+# -- NETPLAY --
+netplay.title=Онлайн
+netplay.parties=Группы
+netplay.party=Группа
+netplay.makeParty=Создать Группу
+netplay.host=Создать
+netplay.hostPerson=Хост
+netplay.hosting=Создание...
+netplay.nickname=Никнейм
+netplay.server=Сервер
+netplay.partyName=Название Группы
+netplay.gamemode=Режим
+netplay.role=Роль
+netplay.players=Игроки
+netplay.leave=Покинуть
+netplay.start=Начать
+netplay.ready=Готов
+netplay.player=Игрок
+
+netplay.fighter=Боец
+netplay.singer=Певец
+netplay.hostChoosing=Выбор песни...
+
+net.idle=Ожидание
+net.connecting=Подключение...
+net.connected=Подключено
+net.hosting=Хост
+net.closed=Закрыто

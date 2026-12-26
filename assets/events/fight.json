@@ -1,0 +1,13 @@
+{
+	"format": 1,
+	"events": [
+		{
+			"id": "fight",
+			"title": "Toggle Fighting",
+			"description": "Toggles Fighting lol",
+			"color": "FF5E5E",
+			"sound": "Switch-wakku",
+			"params": []
+		}
+	]
+}

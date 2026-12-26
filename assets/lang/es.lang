@@ -1,0 +1,339 @@
+# -- MAIN MENU --
+
+main.gameProgress=PROGRESO TOTAL
+main.shop=Tienda
+main.wishes=Deseos
+main.mod=Módulos
+main.arena=Arena
+main.awards=Logros
+main.act=ACT
+
+main.act1=Salva el Refugio
+main.act2=Ciego por Avaricia
+main.blood1=Alma Ardiente
+main.blood2=Duelo Consciente
+main.cloud1=Conflicto Pasivo
+
+main.pickSong=¡Elige una Canción!
+
+main.buySong=Desbloquear Canción
+main.buySongDesc=Para este nuevo enfrentamiento, necesitas cumplir con los siguientes requisitos. ¿Estás seguro de desbloquearlo?
+main.yes=Sí
+main.ups=Ups...
+main.no=No
+
+main.liteVersion=Fin de la Demo
+main.liteVersionDesc=Esta es una versión incompleta del juego, estamos trabajando para añadir contenido nuevo con el tiempo. ¡Por favor, sé paciente!
+main.ok=Okay
+
+
+# -- IN-GAME --
+
+game.timeleft=RESTANTE
+game.sing=CANTA
+game.fight=LUCHA
+game.hp=PV
+
+game.stunned=RETENCIÓN
+game.crushed=CRUSHED
+game.defeat=DERROTA
+game.draw=EMPATE
+game.order=HECHO
+
+game.cbp=EXCELENTE
+game.cbe=LINDO
+game.cbg=GRAN
+game.cbn=BUEN
+game.combo=COMBO
+
+game.paused=PAUSA
+game.resume=CONTINUAR
+game.restart=REINICIAR
+game.quit=SALIR AL MENÚ
+
+game.switch=¡INTERCAMBIA!
+
+game.practice=Práctica
+game.freeMode=Modo Libre
+
+# -- LOADING --
+
+loading.stage=Cargando Escenario...
+loading.characters=Cargando Personajes...
+loading.shaders=Cargando Efectos...
+loading.audio=Cargando Sonidos...
+loading.ready=¡Listo!
+loading.error=Ups...!
+
+# -- PAUSE --
+pause.continue=Continuar
+pause.restart=Reiniciar
+pause.practice=Practicar
+pause.practicing=Practicando...
+pause.exit=Salir
+pause.coop=Coop
+pause.netplay=Netplay
+pause.options=Opciones
+pause.coins=Monedas
+pause.cds=Discos
+
+
+# -- RESULTS --
+results.final=RESULTADOS FINALES
+results.time=Tiempo total
+results.notes=Notas
+results.dmg=Infligido
+results.style=Estilo
+results.miss=Fallos
+results.taken=Recibido
+results.items=Objetos
+results.restart=Reiniciar
+results.continue=Continuar
+
+
+# -- OPTIONS --
+
+options.1cat=GENERAL
+options.2cat=VISUALES
+options.3cat=SONIDO
+options.4cat=CONTROLES
+options.5cat=SALIR
+options.mobCat=BOTONES
+
+options.1cat_title=Opciones Generales
+options.2cat_title=Efectos Visuales
+options.3cat_title=Volumen de Juego
+options.4cat_title=Teclas
+
+# ---- general
+options.-screen=Pantalla
+options.fullscreen=Pantalla Completa
+options.ratio=Relacion de Aspecto
+options.-gameplay=Jugabilidad
+options.downscroll=Caida de Notas
+options.notespeed=Velocidad de Notas
+options.notespeed_chart=Chart
+options.sectionsfx=Sonido de Cambio de Seccion
+options.vibration=Vibracion
+options.mobAlpha=Opacidad de Botones
+options.-interface=Interfaz
+options.lang=Lenguaje
+options.v_lang=Idioma de Voces
+options.showctrl=Mostrar Controles
+options.tutor=Tutor Solar
+options.-misc=Miscelaneo
+options.discordrpc=Discord Rich Presence
+options.cinematic=Modo Cinematico
+
+# ---- visuals
+options.-generalQuality=Calidad General
+options.renderer=Renderizador
+options.fps=Frecuencia de Fotogramas
+options.quality=Calidad del Juego
+options.uiQuality=Calidad de Menus
+options.-visualEffects=Efectos Visuales
+options.shaders=Iluminacion
+options.details=Detalles
+options.-events=Eventos
+options.flashes=Luces
+options.shake=Temblor de Camara
+options.zoom=Enfoques de Camara
+options.-offset=Offsets
+options.offset=Ajuste de Audio
+options.v_offset=Ajuste de Notas
+
+options.master=Volumen General
+options.music=Volumen de Musica
+options.sound=Volumen de Sonido
+options.uiSound=Volumen de Interfaz
+options.dialogs=Volumen de Dialogos
+options.notehit=Cascabel de Notas
+
+# ---- input
+options.-singer=Cantante
+options.left=Nota Izquierda
+options.down=Nota Abajo
+options.up=Nota Arriba
+options.right=Nota Derecha
+options.-fighter=Luchador
+options.basic=Movimiento Basico
+options.sec=Movimiento Secundario
+options.special=Movimiento Especial
+options.-both=Ambos
+options.block=Bloqueo
+options.switch=Intercambiar Personaje
+options.item1=Objeto #1
+options.item2=Objeto #2
+options.pet=Mascota
+options.-coop=Cooperativo
+options.singerSwitch=Aviso de Bloqueo-Alterno
+
+options.quality1=Alta
+options.quality0.75=Media
+options.quality0.4=Baja
+options.quality0.15=Fea
+options.ratio_base=Normal
+
+
+# -- ORDERS --
+
+orders.title1=ENCARGOS
+orders.title2=DIARIOS
+orders.rewards=RECOMPENSAS
+
+orders.auto=Automatizar
+orders.start=Lo Tomaré!
+
+orders.common=Comunes
+orders.fightless=Solo Canto
+
+order.switch=ALTERNA
+order.noheal=SIN CURA
+order.fragile=FRÁGIL
+order.weak=DEBILITA
+order.speedup=MÁS RÁPIDO
+order.entity=ENTIDAD
+order.blind=CEGUERA
+order.fightless=SOLO CANTO
+
+order.desc_switch=Sobrevive usando únicamente el Bloqueo-Alterno.
+order.descLight_switch=Bloqueo-Alterno.
+order.desc_noheal=Sobrevive sin poder curarte.
+order.descLight_noheal=curarte
+order.desc_fragile=Sobrevive con tan solo 1 Punto de Vida.
+order.descLight_fragile=1 Punto de Vida
+order.desc_weak=Acaba con el enemigo debilitado.
+order.descLight_weak=debilitado
+order.desc_speedup=Sobrevive con la velocidad aumentada.
+order.descLight_speedup=velocidad aumentada
+order.desc_entity=El Sol Maldito y el Florecimiento te acechan.
+order.descLight_entity=acechan
+order.desc_blind=Sobrevive con la visión reducida.
+order.descLight_blind=visión reducida
+order.desc_fightless=Juega libremente a los Remixes Sin Lucha.
+order.descLight_fightless=Sin Lucha
+
+# -- SOLAR WISHES --
+
+wishes.title=DESEOS\nSOLARES
+wishes.inventory=INVENTARIO
+wishes.inv1=Personajes
+wishes.inv2=Acompañantes
+wishes.inv3=Aspectos
+wishes.inv4=Notas
+wishes.inv5=Módulos de Fe
+wishes.pullsLeft=¡Tiros restantes para obtener un deseo Prominente!
+
+
+# -- AWARDS --
+
+awards.title1=LOS
+awards.title2=LOGROS
+
+awards.points=Puntos
+awards.achievements=Logros
+awards.of=de
+award.completed=COMPLETADO
+award.locked=BLOQUEADO
+# -- basic
+award.firstCrush=CRUSHING
+award.firstCrush_desc=Acaba con un enemigo en una canción por primera vez
+
+award.50Crush=OVERKILL!
+award.50Crush_desc=Acaba con cualquier enemigo 50 veces
+
+award.firstDeath=Perdóneme, Señor
+award.firstDeath_desc=Pierde a causa de un enemigo en una canción por primera vez
+
+award.fighterDead=¡Quién Podrá Defenderme!
+award.fighterDead_desc=Pierde tu luchador con tu cantante vivo
+# -- advanced
+award.noMiss=Tan Talentoso
+award.noMiss_desc=Completa una canción sin fallar ninguna nota
+
+award.noHit=No me Toques ni un Pelo
+award.noHit_desc=Completa una canción sin recibir daño directo
+
+award.quickHitSB=SUPERREFLEJO!
+award.quickHitSB_desc=Realiza un Bloqueo-Alterno a un Golpe Rápido
+
+award.mineBlock=Hoy No, Gracias!
+award.mineBlock_desc=Bloquea el golpe de una Nota Mina
+
+award.perfectBloodmoon=Puños Ensangrentados
+award.perfectBloodmoon_desc=Completa una canción Bloodmoon con el rango máximo
+
+award.meiBombCritic=¡HIPERBOMBA!
+award.meiBombCritic_desc=Haz un crítico con la bomba de Mei
+# -- modes
+award.netplayWin=El Poder de la Amistad
+award.netplayWin_desc=Completa una canción junto a un amigo usando el Netplay
+
+award.soloFighterWin=Estoy Mejor Solo
+award.soloFighterWin_desc=Completa una canción unicamente con el luchador vivo
+
+award.noDmg=Pacifista
+award.noDmg_desc=Completa una canción sin hacerle daño al enemigo
+
+award.fightlessWin=Rey del Rap
+award.fightlessWin_desc=Completa una canción de "Solo Canto"
+
+award.round30=Genocida Insano
+award.round30_desc=Alcanza el Bucle 30 en el Arena
+# -- menus
+award.allWishes=Maestro de las Apuestas
+award.allWishes_desc=Desbloquea todos los Deseos Solares
+
+award.allAwards=Defensor Solar
+award.allAwards_desc=Desbloquea todos los Logros
+
+# -- AWARDS SHOP --
+awardshop.icons=ICONOS
+awardshop.banners=MARCOS
+awardshop.netprofile=Perfil de Netplay
+
+awardshop.default=Por defecto
+awardshop.seiko=Seiko Kamado
+awardshop.mei=Mei Marley
+awardshop.gf=Polola
+awardshop.neva=Neva Crystals
+awardshop.teto=Teto Kasane
+awardshop.miku=Miku Hatsune
+awardshop.tutor=Tutor Solar
+
+awardshop.day=Soleado
+awardshop.cloudy=Nublado
+awardshop.bloodmoon=Ensangrentado
+awardshop.sunny=Solecitos
+awardshop.moony=Lunitas
+
+awardshop.username=jugador
+
+
+# -- NETPLAY --
+netplay.title=Netplay
+netplay.parties=Partidas
+netplay.party=Partida
+netplay.makeParty=Crear Partida
+netplay.host=Crear
+netplay.hostPerson=Huésped
+netplay.hosting=Alojando...
+netplay.nickname=Apodo
+netplay.server=Servidor
+netplay.partyName=Nombre de la Partida
+netplay.gamemode=Modo de Juego
+netplay.role=Rol
+netplay.players=Jugadores
+netplay.leave=Salir
+netplay.start=Iniciar
+netplay.ready=Listo
+netplay.player=jugador
+netplay.fighter=Luchador
+netplay.singer=Cantante
+netplay.hostChoosing=Eligiendo Canción...
+
+net.idle=Inactivo
+net.connecting=Conectando...
+net.connected=Conectado
+net.hosting=Alojando
+net.closed=Cerrado

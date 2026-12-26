@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="online.th2l.merged"
-    android:versionCode="1"
-    android:versionName="0.6.1">
+    package="online.th2l.merged07"
+    android:versionCode="80"
+    android:versionName="0.8.0">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="TH2L Merged" android:hardwareAccelerated="true" android:usesCleartextTraffic="true">
+    <application android:label="TH2L 0.7" android:hardwareAccelerated="true" android:usesCleartextTraffic="true">
         <activity android:name=".MainActivity"
             android:exported="true"
             android:screenOrientation="sensorLandscape"

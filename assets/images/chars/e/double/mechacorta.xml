@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="mechacorta.png">
+<SubTexture name="idle0000" x="263" y="0" width="259" height="270" frameX="-13" frameY="-15" frameWidth="300" frameHeight="300" />
+<SubTexture name="idle0001" x="0" y="0" width="263" height="272" frameX="-13" frameY="-15" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0000" x="522" y="0" width="273" height="269" frameX="-11" frameY="-24" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0001" x="0" y="272" width="276" height="269" frameX="-12" frameY="-14" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0002" x="507" y="272" width="224" height="236" frameX="-41" frameY="-45" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0003" x="276" y="272" width="231" height="240" frameX="-42" frameY="-37" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0004" x="414" y="541" width="222" height="213" frameX="-28" frameY="-60" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0005" x="0" y="541" width="204" height="225" frameX="-37" frameY="-54" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0006" x="204" y="541" width="210" height="221" frameX="-34" frameY="-56" frameWidth="300" frameHeight="300" />
+</TextureAtlas>

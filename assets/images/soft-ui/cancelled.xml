@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="cancelled.png">
+<SubTexture name="idle0000" x="60" y="0" width="50" height="56" frameX="-5" frameY="-1" frameWidth="60" frameHeight="60" />
+<SubTexture name="idle0001" x="110" y="0" width="48" height="56" frameX="-6" frameY="-1" frameWidth="60" frameHeight="60" />
+<SubTexture name="idle0002" x="0" y="60" width="50" height="56" frameX="-5" frameY="-1" frameWidth="60" frameHeight="60" />
+<SubTexture name="anim0000" x="158" y="0" width="58" height="51" frameX="-1" frameY="-6" frameWidth="60" frameHeight="60" />
+<SubTexture name="anim0001" x="50" y="60" width="60" height="56" frameX="0" frameY="-3" frameWidth="60" frameHeight="60" />
+<SubTexture name="anim0002" x="0" y="0" width="60" height="60" frameX="0" frameY="0" frameWidth="60" frameHeight="60" />
+</TextureAtlas>

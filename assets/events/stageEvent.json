@@ -1,0 +1,13 @@
+{
+	"format": 1,
+	"events": [
+		{
+			"id": "stageEvent",
+			"title": "Stage Event",
+			"color": "CA60A5",
+			"params": [
+				{"key": "val", "label": "Value", "type": "text"}
+			]
+		}
+	]
+}

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="lia.png">
+<SubTexture name="idle0000" x="0" y="0" width="742" height="526" frameX="-437" frameY="-74" frameWidth="1200" frameHeight="600" />
+<SubTexture name="idle0001" x="742" y="0" width="742" height="526" frameX="-437" frameY="-74" frameWidth="1200" frameHeight="600" />
+<SubTexture name="idle0002" x="0" y="526" width="742" height="526" frameX="-437" frameY="-74" frameWidth="1200" frameHeight="600" />
+<SubTexture name="1hold0000" x="742" y="526" width="632" height="475" frameX="-446" frameY="-125" frameWidth="1200" frameHeight="600" />
+<SubTexture name="2hold0000" x="1484" y="472" width="666" height="466" frameX="-518" frameY="-134" frameWidth="1200" frameHeight="600" />
+<SubTexture name="attack0000" x="0" y="1052" width="771" height="471" frameX="-11" frameY="-129" frameWidth="1200" frameHeight="600" />
+<SubTexture name="wind0000" x="1484" y="0" width="758" height="472" frameX="-438" frameY="-128" frameWidth="1200" frameHeight="600" />
+</TextureAtlas>

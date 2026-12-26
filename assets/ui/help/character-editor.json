@@ -1,0 +1,213 @@
+{
+	"format": "Lines: '# ' title, '## ' heading, '- ' bullet, 'Key | text' shortcut row, [[Key]] inline key, **bold**. Empty line = gap.",
+	"topics": [
+		{
+			"id": "start",
+			"title": "Getting started",
+			"body": [
+				"# Getting started",
+				"The character editor opens from any script with [[state:change('charactereditor')]], or [[state:change('charactereditor', 'pica')]] to open a character right away. [[Esc]] leaves it and goes back to the scene that opened it.",
+				"",
+				"## Where things are",
+				"- **Animations** window on the left: the list of animations and the settings of the one you picked.",
+				"- Both windows close with their X. **Window** in the menu, [[Ctrl+1]] and [[Ctrl+2]] bring them back, **Reset window layout** puts them in place.",
+				"- **Character** window on the right: the look of the character (Look tab) and where it stands (Place tab).",
+				"- **Bottom bar**: the animation that plays, its frame, its offset, the zoom and the camera point. The [[<]] [[Play]] [[>]] buttons step through frames.",
+				"- Hover any field for a short explanation.",
+				"",
+				"## First steps",
+				"- [[Ctrl+O]] opens a character. Freak Engine and Psych Engine characters are both listed.",
+				"- Pick an animation in the list and line it up with the faded ghost behind it.",
+				"- [[Ctrl+S]] saves it as a Freak Engine character."
+			]
+		},
+		{
+			"id": "anims",
+			"title": "Animations",
+			"body": [
+				"# Animations",
+				"Every animation has a **name** (what the game plays, like singLEFT) and a **prefix** (the start of its frame names in the XML of the atlas).",
+				"",
+				"## Adding one",
+				"- Press **New** or [[N]].",
+				"- Pick its frames from **From atlas**, or press [[A]] to see the whole atlas and click a frame. The name is guessed from the frames (singLEFT, idle ...) and can be changed.",
+				"- Name, prefix and indices apply with [[Enter]] or when you click elsewhere.",
+				"",
+				"## Settings",
+				"- **FPS**: frames per second, usually 24.",
+				"- **Loop**: plays again from the start. Usually only for idle loops.",
+				"- **Indices**: plays only these frames, in this order. Ranges work: [[0-3, 8, 12-9]]. Empty plays all frames.",
+				"- An animation whose prefix matches no frames is listed under the settings in orange.",
+				"",
+				"## The list",
+				"- **Duplicate** ([[Ctrl+D]]) copies the animation with its offset, handy for -alt and -miss versions.",
+				"- **Sort** picks how the list is shown. Game order puts idle and dance first, then the sing directions, then miss and other versions. It does not change the file.",
+				"- [[W]] and [[S]], **Previous** and **Next** always follow the list as you see it. **Filter** narrows it down.",
+				"- On the right of each row: the offset, and loop if it loops. An animation with no frames is orange.",
+				"- **Move up** / **Move down** ([[Ctrl+Up]] / [[Ctrl+Down]]) change the order in the file, so the list switches to File order. Animation > **Save the list order into the file** writes the sorted order.",
+				"- Animation > **Add everything from the atlas** adds every animation the list does not use yet. **Swap LEFT and RIGHT names** is for a character drawn facing the other way.",
+				"- **Delete** ([[Del]]) removes it, [[Ctrl+Z]] brings it back.",
+				"",
+				"## Game names",
+				"- [[idle]], or [[danceLeft]] and [[danceRight]] for characters that sway.",
+				"- [[singLEFT]] [[singDOWN]] [[singUP]] [[singRIGHT]], with [[-miss]] for missed notes and [[-alt]] for alt sections.",
+				"- [[singLEFT-hold]] and [[singLEFT-end]] are used while a long note is held, if they exist."
+			]
+		},
+		{
+			"id": "offsets",
+			"title": "Lining up offsets",
+			"body": [
+				"# Lining up offsets",
+				"Animations are drawn in different sizes, so each one needs an offset to stand on the same spot as the others.",
+				"",
+				"## The ghost",
+				"The faded blue copy behind the character is the ghost, idle by default. Line every animation up with it. **Use as ghost** ([[Ctrl+G]]) picks another animation for it, [[G]] hides it.",
+				"",
+				"## Moving",
+				"- Drag the character with the mouse.",
+				"- Arrow keys move by 1 pixel, with [[Shift]] by 10. Holding a key repeats it.",
+				"- The **Offset X** and **Offset Y** fields take exact numbers.",
+				"- [[Alt]]+arrows move the offsets of every animation together.",
+				"- **Copy** and **Paste** ([[Ctrl+C]] / [[Ctrl+V]]) carry an offset to another animation.",
+				"- Edit > **Reset offset** sets it back to 0, 0.",
+				"",
+				"## Checking a frame",
+				"[[Space]] pauses and plays. [[,]] and [[.]] step one frame back and forward, or drag **Frame** in Playback, so a single frame can be lined up. **Speed** slows the playback in the editor only."
+			]
+		},
+		{
+			"id": "place",
+			"title": "Position and camera",
+			"body": [
+				"# Position and camera",
+				"## Preview side",
+				"**Preview as** in the Place tab, or View > side, puts the character on the spot of the opponent, the player or the girlfriend. The green cross is that spot. The player side flips the character the way the game does.",
+				"",
+				"## Position",
+				"How far the character stands from its spot. [[Shift]] + drag the character, or type it in the Place tab.",
+				"",
+				"## Camera point",
+				"The red cross is where the camera looks when the character sings, measured from the middle of the character. Drag the cross or use [[I]] [[J]] [[K]] [[L]] ([[Shift]]: 10 pixels). [[C]] hides it.",
+				"",
+				"## Psych Engine characters",
+				"Psych measures the camera point another way. A character opened from a Psych folder is converted on its own for the side it was guessed to be on. If the side was wrong, pick the right one in **Preview as** before you change anything: the point follows. For a Psych character that is already in the Freak Engine folder, press **Convert camera from Psych** once."
+			]
+		},
+		{
+			"id": "view",
+			"title": "View and guides",
+			"body": [
+				"# View and guides",
+				"- **Hitbox** ([[H]]): the blue box is the size the game uses for the character, with the yellow dot as its pivot.",
+				"- **Frame bounds** ([[B]]): the white box is the picture of the current frame, offset included.",
+				"- **Camera point** ([[C]]): the red cross.",
+				"- **Ghost** ([[G]]): the faded copy. The View tab picks its animation and opacity.",
+				"- **Game view** ([[V]]): the purple box is what the screen shows at zoom 1 when the camera looks at this character.",
+				"- **Background grid**: the checkered background.",
+				"- The faint line under the character is its floor.",
+				"",
+				"## Moving around",
+				"Mouse wheel | Zoom at the mouse (20% to 400%)",
+				"Q / E | Zoom out / in",
+				"Ctrl+0 | Actual size",
+				"Right or middle drag | Move the view. The point you grab stays under the mouse",
+				"F | Frame the character",
+				"",
+				"The view stops a little past the character, so it can't get lost far away. [[F]] brings it back to the middle."
+			]
+		},
+		{
+			"id": "atlas",
+			"title": "Atlas viewer",
+			"body": [
+				"# Atlas viewer",
+				"[[A]], the **Atlas...** button or Animation > Browse the atlas shows the whole image of the character with every frame outlined.",
+				"",
+				"## One click",
+				"Click a frame to use its whole animation. If the selected animation is still empty it gets these frames, otherwise a new animation is made and named from the frames (singLEFT, idle ...).",
+				"",
+				"## Only some frames",
+				"- [[Ctrl]] + click picks single frames, in the order you click them.",
+				"- [[Shift]] + click picks every frame between the last picked one and this one.",
+				"- **Make animation** or [[Enter]] turns them into a new animation that plays only those frames.",
+				"- Right click or [[Esc]] clears the picked frames.",
+				"",
+				"## Looking around",
+				"- Point at a frame to see its name and how many frames its animation has. The rest of that animation lights up.",
+				"- The frames of the selected animation are filled with the accent color.",
+				"- Mouse wheel zooms, drag moves the image. [[Esc]] closes it."
+			]
+		},
+		{
+			"id": "files",
+			"title": "Saving and files",
+			"body": [
+				"# Saving and files",
+				"[[Ctrl+S]] writes [[assets/images/characters/name/name.json]] and copies the atlas into the same folder, next to the game and into the project.",
+				"",
+				"## The file",
+				"- **format**: always [[\"freak-engine\"]], the same in every Freak Engine file: charts, events, stages and characters.",
+				"- **image**: the atlas, **icon**: the health icon, **color**: the health bar color.",
+				"- **scale**, **flipX**, **antialiasing**, **singTime** (in steps).",
+				"- **position**, **camera**: the same numbers as in the Place tab.",
+				"- **animations**: one line each with **name**, **prefix**, **fps**, **offset**, and **loop** / **indices** only when they are used. Indices are written as ranges like [[0-3, 8]].",
+				"- **extra**: anything else the character had, like Psych fields, kept as it was.",
+				"",
+				"## Psych Engine",
+				"- Psych characters open as they are and become Freak Engine ones when saved.",
+				"- Older files still load and are written in the new layout on the next save.",
+				"- File > **Export for Psych Engine** writes a Psych character file, camera point converted back."
+			]
+		},
+		{
+			"id": "keys",
+			"title": "Shortcuts",
+			"body": [
+				"# Shortcuts",
+				"## Animations",
+				"W / S | Previous / next animation in the list",
+				"1 2 3 4 5 | singLEFT, singDOWN, singUP, singRIGHT, idle",
+				"Space | Play / pause",
+				", / . | Previous / next frame",
+				"N | New animation",
+				"Ctrl+D | Duplicate",
+				"Del | Delete",
+				"Ctrl+Up / Ctrl+Down | Move in the list",
+				"A | Atlas viewer",
+				"Ctrl+G | Use as ghost",
+				"",
+				"## Editing",
+				"Arrows | Offset (Shift: 10)",
+				"Alt+arrows | Offset of every animation",
+				"Ctrl+C / Ctrl+V | Copy / paste the offset",
+				"I J K L | Camera point (Shift: 10)",
+				"Drag | Offset, with Shift the position",
+				"Ctrl+Z / Ctrl+Y | Undo / redo",
+				"Ctrl+S | Save",
+				"Ctrl+O | Open",
+				"",
+				"## View",
+				"G / H / B / C / V | Ghost / hitbox / frame bounds / camera point / game view",
+				"F | Frame the character",
+				"Wheel, Q / E | Zoom",
+				"Ctrl+0 | Actual size",
+				"Right drag | Move the view",
+				"Ctrl+1 / Ctrl+2 | Animations / Character window",
+				"F3 | Help",
+				"Esc | Close a window, or leave"
+			]
+		},
+		{
+			"id": "groups",
+			"title": "Character folders",
+			"body": [
+				"# Character folders",
+				"Characters can sit inside group folders, for example **assets/images/characters/BF/HD-BF/Endless_BF/Endless_BF.json** with **Endless_BF.png** and **Endless_BF.xml** next to it.",
+				"- The picker lists them with the whole path, like **BF/HD-BF/Endless_BF**.",
+				"- Saving keeps the character in its group folder.",
+				"- A chart or script can use the short name **Endless_BF** or the full path **BF/HD-BF/Endless_BF**. If two groups hold a character with the same name, use the full path."
+			]
+		}
+	]
+}

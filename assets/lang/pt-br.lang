@@ -1,0 +1,339 @@
+# -- MAIN MENU --
+
+main.gameProgress=PROGRESSO TOTAL
+main.shop=Loja
+main.wishes=Desejos
+main.mod=Módulos
+main.arena=Arena
+main.awards=Troféus
+main.act=ATO
+
+main.act1=Salve o nosso Refúgio
+main.act2=Cego pela Ganância
+main.blood1=Alma em Ebulição
+main.blood2=Luto Consciente
+main.cloud1=Conflito Passivo
+
+main.pickSong=Escolha a Música!
+main.buySong=Desbloquear Música
+main.buySongDesc=Para encarar esta nova batalha, você precisa cumprir os seguintes requisitos. Quer mesmo desbloqueá-la?
+main.yes=Sim
+main.ups=Ops...
+main.no=Não
+main.liteVersion=Fim da Demo
+main.liteVersionDesc=Esta é uma versão incompleta do jogo. Estamos trabalhando para adicionar conteúdo novo com o tempo. Tenha paciência, por favor!
+main.ok=Ok
+
+
+# -- IN-GAME --
+
+game.timeleft=TEMPO RESTANTE
+game.sing=CANTE!
+game.fight=LUTEM!
+game.hp=PV
+
+game.stunned=ATORDOADO
+game.crushed=ESMAGADO
+game.defeat=DERROTA
+game.draw=EMPATE
+game.order=PRONTO
+
+game.cbp=PERFEITO
+game.cbe=EXCELENTE
+game.cbg=BOM
+game.cbn=OK
+game.combo=COMBO
+
+game.paused=PAUSA
+game.resume=CONTINUAR
+game.restart=REINICIAR
+game.quit=VOLTAR AO MENU
+
+game.switch=TROQUE!
+game.practice=Treino
+game.freeMode=Modo Livre
+
+# -- LOADING --
+
+loading.stage=Carregando Cenários...
+loading.characters=Carregando Personagens...
+loading.shaders=Carregando Efeitos...
+loading.audio=Carregando Sons...
+loading.ready=Pronto!
+loading.error=Ops...!
+
+# -- PAUSE --
+
+pause.continue=Continuar
+pause.restart=Reiniciar
+pause.practice=Praticar
+pause.practicing=Praticando...
+pause.exit=Sair
+pause.coop=Co-op
+pause.netplay=Netplay
+pause.options=Opções
+pause.coins=Moedas
+pause.cds=Discos
+
+
+
+
+# -- RESULTS --
+
+results.final=RESULTADO
+results.time=Tempo Total
+results.notes=Notas
+results.dmg=Causado
+results.style=Estilo
+results.miss=Erros
+results.taken=Recebido
+results.items=Itens
+results.restart=Reiniciar
+results.continue=Continuar
+
+
+
+
+
+# -- OPTIONS --
+
+options.1cat=GERAL
+options.2cat=VISUAIS
+options.3cat=SOM
+options.4cat=CONTROLES
+options.5cat=SAIR
+options.mobCat=BOTÕES
+
+options.-screen=Tela
+options.-gameplay=Jogabilidade
+options.-interface=Interface
+options.-misc=Variados
+options.-generalQuality=Qualidade Geral
+options.-visualEffects=Efeitos Visuais
+options.-events=Eventos
+options.-offset=Calibracao
+options.-singer=Cantor
+options.-coop=Co-op
+options.-fighter=Lutador
+options.-both=Adicional
+
+options.1cat_title=Opcoes Gerais
+options.2cat_title=Efeitos Visuais
+options.3cat_title=Volume do Jogo
+options.4cat_title=Atalhos de Tecla
+
+options.fullscreen=Tela Cheia
+options.downscroll=Downscroll
+options.showctrl=Mostrar Controles
+options.lang=Idioma
+options.v_lang=Dublagem
+options.tutor=Tutor Solar
+options.sectionsfx=Som ao rocar de Sessao
+options.notespeed=Velocidade das Notas
+options.notespeed_chart=Chart
+options.vibration=Vibração
+options.mobAlpha=Opacidade dos Botões
+options.discordrpc=Discord Rich Presence
+options.cinematic=Modo Cinema
+
+options.renderer=Renderizador
+options.fps=Quadros
+options.quality=Qualidade do Jogo
+options.uiQuality=Qualidade da Interface
+options.ratio=Formato de Tela
+options.shaders=Iluminacao
+options.details=Detalhes
+options.flashes=Flashes
+options.shake=Tremor de Tela
+options.zoom=Zooms da Camera
+options.offset=Atraso de Audio
+options.v_offset=Atraso de Notas
+
+options.master=Volume Geral
+options.music=Volume da Musica
+options.sound=Volume dos Efeitos
+options.uiSound=Volume da Interface
+options.dialogs=Volume dos Dialogos
+options.notehit=Som de Acerto
+
+options.left=Esquerda
+options.down=Baixo
+options.up=Cima
+options.right=Direita
+options.singerSwitch=Solicitar Troca de Cantor
+options.basic=Ataque Basico
+options.sec=Ataque Secundario
+options.special=Ataque Especial
+options.block=Defesa
+options.switch=Alternar Personagem
+options.item1=Item #1
+options.item2=Item #2
+options.pet=Pet
+
+options.quality1=Alto
+options.quality0.75=Médio
+options.quality0.4=Baixo
+options.quality0.15=SECO
+options.ratio_base=Base
+
+
+
+
+# -- ORDERS --
+
+orders.title1=DIÁRIAS
+orders.title2=ORDENS
+orders.rewards=PRÊMIOS
+orders.auto=Automático
+orders.start=Eu Aceito!
+
+orders.common=Comum
+orders.fightless=Só Canto
+order.switch=TROCA
+order.noheal=SEM CURA
+order.fragile=FRÁGIL
+order.weak=FRAQUEZA
+order.speedup=ACELERADO
+order.entity=ENTIDADE
+order.blind=CEGUEIRA
+order.fightless=SÓ CANTO
+order.desc_switch=Sobreviva bloqueando só com a troca.
+order.descLight_switch=só com a troca
+order.desc_noheal=Sobreviva sem poder se curar.
+order.descLight_noheal=se curar
+order.desc_fragile=Sobreviva com apenas 1 Ponto de Vida.
+order.descLight_fragile=1 Ponto de Vida
+order.desc_weak=Derrote o inimigo estando enfraquecido.
+order.descLight_weak=enfraquecido
+order.desc_speedup=Sobreviva com a velocidade aumentada.
+order.descLight_speedup=velocidade aumentada
+order.desc_entity=O Sol Amaldiçoado e a Florescência estão te perseguindo.
+order.descLight_entity=perseguindo
+order.desc_blind=Sobreviva com a visão reduzida.
+order.descLight_blind=visão reduzida
+order.desc_fightless=Jogue à vontade os Remixes Só Canto.
+order.descLight_fightless=Só Canto
+
+
+# -- SOLAR WISHES --
+
+wishes.title=DESEJOS\nSOLÁRES
+wishes.inventory=INVENTÁRIO
+wishes.inv1=Personagens
+wishes.inv2=Companheiros
+wishes.inv3=Skins de Cantor
+wishes.inv4=Skins de Nota
+wishes.inv5=Módulos da Fé
+wishes.pullsLeft=Tiros restantes pra um desejo destaque!
+
+
+# -- AWARDS --
+
+awards.title1=OS
+awards.title2=TROFÉUS
+
+awards.points=Pontos
+awards.achievements=Troféus
+awards.of=de
+award.completed=COMPLETO
+award.locked=BLOQUEADO
+# -- basic
+award.firstCrush=ESMAGANDO!
+award.firstCrush_desc=Esmague um inimigo em uma música pela primeira vez.
+
+award.50Crush=MASSACRE!
+award.50Crush_desc=Esmague qualquer inimigo 50 vezes.
+
+award.firstDeath=Deus que me perdoe...
+award.firstDeath_desc=Perca pro seu inimigo em uma música pela primeira vez.
+
+award.fighterDead=Quem poderá me defender?
+award.fighterDead_desc=Perca o Lutador com o Cantor ainda vivo.
+# -- advanced
+award.noMiss=Que talentoso!
+award.noMiss_desc=Termine uma música sem errar nenhuma nota.
+
+award.noHit=Não me relou um dedo...
+award.noHit_desc=Termine uma música sem receber nenhum dano.
+
+award.quickHitSB=SUPERREFLEXO!
+award.quickHitSB_desc=Acerte um Bloqueio-Alternado em um Ataque Rápido.
+
+award.mineBlock=Hoje não, valeu!
+award.mineBlock_desc=Bloqueie o golpe de uma Nota Mina
+
+award.perfectBloodmoon=Punhos Ensanguentados!
+award.perfectBloodmoon_desc=Termine uma música Bloodmoon com o ranque máximo.
+
+award.meiBombCritic=HIPERBUM!
+award.meiBombCritic_desc=Acerte um critico com a bomba da Mei.
+# -- modes
+award.netplayWin=A amizade é mágica!
+award.netplayWin_desc=Termine uma música junto de um amigo pelo Netplay.
+
+award.soloFighterWin=Eu me viro sozinho.
+award.soloFighterWin_desc=Termine uma música só com o Lutador vivo.
+
+award.noDmg=Pacifista!
+award.noDmg_desc=Termine uma música sem causar dano ao inimigo.
+
+award.fightlessWin=Rei do Rap!
+award.fightlessWin_desc=Termine uma música que seja "Só Canto".
+
+award.round30=Genocida Insano!
+award.round30_desc=Alcance o nível 30 na Arena.
+
+
+# -- menus
+award.allWishes=Rei das Bets!
+award.allWishes_desc=Desbloqueie todos os desejos soláres.
+
+award.allAwards=Defensor Solar!
+award.allAwards_desc=Desbloqueie todas as conquistas.
+awardshop.icons=ÍCONES
+awardshop.banners=BANNERS
+awardshop.netprofile=Perfil do Netplay
+awardshop.default=Padrão
+awardshop.seiko=Seiko Kamado
+awardshop.mei=Mei Marley
+awardshop.gf=Namorada
+awardshop.neva=Neva Crystals
+awardshop.teto=Teto Kasane
+awardshop.miku=Miku Hatsune
+awardshop.day=Refúgio Ensolarado
+awardshop.cloudy=Refúgio Nublado
+awardshop.bloodmoon=Refúgio Sangrento
+awardshop.sunny=Soizinhos
+awardshop.moony=Luazinhas
+awardshop.username=jogador
+awardshop.tutor=Guardián Solar
+
+
+# -- NETPLAY --
+netplay.title=Netplay
+netplay.parties=Grupos
+netplay.party=Grupo
+netplay.makeParty=Criar Grupo
+netplay.host=Host
+netplay.hostPerson=Host
+netplay.hosting=Criando sala...
+netplay.nickname=Nick
+netplay.server=Servidor
+netplay.partyName=Nome do Grupo
+netplay.gamemode=Modo de Jogo
+netplay.role=Função
+netplay.players=Jogadores
+netplay.leave=Sair
+netplay.start=Começar
+netplay.ready=Pronto
+netplay.player=Jogador
+
+netplay.fighter=Lutador
+netplay.singer=Cantor
+netplay.hostChoosing=Escolhendo Música...
+
+net.idle=Ausente
+net.connecting=Conectando...
+net.connected=Conectado!
+net.hosting=Criando sala
+net.closed=Fechado

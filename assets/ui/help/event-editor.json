@@ -1,0 +1,148 @@
+{
+	"format": "Lines: '# ' title, '## ' heading, '- ' bullet, 'Key | text' shortcut row, [[Key]] inline key, **bold**. Empty line = gap.",
+	"topics": [
+		{
+			"id": "start",
+			"title": "Getting started",
+			"body": [
+				"# Getting started",
+				"The event editor plays the real song with a bot, so every event, stage script and shader looks exactly like in game.",
+				"Open it from the chart editor with [[Ctrl+E]] (or Events > Event editor), or from a script with [[state:change('eventeditor', 'song-name')]].",
+				"",
+				"## Free view",
+				"The editor opens in free view: the view is not tied to the game camera, so you can look around the whole stage. The frames show what the game camera sees and move and zoom with the camera events while the song plays. Layers with parallax are drawn where the player would see them.",
+				"- **Purple** with corners and a white cross in the middle: the 1280×720 shot every screen sees.",
+				"- **Blue**: what the game camera sees, when it is wider or taller than 1280×720. Everything outside it is a bit darker.",
+				"- View > Aspect ratio lays every camera out the way a screen of that shape would: 16:9, 4:3, 16:10, 21:9, 32:9. The game camera, the HUD and the other cameras change size and move exactly as in the game, and scripts get onResize. Screens narrower than 16:9 keep 1280×720 and get black bars, drawn around the frame. Window uses the real window again.",
+				"- Wheel zooms at the mouse, right or middle drag moves the view.",
+				"- [[C]] brings the view back onto the game camera and zooms so every frame fits above the timeline. Until you move the view yourself, it keeps following the camera.",
+				"- [[V]] (View > Free view) turns it off to see the game exactly as the player does, with the HUD. The editor remembers the choice.",
+				"- The HUD is hidden in free view so it doesn't cover the stage.",
+				"",
+				"## The panel",
+				"- Move the mouse to the **bottom edge** of the screen and the panel slides up. Move it away and the panel hides again.",
+				"- [[Tab]] pins the panel open. The arrow tab above the panel does the same.",
+				"- Drag the **top edge** of the panel to make it taller or shorter. Double-click the edge to reset it.",
+				"- The tracks continue past the start and the end of the song, in a darker color. Nothing can be placed there.",
+				"- [[Esc]] goes back to the chart editor and keeps every change.",
+				"",
+				"## Keys and tracks",
+				"- **Click** an empty spot on a track to add a key there.",
+				"- **Drag** a key to move it in time or to another track. Hold [[Shift]] to ignore the snap.",
+				"- **Drag on empty space** to draw a box and select every key inside it. [[Ctrl]] + drag adds to the selection.",
+				"- [[Ctrl]] + **click** a key adds it to the selection or drops it. [[Ctrl+A]] selects all keys.",
+				"- Drag any selected key to move the whole selection. [[Del]], [[Ctrl+C]], [[Ctrl+D]] and [[Alt]] + arrows work on all of them.",
+				"- **Middle-drag**, or [[Alt]] + drag, scrolls the view.",
+				"- **Right-click** a key to delete it.",
+				"- Click a key to edit its type and parameters in the window above the panel.",
+				"",
+				"## Durations",
+				"An event with a duration shows a bar after its key. Drag the end of the bar to make it longer or shorter: it snaps to the grid, [[Shift]] drags freely, and [[Ctrl+Z]] undoes it."
+			]
+		},
+		{
+			"id": "keys",
+			"title": "Shortcuts",
+			"body": [
+				"# Shortcuts",
+				"## Playback",
+				"Space | Freeze / unfreeze the whole game",
+				"Left / Right | Playhead one beat back / forward (Shift: 4 beats)",
+				", / . | Previous / next event",
+				"Home | Go to the start",
+				"R | Rebuild the song state and replay the events up to the playhead",
+				"I / O / L | Loop start / loop end / loop on-off",
+				"",
+				"## View",
+				"V | Free view on / off",
+				"C | Free view: back to the game camera",
+				"Wheel | Free view: zoom",
+				"Right or middle drag | Free view: move"
+			]
+		},
+		{
+			"id": "tracks",
+			"title": "Tracks",
+			"body": [
+				"# Tracks",
+				"The **...** button at the start of every track opens its options:",
+				"- **Name** and **Color** are only for the editor. The color tints the track here and in the chart editor.",
+				"- **Mute** stops the events of that track from firing while you play and scrub. The chart still keeps them.",
+				"- **Clear** deletes every key of the track, **Delete** removes the track and moves the tracks below it up.",
+				"",
+				"**Track > Remove empty tracks** deletes every track without keys and moves the rest up, names and colors included.",
+				"",
+				"Undo brings back everything the track buttons remove."
+			]
+		},
+		{
+			"id": "bot",
+			"title": "Bot",
+			"body": [
+				"# Bot",
+				"Playback > Bot picks who plays the notes while you edit.",
+				"- **Engine bot** is the normal botplay.",
+				"- **Script bot** turns botplay off and calls [[onEditorBot(true)]] in your scripts, so a mod can run its own bot. [[onEditorBot(false)]] is called when the editor closes.",
+				"",
+				"## Example",
+				"- [[function onEditorBot(on) song:botplay(on) myBot.enable(on) end]]",
+				"",
+				"Script input is blocked while the editor is open, so the editor keys never reach [[input:*]] or [[keybind:*]]."
+			]
+		},
+		{
+			"id": "chains",
+			"title": "Event chains",
+			"body": [
+				"# Event chains",
+				"A chain is a saved group of events that you can place again anywhere, in any song.",
+				"",
+				"## Save a chain",
+				"- Select a key, or several keys with a drag or Ctrl+click.",
+				"- Open **Chains > Chains...** and type a name.",
+				"- Click **Save selection as chain**. Saving under the same name replaces the old chain.",
+				"",
+				"## Insert a chain",
+				"- Move the playhead. The chain starts on the nearest snap position.",
+				"- Quick way: click its name in the **Chains** menu.",
+				"- To repeat it, set **Times** and **Every (beats)**, then click **Insert at playhead**.",
+				"",
+				"## Change a placed chain",
+				"Open **Chains > Placed chains...** and click a row. Clicking a key of a chain on the timeline finds it too.",
+				"- **Times**, **Every (beats)** and **Track** change the timeline right away.",
+				"- **Move to playhead** starts the chain at the playhead. **Go to** moves the playhead to the chain.",
+				"- **Unlink** keeps the events as normal events. **Remove** deletes them.",
+				"",
+				"These changes place the events again from the saved chain, so a change you made to a single copy is lost. A key you moved by hand no longer counts as part of the chain.",
+				"",
+				"## Change a saved chain",
+				"- **Update from selection** replaces the chain with the selected keys. Every placed copy in this song changes too.",
+				"- **Rename** uses the name typed above.",
+				"",
+				"[[Ctrl+Z]] undoes all of these, except changes to the saved file itself. Chains are files in assets/event-chains, and a deleted chain stays there with the .deleted ending. The list of placed chains is saved with the chart, like track names."
+			]
+		},
+		{
+			"id": "subbeats",
+			"title": "Sub-beats",
+			"body": [
+				"# Sub-beats",
+				"**View > Snap** also has 1/2 step, 1/4 step, 1/3 beat and 1/6 beat, for events between the steps and on triplets. [[G]] goes through all the options.",
+				"",
+				"**View > Show snap lines** draws the snap positions on the timeline when there is enough room."
+			]
+		},
+		{
+			"id": "toolbar",
+			"title": "Bottom bar",
+			"body": [
+				"# Bottom bar",
+				"The bar under the timeline holds the menus. On the right it shows the state of the editor and the clock: frozen, pinned, loop, snap and bot.",
+				"- **View > Snap** picks the grid for placing events.",
+				"- **Playback > Bot** picks who plays the notes.",
+				"",
+				"Drag the Event window by its title to any place. It stays there. **View > Reset event window position** puts it back at its place on the left, just above the bottom panel."
+			]
+		}
+	]
+}

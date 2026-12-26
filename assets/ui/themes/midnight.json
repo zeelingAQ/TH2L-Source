@@ -1,0 +1,39 @@
+{
+	"name": "Midnight",
+	"colors": {
+		"Background": "#0E0D1A",
+		"Cell A": "#2A2740",
+		"Cell B": "#232036",
+		"Divider": "#3A3654",
+		"Playhead": "#FF4D6A",
+		"Beat line": "#4E4870",
+		"Section line": "#6C63A8",
+		"Section number": "#E7E3FF",
+		"Minimap": "#12101F",
+		"Hover box": "#8E7CF0",
+		"Waveform inst": "#7E6CE0",
+		"Waveform player": "#31A8E0",
+		"Waveform opponent": "#E0508A"
+	},
+	"ui": {
+		"window": "#E00B0A16",
+		"accent": "#8E7CF0",
+		"panel": "#0F0E1C",
+		"panelHead": "#18162C",
+		"popup": "#15132A",
+		"list": "#100F1E",
+		"barTop": "#17152B",
+		"barBottom": "#0E0D1A",
+		"button": "#1E1B34",
+		"buttonHover": "#2B2650",
+		"buttonDown": "#141226",
+		"field": "#12111F",
+		"text": "#F2F0FF",
+		"textDim": "#B7B2D6",
+		"textMuted": "#6E6A8A"
+	},
+	"prefs": {
+		"waveStyle": "Soft",
+		"gridAlpha": 1.0
+	}
+}

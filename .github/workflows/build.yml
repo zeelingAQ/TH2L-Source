@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   assertions:
     runs-on: ubuntu-latest
@@ -27,8 +30,9 @@ jobs:
           name: test-log
           path: test.log
 
-  apk:
+  android:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -41,42 +45,62 @@ jobs:
           mkdir -p "$HOME/neko" && tar -xzf neko.tar.gz -C "$HOME/neko" --strip-components=1
           echo "$HOME/haxe" >> $GITHUB_PATH
           echo "$HOME/neko" >> $GITHUB_PATH
-          "$HOME/haxe/haxe" --version
+          echo "HAXE_STD_PATH=$HOME/haxe/std" >> $GITHUB_ENV
+          haxe --version
 
       - name: Install haxelibs
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$HOME/neko:${LD_LIBRARY_PATH:-}"
-          export HAXE_STD_PATH="$HOME/haxe/std"
           mkdir -p "$HOME/haxelib"
           haxelib setup "$HOME/haxelib"
-          for f in lime-8,1,2 openfl-9,3,2 flixel-5,6,1; do
-            curl -fsSL -o "/tmp/$f.zip" "https://haxelib-files.haxe.org/files/3.0/$f.zip"
-            haxelib install "/tmp/$f.zip"
-          done
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.2 --quiet
+          haxelib install flixel 5.6.1 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          (yes | haxelib run hxcpp) || true
           haxelib list
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Build APK
-        env:
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+      - name: Patch lime ApplicationMain template (openfl style)
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$HOME/neko:${LD_LIBRARY_PATH:-}"
-          export HAXE_STD_PATH="$HOME/haxe/std"
-          export ANDROID_SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          bash tools/build-apk.sh 2>&1 | tail -60
+          OV="$HOME/haxelib/openfl/9,3,2/assets/templates/haxe/ApplicationMain.hx"
+          LT="$HOME/haxelib/lime/8,1,2/templates/haxe/ApplicationMain.hx"
+          cp "$LT" "$LT.lime.bak"
+          cp "$OV" "$LT"
+          head -3 "$LT"
 
-      - name: Upload APK
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Android NDK r21e
+        run: |
+          set -euo pipefail
+          curl -fsSL -o ndk.zip https://dl.google.com/android/repository/android-ndk-r21e-linux-x86_64.zip
+          unzip -q ndk.zip -d "$HOME/ndk"
+          echo "ANDROID_NDK_ROOT=$HOME/ndk/android-ndk-r21e" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
+
+      - name: Build native APK (hxcpp + lime)
+        run: |
+          set -euo pipefail
+          haxelib run lime build android -debug
+          find bin/android -name "*.apk" | tee apks.txt
+          test -s apks.txt
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK=$(grep -v unsigned apks.txt | head -1)
+          cp "$APK" dist/TH2L-Native-0.8.0.apk
+          ls -l dist
+          unzip -l dist/TH2L-Native-0.8.0.apk | grep -E "lib/|classes.dex|resources.arsc|assets/manifest" | head -12 || true
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: th2l-apk
-          path: dist/*.apk
-          retention-days: 30
-          if-no-files-found: warn
+          name: TH2L-Native-0.8.0-apk
+          path: dist/TH2L-Native-0.8.0.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: native-0.8.0
+          name: TH2L Native 0.8.0 (hxcpp + lime)
+          files: dist/TH2L-Native-0.8.0.apk

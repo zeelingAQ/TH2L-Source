@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="iceCore.png">
+<SubTexture name="iceCore idle0000" x="0" y="0" width="176" height="176" frameX="-12" frameY="-12" frameWidth="200" frameHeight="200" />
+<SubTexture name="iceCore idle0001" x="138" y="176" width="128" height="129" frameX="-36" frameY="-36" frameWidth="200" frameHeight="200" />
+<SubTexture name="iceCore idle0002" x="176" y="0" width="140" height="140" frameX="-30" frameY="-30" frameWidth="200" frameHeight="200" />
+<SubTexture name="iceCore idle0003" x="0" y="176" width="138" height="139" frameX="-32" frameY="-30" frameWidth="200" frameHeight="200" />
+</TextureAtlas>

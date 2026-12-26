@@ -1,0 +1,41 @@
+{
+	"name": "Terminal",
+	"colors": {
+		"Background": "#050A05",
+		"Cell A": "#0F1A0F",
+		"Cell B": "#0B140B",
+		"Divider": "#1C2E1C",
+		"Playhead": "#39FF6A",
+		"Beat line": "#1F5A2A",
+		"Section line": "#2E8A40",
+		"Section number": "#9CFFB2",
+		"Minimap": "#081008",
+		"Hover box": "#39FF6A",
+		"Waveform inst": "#1FAA44",
+		"Waveform player": "#39D5FF",
+		"Waveform opponent": "#FF5A6E"
+	},
+	"ui": {
+		"window": "#E6050A05",
+		"accent": "#39FF6A",
+		"panel": "#071007",
+		"panelHead": "#0C1A0C",
+		"popup": "#0A150A",
+		"list": "#060D06",
+		"barTop": "#0C1A0C",
+		"barBottom": "#050A05",
+		"button": "#0F200F",
+		"buttonHover": "#173A1B",
+		"buttonDown": "#081208",
+		"field": "#081108",
+		"border": "#4439FF6A",
+		"divider": "#2239FF6A",
+		"text": "#C8FFD4",
+		"textDim": "#7FD98F",
+		"textMuted": "#3F7A4A"
+	},
+	"prefs": {
+		"waveStyle": "Bars",
+		"fontSections": "Default"
+	}
+}

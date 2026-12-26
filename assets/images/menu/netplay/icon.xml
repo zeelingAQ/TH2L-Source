@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="icon.png">
+<SubTexture name="default0000" x="0" y="0" width="120" height="92" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="seiko0000" x="0" y="92" width="120" height="91" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="gf0000" x="120" y="92" width="120" height="91" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="mei0000" x="240" y="0" width="120" height="91" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="neva0000" x="240" y="91" width="120" height="91" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="teto0000" x="0" y="183" width="120" height="91" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="miku0000" x="120" y="183" width="120" height="91" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+<SubTexture name="tutor0000" x="120" y="0" width="120" height="92" frameX="0" frameY="0" frameWidth="120" frameHeight="92" />
+</TextureAtlas>

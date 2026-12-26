@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="trick.png">
+<SubTexture name="idle0000" x="608" y="266" width="152" height="153" frameX="-84" frameY="-84" frameWidth="320" frameHeight="320" />
+<SubTexture name="idle0001" x="608" y="0" width="266" height="266" frameX="-27" frameY="-27" frameWidth="320" frameHeight="320" />
+<SubTexture name="idle0002" x="284" y="320" width="280" height="281" frameX="-20" frameY="-20" frameWidth="320" frameHeight="320" />
+<SubTexture name="idle0003" x="0" y="320" width="284" height="283" frameX="-18" frameY="-19" frameWidth="320" frameHeight="320" />
+<SubTexture name="idle0004" x="320" y="0" width="288" height="288" frameX="-16" frameY="-16" frameWidth="320" frameHeight="320" />
+<SubTexture name="idle0005" x="0" y="0" width="320" height="320" frameX="0" frameY="0" frameWidth="320" frameHeight="320" />
+<SubTexture name="disable0000" x="0" y="0" width="320" height="320" frameX="0" frameY="0" frameWidth="320" frameHeight="320" />
+</TextureAtlas>

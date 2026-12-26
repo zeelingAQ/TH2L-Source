@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="fingerdusk.png">
+<SubTexture name="idle0000" x="0" y="274" width="233" height="226" frameX="-38" frameY="-27" frameWidth="300" frameHeight="300" />
+<SubTexture name="idle0001" x="157" y="0" width="238" height="228" frameX="-32" frameY="-27" frameWidth="300" frameHeight="300" />
+<SubTexture name="idle0002" x="395" y="0" width="236" height="227" frameX="-33" frameY="-27" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0000" x="631" y="194" width="238" height="191" frameX="-30" frameY="-55" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0001" x="233" y="274" width="242" height="194" frameX="-26" frameY="-54" frameWidth="300" frameHeight="300" />
+<SubTexture name="anim0002" x="631" y="0" width="243" height="194" frameX="-24" frameY="-54" frameWidth="300" frameHeight="300" />
+<SubTexture name="back0000" x="0" y="0" width="157" height="274" frameX="-85" frameY="-24" frameWidth="300" frameHeight="300" />
+</TextureAtlas>
