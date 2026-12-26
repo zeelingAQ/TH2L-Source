@@ -48,9 +48,9 @@ class MenuState extends FlxState {
 	];
 
 	static var SONG_CARDS = [
-		{img: "erazor", x: 747.0, y: 306.0, song: "bf-erazor"},
-		{img: "locked", x: 802.0, y: 440.0, song: null},
-		{img: "locked", x: 802.0, y: 573.0, song: null}
+		{img: "erazor", x: 748.0, y: 306.0, w: 0.67, song: "bf-erazor"},
+		{img: "locked", x: 803.0, y: 440.0, w: 0.657, song: null},
+		{img: "locked", x: 803.0, y: 573.0, w: 0.657, song: null}
 	];
 
 	var S:Float = 1;
@@ -101,6 +101,39 @@ class MenuState extends FlxState {
 		f.origin.set(f.width / 2, f.height / 2);
 		add(f);
 		return f;
+	}
+
+	/** 文本：以 (cx,cy) 为几何中心（对应静态稿 anchor='mm'） */
+	function addTextC(cx:Float, cy:Float, size:Float, txt:String, font:String, color:Int = 0xFFFFFFFF,
+			border:Float = 0, borderColor:Int = 0xFF181821, spacing:Float = 0):FlxText {
+		var f = addText(0, 0, size, txt, font, color, border, borderColor, spacing, true);
+		f.x = cx * S - f.width / 2;
+		f.y = cy * S - f.height / 2;
+		return f;
+	}
+
+	/** 文本：左边界 x、垂直中心 cy（对应静态稿 anchor='lm'） */
+	function addTextL(x:Float, cy:Float, size:Float, txt:String, font:String, color:Int = 0xFFFFFFFF,
+			border:Float = 0, borderColor:Int = 0xFF181821, spacing:Float = 0):FlxText {
+		var f = addText(0, 0, size, txt, font, color, border, borderColor, spacing, false);
+		f.x = x * S;
+		f.y = cy * S - f.height / 2;
+		return f;
+	}
+
+	/** ACT1 右侧灰环：原版外径 20 / 内径 8.8 浅灰(223)甜甜圈，中间露白 */
+	function ringBmd():BitmapData {
+		var bd = new BitmapData(32, 26, true, 0);
+		var a = new Shape();
+		a.graphics.beginFill(0xFFDFDFDF, 1);
+		a.graphics.drawCircle(14.7, 12.9, 10);
+		var b = new Shape();
+		b.blendMode = BlendMode.ERASE;
+		b.graphics.beginFill(0xFF000000, 1);
+		b.graphics.drawCircle(14.7, 12.9, 4.4);
+		bd.draw(a);
+		bd.draw(b);
+		return bd;
 	}
 
 	/** 问号底盘：白晕 + 黑线 + 盘面（三层圆角矩形，非图片） */
@@ -158,63 +191,81 @@ class MenuState extends FlxState {
 	}
 
 	function build():Void {
-		// ① 背景：day_bg(1280×570) y=75 + day_x1 向右补宽 + 太阳（加色）
+		// ① 背景：day_bg(1280×570) y=75 + day_x1 向右补宽 + 0.6 反解太阳层（普通 alpha 叠加，不用 ADD）
 		addImg(M + "bg/day_bg.png", 0, 75);
 		addImg(M + "bg/day_x1.png", 1280, 75);
-		var sun = addImg(M + "bg/day_sunx1.png", 350, -300, 1.4, 0, true);
-		sun.color = FlxColor.fromRGB(4, 100, 88);
-		for (g in cast([[1010.0, 157.0, 270.0, 1.0], [1164.0, 197.0, 270.0, 1.0], [877.0, 237.0, 230.0, 0.9], [1032.0, 239.0, 210.0, 0.85]])) {
-			var s = addImg(IMG + "glow.png", g[0] - g[2] / 2, g[1] - g[2] / 2, g[2] / 512.0, 0, true, g[3]);
-			s.color = FlxColor.fromRGB(255, 255, 205);
-		}
+		addImg(M + "bg/sun_layer_06.png", 0, 0);
 
 		// ② Mia idle
 		addImg(M + "mei/mei.png", -15, -12, 0.93);
 
-		// ③ 选歌区
-		addImg(M + "song/selectGlow.png", 518, 271, 0.66, 0, true, 0.9);
+		// ③ 选歌区（0.6 实测：erazor 748,306 @0.67；locked 803,440/573 @0.657 alpha 0.65；胶囊 795,247 @0.6667 sy0.96）
+		addImg(M + "song/selectGlow.png", 518, 271, 0.66);
 		for (c in SONG_CARDS) {
-			addImg(M + "song/" + c.img + ".png", c.x, c.y, 0.66, 0, false, c.song == null ? 0.86 : 1.0);
+			addImg(M + "song/" + c.img + ".png", c.x, c.y, c.w, 0, false, c.song == null ? 0.65 : 1.0);
 			hot(c.x, c.y, 410, 106, c.song == null ? "locked" : "song:" + c.song);
 		}
-		addImg(M + "act.png", 797, 250, 0.66);
-		addText(921, 272, 18, "ACT1", "vipna.otf", 0xFF1E1C28, 0, 0, 0, false);
-		addText(930, 274, 25, "Save our Haven", "vipna.otf", 0xFFFFFFFF, 0, 0xFF181821, 0, false);
+		var cap = addImg(M + "act.png", 795, 247, 0.6667);
+		cap.scale.y *= 0.96;
+		var ring = new FlxSprite(880 * S, 250 * S);
+		ring.pixels = ringBmd();
+		ring.dirty = true;
+		ring.antialiasing = true;
+		ring.scale.set(S, S);
+		add(ring);
+		addTextC(844, 264, 19.5, "ACT1", "vipna.otf", 0xFF1E1C28);
+		addTextL(930, 266, 25, "Save our Haven", "vipna.otf", 0xFFFFFFFF, 0, 0xFF181821);
+		addText(869, 397, 16, "02:24", "right.ttf", 0xFF1A1822, 0, 0xFF181821, 0, true);
+		addTextL(901, 393, 14, "by rareblin ft. eden_essence", "right.ttf");
 
-		// ④ 右侧主题条
-		addImg(M + "variant.png", 1210, 230, 0.66);
-		addImg(M + "var_scroll.png", 1234, 236, 0.66);
-		addImg(M + "var_select.png", 1221, 320, 0.64);
-		for (p in cast([["var_blood", 250.0], ["var_sun", 322.0], ["var_cloud", 394.0]])) {
-			var ic = addImg(M + p[0] + ".png", 1219, p[1], 0.50);
-			if (p[0] == "var_sun") ic.color = 0xFFFFFFFF;
-			hot(1210, p[1] - 6, 60, 60, "variant:" + p[0]);
-		}
+		// ④ 右侧主题条（0.6 实测：variant 1212,232 @0.667；白块 1218,337 @0.671 sy0.979；
+		//    太阳 1216,335 @0.640 深底；月 1215,283 @0.650；云 1215,386 @0.667）
+		addImg(M + "variant.png", 1212, 232, 0.667);
+		var selBlock = addImg(M + "var_select.png", 1218, 337, 0.671);
+		selBlock.scale.y *= 0.979;
+		addImg(M + "var_blood.png", 1215, 283, 0.650);
+		addImg(M + "var_cloud.png", 1215, 386, 0.667);
+		var vsun = addImg(M + "var_sun.png", 1216, 335, 0.640);
+		vsun.color = 0xFF161620;
+		hot(1210, 244, 60, 60, "variant:var_blood");
+		hot(1210, 322, 60, 60, "variant:var_sun");
+		hot(1210, 386, 60, 60, "variant:var_cloud");
 
-		// ⑤ 顶栏五键 + 货币 + 进度两行
+		// ⑤ 顶栏五键（buttom.png 素材自带 −9.35° 倾角，勿再旋转）+ 货币 + 进度两行
 		for (i in 0...TOP_ICONS.length) {
-			var x = 16.0 + 69 * i;
+			var x = [18.0, 85.0, 155.0, 224.0, 292.0][i];
 			var last = (i == TOP_ICONS.length - 1);
-			addImg(M + (last ? "but_orders.png" : "buttom.png"), x, 9, 0.66, TOP_ANGLES[i]);
-			var ic = addImg(M + TOP_ICONS[i] + ".png", 0, 0, 0.66, TOP_ANGLES[i]);
+			var k = 0.669;
+			var plate = addImg(M + (last ? "but_orders.png" : "buttom.png"), 0, 0, k);
+			plate.origin.set(plate.width / 2, plate.height / 2);
+			plate.x = (x + 56) * S - plate.width / 2;
+			plate.y = 38 * S - plate.height / 2;
+			var ic = addImg(M + TOP_ICONS[i] + ".png", 0, 0, k);
 			ic.origin.set(ic.width / 2, ic.height / 2);
-			ic.x = (x + 26.5) * S - ic.width / 2;
-			ic.y = (9 + 27) * S - ic.height / 2;
-			hot(x, 9, 56, 56, "top:" + TOP_ICONS[i]);
+			ic.x = (x + 56) * S - ic.width / 2;
+			ic.y = 38 * S - ic.height / 2;
+			hot(x, 10, 56, 56, "top:" + TOP_ICONS[i]);
 		}
-		for (p in cast([["coins", 1041.0], ["keys", 1115.0], ["cds", 1189.0]])) addImg(IMG + "menu/" + p[0] + ".png", p[1], 10, 0.66);
-		addText(568, 30, 18, "GAME PROGRESS", "right.ttf", 0xFFFFFFFF, 0, 0xFF181821, 0, false);
+		for (i in 0...3) addImg(IMG + "menu/" + ["coins.png", "keys.png", "cds.png"][i], 1041 + i * 74, 10, 0.668);
+		addText(568, 30, 18, "GAME PROGRESS", "right.ttf", 0xFFFFFFFF, 0, 0xFF181821, -0.15, false);
 		addText(642, 58, 36, "0.0%", "vipna.otf", 0xFFFFFFFF, 0, 0xFF181821, 0, true);
+		// 货币数字：0.6 实际字体 audex 21；$ 与三个 0 分开落点
+		var dollar = addTextC(1086.5, 57, 21, "$", "audex.ttf", 0xFFFFFFFF, 2);
+		dollar.letterSpacing = 0;
+		for (i in 0...3) addTextC(1100 + i * 74, 58, 21, "0", "audex.ttf", 0xFFFFFFFF, 2);
 
-		// ⑥ 底栏：盘（素材自带 −12°，勿再旋转）+ 长条 + 条内居中标签
+		// ⑥ 底栏：长条在下、盘在上（素材自带 −12°，勿再旋转）+ 条内居中标签
 		for (i in 0...BAR_IDS.length) {
 			var x = 149.0 + 200 * i;
+			var bar = addImg(M + "but_menu.png", 205 + 200 * i, 660, 0.625);
+			bar.scale.y *= 1.04;
 			addImg(M + "menu_" + BAR_IDS[i] + ".png", x, 650, 0.67);
 			addImg(M + BAR_ICONS[i] + ".png", x + 17, 650 + 17, 0.62);
-			addImg(M + "but_menu.png", 205 + 200 * i, 660, 0.625);
-			barTexts.push(addText(269 + 200 * i, 691, 23, BAR_LABELS[i], "right.ttf", 0xFF96969F, 0, 0, 0.4, true));
+			barTexts.push(addTextL(268 + 200 * i, 691, 23, BAR_LABELS[i], "right.ttf", 0xFF9696A1, 0, 0, 0.4));
 			hot(149 + 200 * i, 645, 200, 74, "bar:" + BAR_IDS[i]);
 		}
+		addImg(M + "timer.png", 36, 667, 0.66);
+		addTextC(76, 682, 13, "--:--", "vipna.otf");
 
 		// ⑦ 左下：team.png 白牌（自带 −10°）+ 头像整帧 x 翻转 + 黄色键帽
 		var frames = flixel.graphics.frames.FlxAtlasFrames.fromSparrow(bmd(M + "icons.png"), Assets.getText(M + "icons.xml"));
@@ -235,33 +286,30 @@ class MenuState extends FlxState {
 		}
 		addImg(IMG + "ui/key.png", 33, 492, 0.73, -20);
 
-		// ⑧ 问号徽标：字体文本（白填充 + 6 白描边 → 3 黑描边），字号 48，转 +10°
-		var plate = new FlxSprite();
-		plate.pixels = plateBmd(58, 13, 0xFF545778);
-		plate.dirty = true;
-		plate.antialiasing = true;
-		plate.origin.set(plate.width / 2, plate.height / 2);
-		plate.scale.set(S, S);
-		plate.x = 1124 * S - plate.width * S / 2;
-		plate.y = 359 * S - plate.height * S / 2;
-		plate.angle = 10;
-		add(plate);
-
+		// ⑧ 问号徽标：底盘由卡面 erazor.png 自带（+10° 深蓝方盘），只画字。
+		//    字体 sport.ttf 48；白层 border 5.72、黑层 border 2.8 并右移 3.3 / 下移 1.0（右黑更厚）。
 		var qf = Assets.getFont(FON + "sport.ttf").fontName;
-		for (b in cast([[6.0, 0xFFFCFAFF], [3.0, 0xFF16141E]])) {
-			var q = new FlxText(0, 0, 0, "?", Std.int(48 * S));
-			q.setFormat(qf, Std.int(48 * S), 0xFFFDFBFF, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, b[1]);
-			q.borderStyle = FlxTextBorderStyle.OUTLINE;
-			q.borderSize = b[0] * S;
-			q.borderColor = b[1];
-			q.antialiasing = true;
-			q.updateHitbox();
-			q.origin.set(q.width / 2, q.height / 2);
-			q.x = 1124 * S - q.width / 2;
-			q.y = 359.5 * S - q.height / 2;
-			q.angle = 0;   // 字是正放的，只有底盘斜 +10°
-			add(q);
-		}
+		var wq = new FlxText(0, 0, 0, "?", Std.int(48 * S));
+		wq.setFormat(qf, Std.int(48 * S), 0xFFFDFBFF, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0xFFFCFAFF);
+		wq.borderStyle = FlxTextBorderStyle.OUTLINE;
+		wq.borderSize = 5.72 * S;
+		wq.borderColor = 0xFFFCFAFF;
+		wq.antialiasing = true;
+		wq.updateHitbox();
+		wq.x = 1105 * S;
+		wq.y = 337 * S;
+		add(wq);
+
+		var bq = new FlxText(0, 0, 0, "?", Std.int(48 * S));
+		bq.setFormat(qf, Std.int(48 * S), 0xFFFDFBFF, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0xFF16141E);
+		bq.borderStyle = FlxTextBorderStyle.OUTLINE;
+		bq.borderSize = 2.8 * S;
+		bq.borderColor = 0xFF16141E;
+		bq.antialiasing = true;
+		bq.updateHitbox();
+		bq.x = 1105 * S + 3.3 * S;
+		bq.y = 337 * S + 1.0 * S;
+		add(bq);
 		hot(1094, 329, 60, 60, "rank");
 	}
 
