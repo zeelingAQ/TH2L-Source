@@ -1,0 +1,5 @@
+haxe-4.3.6/
+dist/
+*.zip
+test.log
+.DS_Store

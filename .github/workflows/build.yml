@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Haxe 4.3.6
+        run: |
+          set -euo pipefail
+          curl -fsSL -o haxe.tar.gz https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-linux64.tar.gz
+          mkdir -p "$HOME/haxe"
+          tar -xzf haxe.tar.gz -C "$HOME/haxe" --strip-components=1
+          "$HOME/haxe/haxe" --version
+
+      - name: Run assertions
+        run: |
+          set -euo pipefail
+          export HAXE_STD_PATH="$HOME/haxe/std"
+          "$HOME/haxe/haxe" tests.hxml 2>&1 | tee test.log
+          grep -q "全部通过" test.log
+          echo "OK: $(grep -c '\[OK\]' test.log) assertions"
+
+      - name: Package source
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -qr "dist/TH2L-Core-Rewrite.zip" src tests data flixel-adapter refs 0.5-lua README.md LAYOUT.md tests.hxml run.sh
+          cp test.log "dist/test.log"
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: th2l-core-rewrite
+          path: dist/*
+          retention-days: 14
