@@ -152,6 +152,21 @@ class MenuState extends FlxState {
 		return s;
 	}
 
+	/** 图集单帧静态贴图：按 xml 名字精确取帧（避免 addByPrefix 前缀歧义），保留 trim offset */
+	function addFrameSpr(png:String, xml:String, frame:String, x:Float, y:Float, k:Float = 1):FlxSprite {
+		var s = new FlxSprite();
+		s.frames = flixel.graphics.frames.FlxAtlasFrames.fromSparrow(bmd(png), Assets.getText(xml));
+		s.animation.addByNames("i", [frame], 0);
+		s.animation.play("i");
+		s.antialiasing = true;
+		s.origin.set(0, 0);
+		s.scale.set(S * k, S * k);
+		s.x = x * S;
+		s.y = y * S;
+		add(s);
+		return s;
+	}
+
 	/** 文本：cx 为水平中心（或左边界），baseline 为基线（按字体 ascender 反推 y） */
 	function addText(cx:Float, baseline:Float, size:Float, txt:String, font:String, color:Int = 0xFFFFFFFF,
 			border:Float = 0, borderColor:Int = 0xFF181821, spacing:Float = 0, center:Bool = true):FlxText {
@@ -254,8 +269,10 @@ class MenuState extends FlxState {
 		addImg(M + "bg/day_x1.png", 1280, 75);
 		addImg(M + "bg/sun_layer_06.png", 0, 0);
 
-		// ② Mia idle
-		addImg(M + "mei/mei.png", -15, -12, 0.93);
+		// ② Mia idle：mei.png 是两帧横拼图集(1986×767)，必须按 xml 取单帧，否则会出现两个 Mia
+		//    静态稿：aframe('idle0000') @(-15,-12) 0.93 + eyes 'idle0002' 同位置叠眼睛
+		addFrameSpr(M + "mei/mei.png", M + "mei/mei.xml", "idle0000", -15, -12, 0.93);
+		addFrameSpr(M + "mei/eyes.png", M + "mei/eyes.xml", "idle0002", -15, -12, 0.93);
 
 		// ③ 选歌区（0.6 实测：erazor 748,306 @0.67；locked 803,440/573 @0.657 alpha 0.65；胶囊 795,247 @0.6667 sy0.96）
 		addImg(M + "song/selectGlow.png", 518, 271, 0.66);
