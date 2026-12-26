@@ -116,7 +116,9 @@ class MenuState extends FlxState {
 		sh.graphics.beginFill(0x16141E, 1.0);
 		sh.graphics.drawRoundRect(pad, pad, side, side, radius);
 		sh.graphics.beginFill(fill, 1.0);
-		sh.graphics.drawRoundRect(pad + 2.5, pad + 2.5, side - 5, side - 5, radius - 2);
+		sh.graphics.drawRoundRect(pad, pad, side, side, radius);
+		sh.graphics.beginFill(0xFF686C8C, 1.0);
+		sh.graphics.drawRoundRect(pad + 4, pad + 4, side - 8, side - 8, radius - 4);
 		bd.draw(sh);
 		return bd;
 	}
@@ -235,7 +237,7 @@ class MenuState extends FlxState {
 
 		// ⑧ 问号徽标：字体文本（白填充 + 6 白描边 → 3 黑描边），字号 48，转 +10°
 		var plate = new FlxSprite();
-		plate.pixels = plateBmd(58, 13, 0xFF56597A);
+		plate.pixels = plateBmd(58, 13, 0xFF545778);
 		plate.dirty = true;
 		plate.antialiasing = true;
 		plate.origin.set(plate.width / 2, plate.height / 2);
@@ -256,8 +258,8 @@ class MenuState extends FlxState {
 			q.updateHitbox();
 			q.origin.set(q.width / 2, q.height / 2);
 			q.x = 1124 * S - q.width / 2;
-			q.y = 359 * S - q.height / 2 + 1 * S;
-			q.angle = 10;
+			q.y = 359.5 * S - q.height / 2;
+			q.angle = 0;   // 字是正放的，只有底盘斜 +10°
 			add(q);
 		}
 		hot(1094, 329, 60, 60, "rank");
