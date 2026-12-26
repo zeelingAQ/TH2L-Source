@@ -157,37 +157,24 @@ class MenuState extends FlxState {
 
 	override public function create():Void {
 		super.create();
-		FlxG.camera.bgColor = 0xFF08080C;
+		FlxG.camera.bgColor = 0xFF0E0E14;
 		Input.init();
 
-		// 渲染面 = 屏幕物理像素（NO_SCALE + 把游戏尺寸改成 stage 尺寸），S = 屏高/720
-		FlxG.scaleMode = new flixel.system.scaleModes.StageSizeScaleMode();
-		var sw = Std.int(FlxG.stage.stageWidth), sh = Std.int(FlxG.stage.stageHeight);
-		if (sw > 0 && sh > 0 && (Std.int(FlxG.width) != sw || Std.int(FlxG.height) != sh)) FlxG.resizeGame(sw, sh);
-		S = FlxG.height / BH;
+		// 0.6 实测契约（1600×720 / 844×390 两次采样 + Options 里的 "Screen Ratio: Base"）：
+		// 等比适配 + 居中 + 补边。RatioScaleMode 下 FlxG.width/height 恒为 1280×720，
+		// 引擎把整层放大/缩小并对齐，所以 S 恒为 1，所有坐标就是 1280×720 的设计值。
+		FlxG.scaleMode = new flixel.system.scaleModes.RatioScaleMode();
+		S = 1;
 
 		build();
 		ready = true;
 
 		// 主菜单 BGM = Sunlight Blessing（0.6 实际播放曲）
 		FlxG.sound.playMusic(snd(MUS + "Sunlight Blessing.ogg"), 0.75, true);
-		FlxG.stage.addEventListener(Event.RESIZE, onStageResize);
 	}
 
-	function onStageResize(e:Event):Void {
-		if (!ready) return;
-		var sw = Std.int(FlxG.stage.stageWidth), sh = Std.int(FlxG.stage.stageHeight);
-		if (sw <= 0 || sh <= 0) return;
-		var ns = sh / BH;
-		if (Math.abs(ns - S) < 0.01) return;
-		S = ns;
-		FlxG.resizeGame(sw, sh);
-		clear();
-		bump = [];
-		bumpId = [];
-		barTexts = [];
-		build();
-	}
+	/** 窗口尺寸变化不再重建：S 恒为 1，缩放交给 RatioScaleMode 统一处理 */
+	function onStageResize(e:Event):Void {}
 
 	function build():Void {
 		// ① 背景：day_bg(1280×570) y=75 + day_x1 向右补宽 + 0.6 反解太阳层（普通 alpha 叠加，不用 ADD）
