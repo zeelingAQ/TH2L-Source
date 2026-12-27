@@ -55,7 +55,7 @@ class BootDiag extends FlxState {
 		super.create();
 		FlxG.cameras.bgColor = 0xFF101018;
 		var t:FlxText = new FlxText(24, 24, FlxG.width - 48, report.join('\n'), 14);
-		t.setFormat(null, 14, FlxColor.WHITE, LEFT);
+		t.setFormat(null, 14, FlxColor.WHITE);
 		add(t);
 	}
 }

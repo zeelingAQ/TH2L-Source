@@ -46,7 +46,7 @@ class MenuPlayState extends PlayState {
 
 	function showError(msg:String):Void {
 		var t:FlxText = new FlxText(16, 16, FlxG.width - 32, msg, 13);
-		t.setFormat(null, 13, FlxColor.RED, LEFT);
+		t.setFormat(null, 13, FlxColor.RED);
 		t.cameras = [camOther];
 		add(t);
 	}
