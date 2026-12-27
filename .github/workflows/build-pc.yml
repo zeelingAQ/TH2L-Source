@@ -111,16 +111,15 @@ jobs:
         if: always()
         run: |
           set +e
-          # lime 的 app path=bin 会让产物再嵌一层：bin/windows/bin/ApplicationMain.exe
+          # 最终产物在 bin/windows/bin，exe 名字是 Project.xml 的 app file = TH2L05.exe
           OUT=bin/windows/bin
-          if [ ! -f "$OUT/ApplicationMain.exe" ]; then
-            # 兜底：排除 hxcpp 中间目录 obj/
-            OUT=$(python -c "import glob,os;p=[x for x in sorted(glob.glob('bin/windows/**/ApplicationMain.exe',recursive=True)) if '/obj/' not in x.replace(chr(92),'/')];print(os.path.dirname(p[0]) if p else '')")
+          if ! ls "$OUT"/*.exe >/dev/null 2>&1; then
+            OUT=$(python -c "import glob,os;p=[x for x in sorted(glob.glob('bin/windows/**/*.exe',recursive=True)) if '/obj/' not in x.replace(chr(92),'/')];print(os.path.dirname(p[0]) if p else '')")
           fi
           echo "OUT=$OUT"
-          if [ -z "$OUT" ]; then echo "没找到 ApplicationMain.exe，把 bin/windows 树打出来:"; ls -R bin/windows | head -80; exit 0; fi
+          if [ -z "$OUT" ] || [ ! -d "$OUT" ]; then echo "没找到产物目录"; ls -R bin/windows | head -60; exit 0; fi
           echo "OUT=$OUT" >> "$GITHUB_ENV"
-          ls -la "$OUT" | head -80
+          ls -la "$OUT"
           python tools/pc_diff.py "$OUT" > pc_diff.txt 2>&1
           head -6 pc_diff.txt
 
