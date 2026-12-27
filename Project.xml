@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
-	<meta title="TH2L 0.8" package="online.th2l.native08" version="0.8.0" company="zeelingAQ" />
-	<app main="Main" path="bin" file="TH2LMerged" />
+	<meta title="TH2L Psych Probe" package="online.th2l.psychprobe" version="0.1.0" company="zeelingAQ" />
+	<app main="Main" path="bin" file="TH2LProbe" />
 	<window width="1280" height="720" orientation="landscape" fullscreen="true" background="#0E0E14" />
 	<template path="tpl" />
+
+	<!-- 自研层（freak.*）：暂留，后续被 psych 状态替换 -->
 	<source path="app" />
 	<source path="src" />
-	<haxelib name="flixel" />
+	<!-- Psych Engine 1.0.4 源码底座（去掉它自带的 Main.hx，入口仍是 app/Main.hx） -->
+	<source path="psych" />
+
+	<haxelib name="flixel" version="5.6.1" />
+	<haxelib name="flixel-addons" version="3.2.2" />
 	<haxelib name="openfl" />
 	<haxelib name="lime" />
+	<haxelib name="tjson" version="1.4.0" />
+	<haxelib name="linc_luajit" if="LUA_ALLOWED" />
+
+	<!-- 0.5 的主菜单逻辑全是 Lua，必须开 -->
+	<define name="LUA_ALLOWED" />
+	<haxedef name="LINC_LUA_RELATIVE_DYNAMIC_LIB" />
+
+	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
+	<haxedef name="message.reporting" value="pretty" />
+	<haxedef name='no-deprecation-warnings' />
+
 	<assets path="assets" rename="assets" />
 	<config:android min-sdk-version="21" target-sdk-version="33" />
 </project>
