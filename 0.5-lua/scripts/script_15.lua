@@ -1931,6 +1931,10 @@ function enterFight(name, id)
 
     setProperty('a_lastRound.visible', false)
 
+    if luaSpriteExists('gachaRed') then
+        setProperty('gachaRed.visible', false)
+    end
+
     canint = false
     enter = true
 
