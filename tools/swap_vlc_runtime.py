@@ -12,9 +12,11 @@ if ver.exists():
     for l in ver.read_text(encoding='utf-8',errors='replace').splitlines():
         if 'VERSION_REVISION' in l and 'define' in l: print('hxvlc vlc version:', l.strip())
 lib=V/'project/vlc/lib/Windows'; pl=V/'project/vlc/plugins/Windows'
-for d in (lib,pl):
-    if d.exists():
-        import shutil; shutil.rmtree(d)
+# lib 目录只换 dll，保留 hxvlc 自带的 libvlc.lib / libvlccore.lib（链接用的导入库，VLC zip 里没有）
+if lib.exists():
+    for f in lib.glob('*.dll'): f.unlink()
+if pl.exists():
+    import shutil; shutil.rmtree(pl)
 z=zipfile.ZipFile('vlc3021.zip')
 lib.mkdir(parents=True,exist_ok=True); pl.mkdir(parents=True,exist_ok=True)
 for i in z.infolist():
