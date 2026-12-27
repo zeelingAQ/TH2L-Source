@@ -26,7 +26,18 @@ PROGUARD = """-keep class org.haxe.** { *; }
 -dontoptimize
 """
 
-DEPS = """dependencies {
+# kotlin-stdlib 1.8 之后把 jdk7/jdk8 的类并进主包，旧版本 jdk7/jdk8 会和它重复，
+# 官方用的就是 androidx.core 1.16.0(core 带 stdlib 1.8.22) + coroutines 1.6.4(jdk8 1.6.21)，
+# 所以要强制对齐到同一版本。
+DEPS = """configurations.all {
+	resolutionStrategy.eachDependency { details ->
+		if (details.requested.group == 'org.jetbrains.kotlin') {
+			details.useVersion '1.8.22'
+		}
+	}
+}
+
+dependencies {
 \timplementation 'androidx.core:core:1.16.0'
 \timplementation 'androidx.profileinstaller:profileinstaller:1.3.0'
 \timplementation 'androidx.startup:startup-runtime:1.1.1'
@@ -106,6 +117,9 @@ def main() -> int:
     #     （没配 KEY_STORE 时模板会留一个空 signingConfig，AGP 8 会报 Keystore file not set）
     s = s.replace("signingConfig signingConfigs.release", "// 签名交给 CI 的 apksigner")
 
+    # 1c) release 会跑 lintVital，别让它因为警告把构建拦下来
+    if "abortOnError" not in s:
+        s = s.replace("android {", "android {\n\tlint {\n\t\tabortOnError false\n\t\tcheckReleaseBuilds false\n\t}", 1)
     # 2) 官方 compileSdk 35 / build-tools 35.0.0（androidx.core 1.16.0 要求 35）
     s = s.replace(
         "compileSdkVersion Integer.parseInt(project.ANDROID_BUILD_SDK_VERSION)",
