@@ -70,6 +70,7 @@ jobs:
           haxelib install tjson 1.4.0 --quiet
           haxelib git linc_luajit https://github.com/Slushi-Github/linc_luajit --quiet
           haxelib install flxanimate --quiet
+          haxelib install hxvlc --quiet
           haxelib install hxcpp 4.3.2 --quiet
           (yes | haxelib run hxcpp) || true
           haxelib list
@@ -102,19 +103,35 @@ jobs:
           python3 tools/embed_lua.py
           wc -c app/EmbeddedLua.hx
 
-      - name: Build native APK (hxcpp + lime)
+      - name: Build native APK (hxcpp + lime, release/arm64)
         run: |
           set -euo pipefail
-          haxelib run lime build android -debug
-          find bin/android -name "*.apk" | tee apks.txt
+          haxelib run lime build android -final -Darm64
+          find bin/android -name "*.apk" | sort | tee apks.txt
           test -s apks.txt
+
+      - name: Sign release APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          RAW=$(grep -v -i signed apks.txt | head -1)
+          echo "RAW=$RAW"
+          [ -f ci.jks ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore ci.jks -alias th2l \
+            -storepass th2lpass -keypass th2lpass -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=TH2L, OU=Port, O=zeelingAQ, L=NA, S=NA, C=CN" >/dev/null 2>&1
+          "$BT/zipalign" -f -p 4 "$RAW" dist/aligned.apk
+          "$BT/apksigner" sign --ks ci.jks --ks-pass pass:th2lpass --key-pass pass:th2lpass \
+            --out dist/signed.apk dist/aligned.apk
+          "$BT/apksigner" verify --print-certs dist/signed.apk | head -3
 
       - name: Collect APK
         run: |
           set -euo pipefail
           mkdir -p dist
-          APK=$(grep -v unsigned apks.txt | head -1)
-          cp "$APK" dist/TH2L-0.5-Psych.apk
+          cp dist/signed.apk dist/TH2L-0.5-Psych.apk
+          python3 tools/apk_diff.py dist/TH2L-0.5-Psych.apk | tee diff_report.txt || true
           ls -l dist
           unzip -l dist/TH2L-0.5-Psych.apk | grep -E "lib/|classes.dex|resources.arsc|assets/manifest" | head -12 || true
 

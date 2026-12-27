@@ -38,6 +38,9 @@ class Main extends Sprite {
 		Boot.log('TH2L 0.5 / psych 1.0.4 底座');
 
 		var ok:Bool = true;
+		#if VIDEOS_ALLOWED
+		step('hxvlc.Handle.init', function() hxvlc.util.Handle.init());
+		#end
 		ok = step('Mods.loadTopMod', function() Mods.loadTopMod()) && ok;
 		ok = step('FlxG.save.bind', function() FlxG.save.bind('funkin', CoolUtil.getSavePath())) && ok;
 		ok = step('Highscore.load', function() Highscore.load()) && ok;

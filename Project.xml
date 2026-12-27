@@ -17,6 +17,8 @@
 	<define name="LUA_ALLOWED" />
 	<!-- psych 的 Character/编辑器里 FlxAnimate 没有 #if 包裹，必须开这个 define 才有 flxanimate.PsychFlxAnimate 别名 -->
 	<define name="flxanimate" />
+	<!-- 官方 0.5 安卓包带 libvlc.so(42MB)+kotlin/androidx 运行时，即开启了视频；为对齐同样开启 -->
+	<define name="VIDEOS_ALLOWED" />
 	<haxedef name="LINC_LUA_RELATIVE_DYNAMIC_LIB" />
 
 	<haxelib name="flixel" version="5.6.1" />
@@ -26,6 +28,7 @@
 	<haxelib name="tjson" version="1.4.0" />
 	<haxelib name="linc_luajit" />
 	<haxelib name="flxanimate" />
+	<haxelib name="hxvlc" />
 
 	<!-- 真机定位：让 hxcpp 异常栈里带文件名+行号（Boot 诊断层靠这个出可读堆栈） -->
 	<haxedef name="HXCPP_STACK_TRACE" />
