@@ -1,8 +1,7 @@
 name: build
 
 on:
-  push:
-    branches: [ main, psych-base ]
+  # 安卓包很慢（~3h），改成手动触发，避免每次提交都跑
   workflow_dispatch:
 
 permissions:

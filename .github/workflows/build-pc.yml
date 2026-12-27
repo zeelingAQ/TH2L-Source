@@ -20,8 +20,8 @@ jobs:
         run: |
           set -euo pipefail
           # Windows runner 的 git-bash 没有 unzip，用 python 解压
-          curl -fsSL -o haxe.zip https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip
-          curl -fsSL -o neko.zip https://neko.io/download/neko-2.4.1-win64.zip
+          curl -fsSL --retry 3 -o haxe.zip https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip
+          curl -fsSL --retry 3 -o neko.zip https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-win64.zip
           mkdir -p _h _n
           python -c "import zipfile;zipfile.ZipFile('haxe.zip').extractall('_h')"
           python -c "import zipfile;zipfile.ZipFile('neko.zip').extractall('_n')"
