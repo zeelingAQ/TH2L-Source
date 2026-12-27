@@ -170,6 +170,7 @@ def main() -> int:
     if "org.gradle.jvmargs" not in gp_txt:
         gp_txt += "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8\n"
     gp.write_text(gp_txt)
+    print("jvmargs ->", [l for l in gp_txt.splitlines() if "jvmargs" in l])
     print("useAndroidX ->", [l for l in gp_txt.splitlines() if "useAndroidX" in l])
 
     # 5) 自检 + 打日志
