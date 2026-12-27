@@ -68,7 +68,7 @@ jobs:
           haxelib install flixel 5.6.1 --quiet
           haxelib install flixel-addons 3.2.2 --quiet
           haxelib install tjson 1.4.0 --quiet
-          haxelib install linc_luajit --quiet
+          haxelib git linc_luajit https://github.com/Slushi-Github/linc_luajit --quiet
           haxelib install flxanimate --quiet
           haxelib install hxcpp 4.3.2 --quiet
           (yes | haxelib run hxcpp) || true

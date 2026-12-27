@@ -1,7 +1,8 @@
 package;
 
 #if LUA_ALLOWED
-import llua.Lua_helper;
+import llua.*;
+import llua.Lua;
 import llua.State;
 import psychlua.FunkinLua;
 import psychlua.LuaUtils;
