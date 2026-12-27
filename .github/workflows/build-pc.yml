@@ -92,12 +92,6 @@ jobs:
           print('arch ->', [l.strip() for l in s.splitlines() if 'architecture' in l])
           PY
 
-      - name: 对齐官方：去掉 icon.ico、补 do NOT readme.txt
-        run: |
-          set +e
-          rm -f bin/windows/bin/icon.ico && echo "已删 icon.ico（官方电脑包无此项）"
-          cp "official/do NOT readme.txt" bin/windows/bin/ 2>/dev/null && echo "已补 do NOT readme.txt"
-
       - name: Cache hxcpp obj
         uses: actions/cache@v4
         with:
@@ -112,6 +106,15 @@ jobs:
           tail -20 build_pc.log
           echo "--- bin/windows 顶层:"
           ls -la bin/windows | head -60
+
+      - name: 对齐官方：去掉 icon.ico、补 do NOT readme.txt
+        run: |
+          set +e
+          OUT=bin/windows/bin
+          [ -d "$OUT" ] || exit 0
+          rm -f "$OUT/icon.ico" && echo "已删 icon.ico（官方电脑包无此项）"
+          cp "official/do NOT readme.txt" "$OUT/" && echo "已补 do NOT readme.txt"
+          exit 0
 
       - name: 逐条比对程序部分
         if: always()
