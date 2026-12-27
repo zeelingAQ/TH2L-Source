@@ -111,9 +111,11 @@ jobs:
           wc -c app/EmbeddedLua.hx
 
       - name: Build native APK (hxcpp + lime, release/arm64)
+        env:
+          GRADLE_OPTS: "-Xmx5g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8"
         run: |
           set -euo pipefail
-          ANDROID_GRADLE_TASK="assembleRelease --stacktrace" haxelib run lime build android -final -Darm64
+          ANDROID_GRADLE_TASK="assembleRelease --no-daemon --stacktrace" haxelib run lime build android -final -Darm64
           find bin/android -name "*.apk" | sort | tee apks.txt
           test -s apks.txt
 
