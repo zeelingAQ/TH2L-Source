@@ -33,6 +33,10 @@ def scan(root, skip_name="FreakEngine.exe"):
 
 
 def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
     root = sys.argv[1] if len(sys.argv) > 1 else "export/windows/bin"
     ref = load_ref()
     got = scan(root)
