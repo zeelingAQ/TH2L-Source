@@ -60,6 +60,14 @@ class MenuState extends FlxState {
 	var barTexts:Array<FlxText> = [];
 	var ready:Bool = false;
 
+	// 两态按键（0.6 实测：hover 只把底盘换色，图标/文字/位置/尺寸全不变；press 与 hover 逐像素一致）
+	var hoverOn:Map<String, FlxSprite> = new Map();
+	var hoverOff:Map<String, FlxSprite> = new Map();
+	var hoverId:String = null;
+	var curHand:FlxSprite;
+	var curArrow:FlxSprite;
+	var clock:FlxText;
+
 	public function new() super();
 
 	inline function bmd(p:String):BitmapData return Assets.getBitmapData(p);
@@ -136,6 +144,29 @@ class MenuState extends FlxState {
 		}
 		o.unlock();
 		return o;
+	}
+
+	/** 把一张带 alpha 的位图整体刷成纯色，保留原始 alpha（含抗锯齿边），几何完全不变 */
+	function solidBmd(bd:BitmapData, rgb:Int):BitmapData {
+		var o = bd.clone();
+		o.lock();
+		var c = rgb & 0xFFFFFF;
+		for (yy in 0...o.height) {
+			for (xx in 0...o.width) {
+				var p:Int = o.getPixel32(xx, yy);
+				var a:Int = (p >>> 24) & 0xFF;
+				if (a > 0) o.setPixel32(xx, yy, (a << 24) | c);
+			}
+		}
+		o.unlock();
+		return o;
+	}
+
+	/** 登记一对两态精灵：idle 显示 off，hover 显示 on */
+	function twoState(id:String, on:FlxSprite, off:FlxSprite):Void {
+		on.visible = false;
+		hoverOn.set(id, on);
+		hoverOff.set(id, off);
 	}
 
 	/** 直接贴一张已合成的 BitmapData */
@@ -309,20 +340,31 @@ class MenuState extends FlxState {
 		hot(1210, 386, 60, 60, "variant:var_cloud");
 
 		// ⑤ 顶栏五键（buttom.png 素材自带 −9.35° 倾角，勿再旋转；组 84×84 中心落在 x+28,38）
+		//    hover 实测：底盘整体刷成 rgb(206,207,216)，图标不动（白色填充与白盘同色而"消失"只剩描边）
 		for (i in 0...TOP_ICONS.length) {
 			var x = [18.0, 85.0, 155.0, 224.0, 292.0][i];
 			var last = (i == TOP_ICONS.length - 1);
 			var k = 0.669;
-			var grp = new BitmapData(84, 84, true, 0);
 			var pl = bmd(M + (last ? "but_orders.png" : "buttom.png"));
-			grp.draw(last ? grayBmd(pl, 0.10) : liftBmd(pl));
 			var ic = bmd(M + TOP_ICONS[i] + ".png");
-			grp.draw(last ? grayBmd(ic, 0.0) : ic);
-			var s = addBmd(grp, 0, 0, k);
-			s.origin.set(s.width / 2, s.height / 2);
-			s.x = (x + 28) * S - s.width / 2;
-			s.y = 38 * S - s.height / 2;
-			hot(x, 10, 56, 56, "top:" + TOP_ICONS[i]);
+			var idle = new BitmapData(84, 84, true, 0);
+			idle.draw(last ? grayBmd(pl, 0.10) : liftBmd(pl));
+			idle.draw(last ? grayBmd(ic, 0.0) : ic);
+			var hov = new BitmapData(84, 84, true, 0);
+			hov.draw(solidBmd(pl, 0xFFCED0D8));
+			hov.draw(last ? grayBmd(ic, 0.0) : ic);
+			var id = "top:" + TOP_ICONS[i];
+			var sx = (x + 28) * S, sy = 38 * S;
+			var off = addBmd(idle, 0, 0, k);
+			off.origin.set(off.width / 2, off.height / 2);
+			off.x = sx - off.width / 2;
+			off.y = sy - off.height / 2;
+			var on = addBmd(hov, 0, 0, k);
+			on.origin.set(on.width / 2, on.height / 2);
+			on.x = sx - on.width / 2;
+			on.y = sy - on.height / 2;
+			twoState(id, on, off);
+			hot(x, 10, 56, 56, id);
 		}
 		for (i in 0...3) addImg(IMG + "menu/" + ["coins.png", "keys.png", "cds.png"][i], 1041 + i * 74, 10, 0.668);
 		addText(568, 30, 18, "GAME PROGRESS", "right.ttf", 0xFFFFFFFF, 0, 0xFF181821, -0.15, false);
@@ -336,8 +378,14 @@ class MenuState extends FlxState {
 		addBmd(new BitmapData(1280, 100, true, 0xFF000000), 0, 620, 1, 0.33);
 		for (i in 0...BAR_IDS.length) {
 			var x = 149.0 + 200 * i;
+			var id = "bar:" + BAR_IDS[i];
 			var bar = addImg(M + "but_menu.png", 205 + 200 * i, 660, 0.625);
 			bar.scale.y *= 1.04;
+			// hover 实测：同形同位的胶囊整体刷成纯白 rgb(255,255,255)，盘/图标/文字均不动
+			var white = solidBmd(bmd(M + "but_menu.png"), 0xFFFFFFFF);
+			var hb = addBmd(white, 205 + 200 * i, 660, 0.625);
+			hb.scale.y *= 1.04;
+			twoState(id, hb, bar);
 			// 盘与图标都去色（Awards 留 62% 原色，其余留 10%），图标缩到 82/99 后落在盘内 (8,8)
 			addBmd(grayBmd(bmd(M + "menu_" + BAR_IDS[i] + ".png"), BAR_IDS[i] == "awards" ? 0.62 : 0.10), x, 650, 0.67);
 			addBmd(grayBmd(bmd(M + BAR_ICONS[i] + ".png"), 0.0), x + 8 * 0.67, 650 + 8 * 0.67, 0.67 * 82 / 99);
@@ -345,7 +393,15 @@ class MenuState extends FlxState {
 			hot(149 + 200 * i, 645, 200, 74, "bar:" + BAR_IDS[i]);
 		}
 		addImg(M + "timer.png", 36, 667, 0.66);
-		addTextC(76, 682, 13, "--:--", "vipna.otf");
+		// 左下是本地时钟，不是播放计时：0.5 script_15.lua 原文
+		//   makeSprite('time','game_interface/main/hour',25,658) + setTextString('timet', os.date("%H:%M"))
+		clock = addTextC(76, 682, 13, "--:--", "vipna.otf");
+
+		// ⑨ 指针层：箭头 cursor.png(56×59) / 悬停手指 cursorHand.png(50×53)，画在最上层
+		curArrow = addImg(IMG + "menu/cursor.png", 0, 0, 0.68);
+		curHand = addImg(IMG + "menu/cursorHand.png", 0, 0, 0.68);
+		curArrow.visible = false;
+		curHand.visible = false;
 
 		// ⑦ 左下：team.png 白牌（自带 −10°）+ 头像整帧 x 翻转 + 黄色键帽
 		var frames = flixel.graphics.frames.FlxAtlasFrames.fromSparrow(bmd(M + "icons.png"), Assets.getText(M + "icons.xml"));
@@ -427,6 +483,8 @@ class MenuState extends FlxState {
 
 	override public function update(elapsed:Float):Void {
 		super.update(elapsed);
+		updateClock();
+		updatePointer();
 		if (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.A) {
 			cursor = (cursor + BAR_IDS.length - 1) % BAR_IDS.length;
 			paint();
@@ -453,5 +511,62 @@ class MenuState extends FlxState {
 
 	function paint():Void {
 		for (i in 0...barTexts.length) barTexts[i].color = (i == cursor) ? 0xFFFFFFFF : 0xFF96969F;
+	}
+
+	/** 左下本地时间 HH:MM，每帧刷新（0.6 里就是系统钟点） */
+	function updateClock():Void {
+		if (clock == null) return;
+		var d = Date.now();
+		var hh = d.getHours();
+		var mm = d.getMinutes();
+		var t = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+		if (clock.text != t) {
+			clock.text = t;
+			// 文本换字会改宽度，按几何中心 (76,682) 重新居中
+			clock.x = 76 * S - clock.width / 2;
+			clock.y = 682 * S - clock.height / 2;
+		}
+	}
+
+	function hitId(mx:Float, my:Float):String {
+		for (i in 0...bump.length) {
+			var b = bump[i];
+			var bx = b.x / S, by = b.y / S, bw = b.width / S, bh = b.height / S;
+			if (mx >= bx && mx <= bx + bw && my >= by && my <= by + bh) return bumpId[i];
+		}
+		return null;
+	}
+
+	/** 指针与 hover：命中可点区 → 换白底盘 + 手指；否则箭头。按下不做任何视觉变化（0.6 实测） */
+	function updatePointer():Void {
+		if (!Input.hasMove) return;
+		var mx = Input.mx / S, my = Input.my / S;
+		var hit = hitId(mx, my);
+		if (hit != hoverId) {
+			if (hoverId != null) {
+				var p = hoverOn.get(hoverId);
+				if (p != null) p.visible = false;
+				var q = hoverOff.get(hoverId);
+				if (q != null) q.visible = true;
+			}
+			hoverId = hit;
+			if (hit != null) {
+				var p = hoverOn.get(hit);
+				if (p != null) p.visible = true;
+				var q = hoverOff.get(hit);
+				if (q != null) q.visible = false;
+			}
+		}
+		if (hit != null) {
+			curHand.visible = true;
+			curArrow.visible = false;
+			curHand.x = mx * S - 7 * S;
+			curHand.y = my * S - 9 * S;
+		} else {
+			curHand.visible = false;
+			curArrow.visible = true;
+			curArrow.x = mx * S;
+			curArrow.y = my * S;
+		}
 	}
 }
