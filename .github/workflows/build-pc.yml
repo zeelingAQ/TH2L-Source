@@ -113,17 +113,6 @@ jobs:
           echo "--- bin/windows 顶层:"
           ls -la bin/windows | head -60
 
-      - name: 换官方 VLC 插件树（359 文件，与 pc05_full.tsv 全等）
-        run: |
-          set +e
-          OUT=bin/windows/bin
-          [ -d "$OUT/plugins" ] || exit 0
-          curl -sL -o plugins_official.zip "https://github.com/zeelingAQ/TH2L-Source/releases/download/pc-res/plugins_official.zip"
-          ls -l plugins_official.zip
-          rm -rf "$OUT/plugins"
-          python -c "import zipfile;zipfile.ZipFile('plugins_official.zip').extractall('$OUT')"
-          echo "替换后 plugins 文件数: $(find "$OUT/plugins" -type f | wc -l)"
-
       - name: 逐条比对程序部分
         if: always()
         run: |
