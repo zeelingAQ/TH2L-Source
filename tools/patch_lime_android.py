@@ -82,6 +82,9 @@ def main() -> int:
         "minifyEnabled false",
         "minifyEnabled true\n\t\t\tshrinkResources true\n\t\t\tproguardFile 'proguard-freak.pro'",
     )
+    # 1b) AGP 8 必须在 build.gradle 里声明 namespace（AGP 7 靠 manifest 的 package）
+    if "namespace" not in s:
+        s = s.replace("android {", 'android {\n\tnamespace "::APP_PACKAGE::"', 1)
     # 2) 官方 compileSdk 35 / build-tools 35.0.0（androidx.core 1.16.0 要求 35）
     s = s.replace(
         "compileSdkVersion Integer.parseInt(project.ANDROID_BUILD_SDK_VERSION)",
