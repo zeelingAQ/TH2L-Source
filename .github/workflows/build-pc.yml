@@ -35,7 +35,7 @@ jobs:
           "HAXE_STD_PATH=$h/std" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "NEKO_PATH=$n" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           & "$h/haxe.exe" --version
-          & "$h/haxelib.exe" version
+          try { & "$h/haxelib.exe" version } catch { Write-Host "haxelib 未初始化（下一步 setup）" }
 
       - name: Setup MSVC x64
         uses: ilammy/msvc-dev-cmd@v1
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/haxelib"
-          haxelib setup "$HOME/haxelib"
+          haxelib setup "$(cygpath -w "$HOME/haxelib")"
           haxelib install lime 8.1.2 --quiet
           haxelib install openfl 9.3.2 --quiet
           haxelib install flixel 5.6.1 --quiet

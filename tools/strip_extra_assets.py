@@ -12,6 +12,15 @@ lime 既编进 .so 又顺手拷了一份到 assets。
 import sys
 import zipfile
 
+STORE_ALWAYS = ("resources.arsc",)
+
+
+def must_store(name: str) -> bool:
+    """安装器硬性要求：resources.arsc 与 lib/**.so 必须 stored（不压缩）。"""
+    if name == "resources.arsc":
+        return True
+    return name.startswith("lib/") and name.endswith(".so")
+
 DROP_PREFIXES = ("assets/flixel/", "assets/flxanimate/")
 
 
@@ -25,7 +34,7 @@ def main() -> int:
                 continue
             data = zi.read(item.filename)
             info = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-            info.compress_type = item.compress_type  # 保留原压缩方式：arsc/.so 必须 stored
+            info.compress_type = zipfile.ZIP_STORED if must_store(item.filename) else item.compress_type
             info.external_attr = item.external_attr
             zo.writestr(info, data)
             kept += 1
