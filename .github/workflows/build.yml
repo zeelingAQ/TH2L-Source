@@ -137,6 +137,8 @@ jobs:
           "$BT/apksigner" sign --ks ci.jks --ks-pass pass:th2lpass --key-pass pass:th2lpass --ks-key-alias cert \
             --out dist/signed.apk dist/aligned.apk
           "$BT/apksigner" verify --print-certs dist/signed.apk | head -3
+          "$BT/zipalign" -c -p 4 dist/signed.apk && echo "zipalign OK"
+          python3 tools/check_apk.py dist/signed.apk
 
       - name: Collect APK
         run: |

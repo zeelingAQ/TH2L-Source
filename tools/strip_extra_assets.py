@@ -25,7 +25,7 @@ def main() -> int:
                 continue
             data = zi.read(item.filename)
             info = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = item.compress_type  # 保留原压缩方式：arsc/.so 必须 stored
             info.external_attr = item.external_attr
             zo.writestr(info, data)
             kept += 1
