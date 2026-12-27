@@ -52,12 +52,10 @@ class CallbackHandler
 		}
 		catch(e:haxe.Exception)
 		{
-			if(Lua_helper.sendErrorsToLua)
-			{
-				LuaL.error(l, 'CALLBACK ERROR! ${e.details()}');
-				return 0;
-			}
-			throw e;
+			// linc_luajit 0.0.7 没有 Lua_helper.sendErrorsToLua / LuaL.error 这两个接口，
+			// 原版 psych 用的是更新版绑定。这里退化成 trace + 返回 0，避免整个回调分发编不过。
+			trace('CALLBACK ERROR! ${e.details()}');
+			return 0;
 		}
 		return 0;
 	}
