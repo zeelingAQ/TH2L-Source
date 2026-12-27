@@ -2,6 +2,8 @@
 <project>
 	<meta title="TH2L 0.5" package="online.th2l.freak05" version="0.5.0" company="zeelingAQ" />
 	<app main="Main" path="bin" file="TH2L05" />
+	<!-- 官方 0.5 只带 arm64-v8a，这里也只出 arm64，避免包里多出 armeabi-v7a -->
+	<architecture name="arm64" />
 	<window width="1280" height="720" orientation="landscape" fullscreen="true" background="#0E0E14" />
 	<template path="tpl" />
 

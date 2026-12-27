@@ -97,6 +97,13 @@ jobs:
           set -euo pipefail
           printf '%s\n%s\n%s\n' "$ANDROID_HOME" "$ANDROID_NDK_ROOT" "$JAVA_HOME" | haxelib run lime setup android
 
+      - name: Android SDK 35 + patch lime template (release/R8)
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null || true
+          python3 tools/patch_lime_android.py
+
       - name: Embed 0.5 menu lua
         run: |
           set -euo pipefail
@@ -106,7 +113,7 @@ jobs:
       - name: Build native APK (hxcpp + lime, release/arm64)
         run: |
           set -euo pipefail
-          haxelib run lime build android -final -Darm64
+          ANDROID_GRADLE_TASK=assembleRelease haxelib run lime build android -final -Darm64
           find bin/android -name "*.apk" | sort | tee apks.txt
           test -s apks.txt
 
@@ -116,8 +123,10 @@ jobs:
           mkdir -p dist
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           echo "build-tools: $BT"
-          RAW=$(grep -v -i signed apks.txt | head -1)
+          RAW=$(grep -i "\.apk$" apks.txt | head -1)
           echo "RAW=$RAW"
+          python3 tools/strip_extra_assets.py "$RAW" dist/stripped.apk
+          RAW=dist/stripped.apk
           [ -f ci.jks ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore ci.jks -alias th2l \
             -storepass th2lpass -keypass th2lpass -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=TH2L, OU=Port, O=zeelingAQ, L=NA, S=NA, C=CN" >/dev/null 2>&1

@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""把 CI 上安装的 lime 安卓模板改成官方 0.5 包（FreakEngine-release.apk）那套骨架。
+
+官方包特征（反查得到的证据）：
+  META-INF/com/android/build/gradle/app-metadata.properties -> androidGradlePluginVersion=8.9.2
+  META-INF/androidx.core_core.version 1.16.0 / profileinstaller 1.3.0 / startup 1.1.1
+  META-INF/kotlinx_coroutines_{core,android}.version 1.6.4
+  assets/dexopt/baseline.prof + baseline.profm
+  res/ 全是短名混淆（aapt2 shrinkResources + R8）
+  单个 classes.dex 5,068,456 B（R8 合并，不再多 dex）
+=> 官方是 release + minifyEnabled true + shrinkResources true 的 AGP 8.9.2 构建。
+lime 8.1.2 模板默认 minifyEnabled false、AGP 7.4.2，所以这里就地改模板。
+"""
+import os
+import pathlib
+import re
+import subprocess
+
+PROGUARD = """-keep class org.haxe.** { *; }
+-keep class org.haxe.lime.** { *; }
+-keep class org.haxe.hxcpp.** { *; }
+-keep class org.haxe.openfl.** { *; }
+-keep class * extends android.app.Activity { *; }
+-keepclassmembers class * { native <methods>; }
+-dontwarn **
+-dontoptimize
+"""
+
+DEPS = """dependencies {
+\timplementation 'androidx.core:core:1.16.0'
+\timplementation 'androidx.profileinstaller:profileinstaller:1.3.0'
+\timplementation 'androidx.startup:startup-runtime:1.1.1'
+\timplementation 'androidx.documentfile:documentfile:1.0.1'
+\timplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
+}
+
+"""
+
+
+def lime_root() -> pathlib.Path:
+    override = os.environ.get("LIME_ROOT")
+    if override:
+        return pathlib.Path(override)
+    out = subprocess.check_output(["haxelib", "path", "lime"], text=True)
+    first = [l for l in out.splitlines() if l.strip()][0]
+    return pathlib.Path(first.strip())
+
+
+def main() -> int:
+    root = lime_root()
+    tpl = root / "templates" / "android" / "template"
+    app = tpl / "app" / "build.gradle"
+    top = tpl / "build.gradle"
+    if not app.exists():
+        raise SystemExit(f"找不到模板 {app}")
+
+    s = app.read_text()
+
+    # 1) release 打开 R8 + 资源收缩，并挂我们的 keep 规则
+    s = s.replace(
+        "minifyEnabled false",
+        "minifyEnabled true\n\t\t\tshrinkResources true\n\t\t\tproguardFile 'proguard-freak.pro'",
+    )
+    # 2) 官方 compileSdk 35 / build-tools 35.0.0（androidx.core 1.16.0 要求 35）
+    s = s.replace(
+        "compileSdkVersion Integer.parseInt(project.ANDROID_BUILD_SDK_VERSION)",
+        "compileSdkVersion 35",
+    )
+    s = s.replace("buildToolsVersion project.ANDROID_BUILD_TOOLS_VERSION", "buildToolsVersion '35.0.0'")
+    # 3) 与官方一致的依赖集合
+    if "androidx.core:core" not in s:
+        s = s.replace("def getPassword(message) {", DEPS + "def getPassword(message) {", 1)
+    app.write_text(s)
+
+    # 4) AGP 8.9.2 + Gradle 8.11.1（官方 app-metadata 里写的 8.9.2）
+    t = top.read_text()
+    t = t.replace("::ANDROID_GRADLE_PLUGIN::", "8.9.2")
+    t = t.replace("::ANDROID_GRADLE_VERSION::", "8.11.1")
+    top.write_text(t)
+
+    (app.parent / "proguard-freak.pro").write_text(PROGUARD)
+
+    # 4b) wrapper 真正决定下载哪个 Gradle（AGP 8.9.2 需要 >= 8.11.1）
+    props = tpl / "gradle" / "wrapper" / "gradle-wrapper.properties"
+    if props.exists():
+        props.write_text(props.read_text().replace("::ANDROID_GRADLE_VERSION::", "8.11.1"))
+        print("wrapper ->", [l for l in props.read_text().splitlines() if "distributionUrl" in l])
+
+    # 5) 自检 + 打日志
+    for p in (app, top, app.parent / "proguard-freak.pro"):
+        print(f"patched {p} ({p.stat().st_size} B)")
+    txt = app.read_text()
+    for key in ("minifyEnabled true", "shrinkResources true", "compileSdkVersion 35", "androidx.core:core:1.16.0"):
+        print(("OK   " if key in txt else "MISS ") + key)
+    print("AGP:", re.search(r"com\.android\.tools\.build:gradle:([\d.]+)", top.read_text()).group(1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
