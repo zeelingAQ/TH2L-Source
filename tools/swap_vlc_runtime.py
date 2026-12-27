@@ -15,7 +15,18 @@ lib=V/'project/vlc/lib/Windows'; pl=V/'project/vlc/plugins/Windows'
 for d in (lib,pl):
     if d.exists():
         import shutil; shutil.rmtree(d)
-zipfile.ZipFile('vlc3021.zip').extractall(V/'project/vlc')
+z=zipfile.ZipFile('vlc3021.zip')
+lib.mkdir(parents=True,exist_ok=True); pl.mkdir(parents=True,exist_ok=True)
+for i in z.infolist():
+    n=i.filename
+    if n.endswith('/'): continue
+    if n.startswith('lib/Windows/'):
+        tgt=lib/n[len('lib/Windows/'):]
+    elif n.startswith('plugins/'):
+        tgt=pl/n[len('plugins/'):]
+    else: continue
+    tgt.parent.mkdir(parents=True,exist_ok=True)
+    tgt.write_bytes(z.read(n))
 print('lib after:', sorted(os.listdir(lib)))
 n=sum(1 for dp,dn,fn in os.walk(pl) for f in fn if f.endswith('.dll'))
 print('plugins dll:', n, 'cat dirs:', len([x for x in os.listdir(pl) if (pl/x).is_dir()]))
