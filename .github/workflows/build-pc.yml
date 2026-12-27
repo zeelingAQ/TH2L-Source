@@ -111,16 +111,14 @@ jobs:
         if: always()
         run: |
           set +e
-          OUT=bin/windows
-          if [ ! -f "$OUT/ApplicationMain.exe" ]; then
-            OUT=$(dirname "$(find . -name 'ApplicationMain.exe' -not -path '*/obj/*' -not -path './.git/*' | head -1)")
-          fi
+          # lime 的 app path=bin 会让产物再嵌一层：bin/windows/bin/ApplicationMain.exe
+          OUT=$(python -c "import glob,os;p=sorted(glob.glob('bin/windows/**/ApplicationMain.exe',recursive=True));print(os.path.dirname(p[0]) if p else '')")
           echo "OUT=$OUT"
-          if [ -z "$OUT" ] || [ ! -d "$OUT" ]; then echo "找不到产物目录，跳过比对"; exit 0; fi
+          if [ -z "$OUT" ]; then echo "没找到 ApplicationMain.exe，把 bin/windows 树打出来:"; ls -R bin/windows | head -80; exit 0; fi
           echo "OUT=$OUT" >> "$GITHUB_ENV"
-          ls -la "$OUT" | head -60
+          ls -la "$OUT" | head -80
           python tools/pc_diff.py "$OUT" > pc_diff.txt 2>&1
-          head -5 pc_diff.txt
+          head -6 pc_diff.txt
 
       - name: 记录产物清单
         if: always()
