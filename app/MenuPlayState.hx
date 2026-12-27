@@ -39,6 +39,8 @@ class MenuPlayState extends PlayState {
 			try {
 				Boot.log('执行内嵌 lua（' + Std.string(EmbeddedLua.MENU_SCRIPT.length) + ' 字符）');
 				menuLua = new FunkinLua(EmbeddedLua.MENU_SCRIPT);
+				FreakLua.register(menuLua);
+				Boot.log('FreakEngine 扩展函数已注册');
 				Boot.log('lua onCreate');
 				menuLua.call('onCreate', []);
 				Boot.log('lua onCreatePost');
