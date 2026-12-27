@@ -1,0 +1,106 @@
+name: build-pc
+
+# 电脑版（Windows x64）单独构建：和官方 0.5 电脑版逐条比对程序部分（assets/ 内部不参与）。
+on:
+  push:
+    branches: [ psych-base ]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Haxe + Neko
+        run: |
+          set -euo pipefail
+          curl -fsSL -o haxe.zip https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip
+          unzip -q haxe.zip -d "$HOME/haxe"
+          curl -fsSL -o neko.zip https://neko.io/download/neko-2.4.1-win64.zip
+          unzip -q neko.zip -d "$HOME/neko"
+          echo "$HOME/haxe" >> $GITHUB_PATH
+          echo "$HOME/neko" >> $GITHUB_PATH
+          echo "HAXE_STD_PATH=$HOME/haxe/std" >> $GITHUB_ENV
+          "$HOME/haxe/haxe.exe" --version
+
+      - name: Install haxelibs
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.2 --quiet
+          haxelib install flixel 5.6.1 --quiet
+          haxelib install flixel-addons 3.2.2 --quiet
+          haxelib install tjson 1.4.0 --quiet
+          haxelib install linc_luajit --quiet
+          haxelib install flxanimate --quiet
+          haxelib install hxvlc --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          (yes | haxelib run hxcpp) || true
+          haxelib run lime setup || true
+          haxelib list
+
+      - name: 嵌入 0.5 主菜单 Lua
+        run: |
+          set -euo pipefail
+          python tools/embed_lua.py || true
+          ls -l app/EmbeddedLua.hx
+
+      - name: 切成 x64 架构
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib
+          p = pathlib.Path('Project.xml')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('<architecture name="arm64" />', '<architecture name="x64" />')
+          p.write_text(s, encoding='utf-8')
+          print('arch ->', [l.strip() for l in s.splitlines() if 'architecture' in l])
+          PY
+
+      - name: lime build windows
+        run: |
+          set -euo pipefail
+          haxelib run lime build windows -release 2>&1 | tee build_pc.log
+          tail -40 build_pc.log
+
+      - name: 逐条比对程序部分
+        if: always()
+        run: |
+          set -euo pipefail
+          ls export/windows/bin | head -30
+          python tools/pc_diff.py export/windows/bin 2>&1 | tee pc_diff.txt
+
+      - name: 记录产物清单
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          root = 'export/windows/bin'
+          out = open('pc_actual.txt', 'w', encoding='utf-8')
+          for dp, _dn, fs in os.walk(root):
+              for f in fs:
+                  full = os.path.join(dp, f)
+                  rel = os.path.relpath(full, root).replace('\\', '/')
+                  if rel.startswith('assets/'):
+                      continue
+                  out.write(f'{rel}\t{os.path.getsize(full)}\n')
+          out.close()
+          print(open('pc_actual.txt', encoding='utf-8').read()[:2000])
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc-report
+          path: |
+            pc_diff.txt
+            pc_actual.txt
+            build_pc.log
