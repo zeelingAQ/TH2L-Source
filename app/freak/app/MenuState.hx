@@ -6,6 +6,8 @@ import flixel.FlxState;
 import flixel.text.FlxText;
 import flixel.text.FlxText.FlxTextAlign;
 import flixel.text.FlxText.FlxTextBorderStyle;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import openfl.display.BitmapData;
 import openfl.display.BlendMode;
@@ -64,6 +66,7 @@ class MenuState extends FlxState {
 	var hoverOn:Map<String, FlxSprite> = new Map();
 	var hoverOff:Map<String, FlxSprite> = new Map();
 	var hoverId:String = null;
+	var sBase:Map<FlxSprite, Array<Float>> = new Map();
 	var curHand:FlxSprite;
 	var curArrow:FlxSprite;
 	var clock:FlxText;
@@ -167,6 +170,38 @@ class MenuState extends FlxState {
 		on.visible = false;
 		hoverOn.set(id, on);
 		hoverOff.set(id, off);
+		on.angle = 0;
+		off.angle = 0;
+		sBase.set(on, [on.scale.x, on.scale.y]);
+		sBase.set(off, [off.scale.x, off.scale.y]);
+	}
+
+	/**
+	 * hover 进场 / 退场动画 —— 逐行对应 0.5 script_15.lua 1641-1679 行（UPPER BUTTOMS）：
+	 *   进：setProperty(angle,30) → doTweenAngle(→90, 0.4, elasticOut)
+	 *       startTween(scale, {gs+0.04}, 0.4, elasticOut)
+	 *   出：setProperty(angle,-90) → doTweenAngle(→0, 0.4, expoOut)
+	 *       startTween(scale, {gs}, 0.4, elasticOut)
+	 * 方形盘转 90° 轮廓不变（素材自带 −10° 倾角），所以肉眼看到的是图标侧翻 + 过冲回弹。
+	 */
+	function animIn(s:FlxSprite):Void {
+		var b = sBase.get(s);
+		if (b == null) return;
+		FlxTween.cancelTweensOf(s);
+		FlxTween.cancelTweensOf(s.scale);
+		s.angle = 30;
+		FlxTween.angle(s, 30, 90, 0.4, {ease: FlxEase.elasticOut});
+		FlxTween.tween(s.scale, {x: b[0] * 1.04, y: b[1] * 1.04}, 0.4, {ease: FlxEase.elasticOut});
+	}
+
+	function animOut(s:FlxSprite):Void {
+		var b = sBase.get(s);
+		if (b == null) return;
+		FlxTween.cancelTweensOf(s);
+		FlxTween.cancelTweensOf(s.scale);
+		s.angle = -90;
+		FlxTween.angle(s, -90, 0, 0.4, {ease: FlxEase.expoOut});
+		FlxTween.tween(s.scale, {x: b[0], y: b[1]}, 0.4, {ease: FlxEase.elasticOut});
 	}
 
 	/** 直接贴一张已合成的 BitmapData */
@@ -537,6 +572,12 @@ class MenuState extends FlxState {
 		return null;
 	}
 
+	/** 只有顶栏圆盘键参与旋转/放大；底栏胶囊按用户口径「调白就行」 */
+	function spin(id:String):Bool {
+		if (id == null) return false;
+		return id.indexOf("bar:") != 0;
+	}
+
 	/** 指针与 hover：命中可点区 → 换白底盘 + 手指；否则箭头。按下不做任何视觉变化（0.6 实测） */
 	function updatePointer():Void {
 		if (!Input.hasMove) return;
@@ -547,12 +588,18 @@ class MenuState extends FlxState {
 				var p = hoverOn.get(hoverId);
 				if (p != null) p.visible = false;
 				var q = hoverOff.get(hoverId);
-				if (q != null) q.visible = true;
+				if (q != null) {
+					q.visible = true;
+					if (spin(hoverId)) animOut(q);
+				}
 			}
 			hoverId = hit;
 			if (hit != null) {
 				var p = hoverOn.get(hit);
-				if (p != null) p.visible = true;
+				if (p != null) {
+					p.visible = true;
+					if (spin(hit)) animIn(p);
+				}
 				var q = hoverOff.get(hit);
 				if (q != null) q.visible = false;
 			}
