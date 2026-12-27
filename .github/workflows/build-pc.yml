@@ -92,6 +92,12 @@ jobs:
           print('arch ->', [l.strip() for l in s.splitlines() if 'architecture' in l])
           PY
 
+      - name: 对齐官方：去掉 icon.ico、补 do NOT readme.txt
+        run: |
+          set +e
+          rm -f bin/windows/bin/icon.ico && echo "已删 icon.ico（官方电脑包无此项）"
+          cp "official/do NOT readme.txt" bin/windows/bin/ 2>/dev/null && echo "已补 do NOT readme.txt"
+
       - name: Cache hxcpp obj
         uses: actions/cache@v4
         with:
@@ -116,10 +122,7 @@ jobs:
           ls -l plugins_official.zip
           rm -rf "$OUT/plugins"
           python -c "import zipfile;zipfile.ZipFile('plugins_official.zip').extractall('$OUT')"
-          rm -f "$OUT/icon.ico"; echo "已删 icon.ico"
-          cp "official/do NOT readme.txt" "$OUT/" && echo "已补 do NOT readme.txt"
           echo "替换后 plugins 文件数: $(find "$OUT/plugins" -type f | wc -l)"
-          exit 0
 
       - name: 逐条比对程序部分
         if: always()
