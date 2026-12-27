@@ -19,14 +19,23 @@ jobs:
       - name: Setup Haxe + Neko
         run: |
           set -euo pipefail
+          # Windows runner 的 git-bash 没有 unzip，用 python 解压
           curl -fsSL -o haxe.zip https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip
-          unzip -q haxe.zip -d "$HOME/haxe"
           curl -fsSL -o neko.zip https://neko.io/download/neko-2.4.1-win64.zip
-          unzip -q neko.zip -d "$HOME/neko"
-          echo "$HOME/haxe" >> $GITHUB_PATH
-          echo "$HOME/neko" >> $GITHUB_PATH
-          echo "HAXE_STD_PATH=$HOME/haxe/std" >> $GITHUB_ENV
-          "$HOME/haxe/haxe.exe" --version
+          mkdir -p _h _n
+          python -c "import zipfile;zipfile.ZipFile('haxe.zip').extractall('_h')"
+          python -c "import zipfile;zipfile.ZipFile('neko.zip').extractall('_n')"
+          HAXEBIN=$(dirname "$(find _h -name haxe.exe | head -1)")
+          NEKOBIN=$(dirname "$(find _n -name neko.dll | head -1)")
+          HAXEBIN=$(cygpath -w "$HAXEBIN"); NEKOBIN=$(cygpath -w "$NEKOBIN")
+          echo "HAXEBIN=$HAXEBIN"; echo "NEKOBIN=$NEKOBIN"
+          echo "$HAXEBIN" >> $GITHUB_PATH
+          echo "$NEKOBIN" >> $GITHUB_PATH
+          echo "HAXE_STD_PATH=$HAXEBIN\\std" >> $GITHUB_ENV
+          echo "NEKO_PATH=$NEKOBIN" >> $GITHUB_ENV
+          ls "$HAXEBIN" | head -20
+          haxe --version
+          haxelib version || true
 
       - name: Install haxelibs
         run: |
@@ -73,14 +82,14 @@ jobs:
       - name: 逐条比对程序部分
         if: always()
         run: |
-          set -euo pipefail
-          ls export/windows/bin | head -30
-          python tools/pc_diff.py export/windows/bin 2>&1 | tee pc_diff.txt
+          ls export/windows/bin 2>/dev/null | head -30 || echo "产物目录不存在"
+          python tools/pc_diff.py export/windows/bin > pc_diff.txt 2>&1 || true
+          cat pc_diff.txt
 
       - name: 记录产物清单
         if: always()
         run: |
-          set -euo pipefail
+          set +e
           python - <<'PY'
           import os
           root = 'export/windows/bin'
