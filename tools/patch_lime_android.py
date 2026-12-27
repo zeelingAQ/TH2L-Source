@@ -166,6 +166,9 @@ def main() -> int:
             gp_txt = re.sub(r"android\.useAndroidX=.*", "android.useAndroidX=true", gp_txt)
         else:
             gp_txt += "\nandroid.useAndroidX=true\n"
+    # 包体 ~300MB 未压缩 + R8 + 资源收缩，默认 512M 堆不够，packageRelease 会无声失败
+    if "org.gradle.jvmargs" not in gp_txt:
+        gp_txt += "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8\n"
     gp.write_text(gp_txt)
     print("useAndroidX ->", [l for l in gp_txt.splitlines() if "useAndroidX" in l])
 
