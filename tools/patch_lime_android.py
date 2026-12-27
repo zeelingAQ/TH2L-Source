@@ -85,6 +85,26 @@ def main() -> int:
     # 1b) AGP 8 必须在 build.gradle 里声明 namespace（AGP 7 靠 manifest 的 package）
     if "namespace" not in s:
         s = s.replace("android {", 'android {\n\tnamespace "::APP_PACKAGE::"', 1)
+    # 2b) AGP 8：所有 library 模块也要 namespace（lime 的 deps/extension-api 等）
+    sweep = 0
+    for f in root.rglob("build.gradle"):
+        try:
+            txt = f.read_text()
+        except Exception:
+            continue
+        if "com.android.library" not in txt or "namespace" in txt:
+            continue
+        ns = "org.haxe." + re.sub(r"[^a-z0-9]", "", f.parent.name.lower())
+        txt2, n = re.subn(r"(apply plugin:\s*'com\.android\.library'[^\n]*\n)", r"\1\nandroid {\n\tnamespace \"%s\"\n}\n" % ns, txt, count=1)
+        if n:
+            f.write_text(txt2)
+            sweep += 1
+    print("library 模块补 namespace:", sweep)
+
+    # 2c) 我们自己用 apksigner 签，gradle 的 release 不要再挂空 signingConfig
+    #     （没配 KEY_STORE 时模板会留一个空 signingConfig，AGP 8 会报 Keystore file not set）
+    s = s.replace("signingConfig signingConfigs.release", "// 签名交给 CI 的 apksigner")
+
     # 2) 官方 compileSdk 35 / build-tools 35.0.0（androidx.core 1.16.0 要求 35）
     s = s.replace(
         "compileSdkVersion Integer.parseInt(project.ANDROID_BUILD_SDK_VERSION)",
@@ -109,6 +129,18 @@ def main() -> int:
     if props.exists():
         props.write_text(props.read_text().replace("::ANDROID_GRADLE_VERSION::", "8.11.1"))
         print("wrapper ->", [l for l in props.read_text().splitlines() if "distributionUrl" in l])
+
+    # 4c) 用 androidx 依赖必须显式开 useAndroidX，否则 AGP 直接报错
+    gp = tpl / "gradle.properties"
+    gp_txt = gp.read_text() if gp.exists() else ""
+    gp_txt = gp_txt.replace("android.useAndroidX=::ANDROID_USE_ANDROIDX::", "android.useAndroidX=true")
+    if "android.useAndroidX=true" not in gp_txt:
+        if "android.useAndroidX" in gp_txt:
+            gp_txt = re.sub(r"android\.useAndroidX=.*", "android.useAndroidX=true", gp_txt)
+        else:
+            gp_txt += "\nandroid.useAndroidX=true\n"
+    gp.write_text(gp_txt)
+    print("useAndroidX ->", [l for l in gp_txt.splitlines() if "useAndroidX" in l])
 
     # 5) 自检 + 打日志
     for p in (app, top, app.parent / "proguard-freak.pro"):
