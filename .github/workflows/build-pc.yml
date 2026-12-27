@@ -101,8 +101,14 @@ jobs:
       - name: 逐条比对程序部分
         if: always()
         run: |
-          ls export/windows/bin 2>/dev/null | head -30 || echo "产物目录不存在"
-          python tools/pc_diff.py export/windows/bin > pc_diff.txt 2>&1 || true
+          set +e
+          echo "--- 找产物目录（Project.xml 的 app path=bin，windows 输出在 bin/windows）"
+          find . -name '*.exe' -not -path '*/obj/*' -not -path './_h/*' | head
+          OUT=$(dirname "$(find . -name 'ApplicationMain.exe' -not -path '*/obj/*' | head -1)")
+          echo "OUT=$OUT"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          ls -la "$OUT" | head -60
+          python tools/pc_diff.py "$OUT" > pc_diff.txt 2>&1
           cat pc_diff.txt
 
       - name: 记录产物清单
@@ -111,7 +117,7 @@ jobs:
           set +e
           python - <<'PY'
           import os
-          root = 'export/windows/bin'
+          root = os.environ.get('OUT') or 'bin/windows'
           out = open('pc_actual.txt', 'w', encoding='utf-8')
           for dp, _dn, fs in os.walk(root):
               for f in fs:
