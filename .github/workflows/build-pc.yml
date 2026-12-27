@@ -35,7 +35,8 @@ jobs:
           "HAXE_STD_PATH=$h/std" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "NEKO_PATH=$n" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           & "$h/haxe.exe" --version
-          try { & "$h/haxelib.exe" version } catch { Write-Host "haxelib 未初始化（下一步 setup）" }
+          & "$h/haxelib.exe" version   # 未初始化时会返回 1，下一步 setup 即可
+          exit 0
 
       - name: Setup MSVC x64
         uses: ilammy/msvc-dev-cmd@v1
