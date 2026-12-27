@@ -7,23 +7,24 @@ import flixel.FlxState;
 import openfl.display.Sprite;
 
 import backend.ClientPrefs;
+import backend.Controls;
 import backend.CoolUtil;
 import backend.Highscore;
 import backend.Mods;
 import backend.Song;
 import states.PlayState;
 
+#if LUA_ALLOWED
+import llua.Lua;
+#end
+
 /**
- * 安卓入口：直接以 Psych Engine 1.0.4 为底座，把 0.5 的 main-menu 当成一首歌启动。
+ * 安卓入口：Psych Engine 1.0.4 底座 + 0.5 的 main-menu（一首 bpm150 的空谱）+ 内嵌 skin lua。
  *
- * 0.5 的结构已由真包证实：assets/modpack/data/main-menu/main-menu.json 是一张 bpm150 的
- * 空谱面（player1/player2 都是 gf），引擎起 PlayState 之后由 Lua 皮肤脚本把整屏 UI 搭出来。
- *
- * 不走 mods 目录：Android 上 psych 官方把 MODS_ALLOWED 关掉、Sys.setCwd 还要 extension-androidtools
- * （我们没装，也不打算装），所以资源按 psych 的 shared 约定打进 APK（assets/shared/**），
- * 主菜单脚本以字符串形式内嵌（EmbeddedLua），由 MenuPlayState 交给 FunkinLua 执行。
- *
- * fpsVar / game 两个静态字段是 psych backend 的硬引用（ClientPrefs.hx:180），必须保留。
+ * 这一版把官方 Main 的初始化序列**逐条对齐**。之前漏掉的两条是会直接崩的：
+ *   - Controls.instance = new Controls()   → PlayState.update 第一帧 controls.PAUSE 就空引用
+ *   - Lua.set_callbacks_function(...)      → lua 回调没有出口，脚本一报错就挂
+ * 另外每一步都 try/catch 并写到 Boot 层，真机闪退时屏幕上能看到卡在哪一步。
  */
 class Main extends Sprite {
 	public static var fpsVar:FPSCounter;
@@ -32,24 +33,63 @@ class Main extends Sprite {
 	public function new() {
 		super();
 
-		// psych 的常规启动前初始化
-		Mods.loadTopMod();
-		FlxG.save.bind('funkin', CoolUtil.getSavePath());
-		Highscore.load();
-		ClientPrefs.loadPrefs();
+		Boot.attach();
+		Boot.installCrashHandler();
+		Boot.log('TH2L 0.5 / psych 1.0.4 底座');
 
-		// 0.5 的主菜单 = 名为 main-menu 的歌
-		PlayState.SONG = Song.loadFromJson('main-menu', 'main-menu');
-		PlayState.isStoryMode = false;
-		PlayState.storyDifficulty = 1;
+		var ok:Bool = true;
+		ok = step('Mods.loadTopMod', function() Mods.loadTopMod()) && ok;
+		ok = step('FlxG.save.bind', function() FlxG.save.bind('funkin', CoolUtil.getSavePath())) && ok;
+		ok = step('Highscore.load', function() Highscore.load()) && ok;
 
-		BootDiag.probe();
+		#if LUA_ALLOWED
+		ok = step('Lua.set_callbacks_function', function() {
+			Lua.set_callbacks_function(cpp.Callable.fromStaticFunction(psychlua.CallbackHandler.call));
+		}) && ok;
+		#end
+
+		ok = step('Controls.instance', function() Controls.instance = new Controls()) && ok;
+		ok = step('ClientPrefs.loadDefaultKeys', function() ClientPrefs.loadDefaultKeys()) && ok;
+		ok = step('ClientPrefs.loadPrefs', function() ClientPrefs.loadPrefs()) && ok;
+		ok = step('Song.loadFromJson(main-menu)', function() {
+			PlayState.SONG = Song.loadFromJson('main-menu', 'main-menu');
+			PlayState.isStoryMode = false;
+			PlayState.storyDifficulty = 1;
+		}) && ok;
+		ok = step('BootDiag.probe', function() BootDiag.probe()) && ok;
+
+		if (!ok) {
+			Boot.log('初始化已中断，游戏循环未启动');
+			Boot.dump();
+			return;
+		}
+
 		var first:Class<FlxState> = BootDiag.ok ? MenuPlayState : BootDiag;
-		game = new FlxGame(1280, 720, first, 60, 60, true, false);
-		addChild(game);
+		ok = step('new FlxGame(' + (BootDiag.ok ? 'MenuPlayState' : 'BootDiag') + ')', function() {
+			game = new FlxGame(1280, 720, first, 60, 60, true, false);
+			addChild(game);
+		}) && ok;
 
-		fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
-		fpsVar.visible = false;
-		addChild(fpsVar);
+		ok = step('fpsVar', function() {
+			fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
+			fpsVar.visible = false;
+			addChild(fpsVar);
+		}) && ok;
+
+		if (!ok) {
+			Boot.log('游戏循环启动失败');
+			Boot.dump();
+		}
+	}
+
+	static function step(name:String, fn:Void->Void):Bool {
+		try {
+			fn();
+			Boot.log('[OK] ' + name);
+			return true;
+		} catch (e:Dynamic) {
+			Boot.fail(name + ' 失败: ' + Std.string(e));
+			return false;
+		}
 	}
 }

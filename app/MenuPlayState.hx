@@ -11,7 +11,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 
 /**
- * PlayState + 内嵌的 0.5 主菜单脚本。
+ * PlayState + 内嵌的 0.5 主菜单脚本（script_15.lua）。
  *
  * 为什么不用「把 .lua 放进 data/main-menu/ 让 psych 自己扫」：
  * psych 那段扫描在 #if (LUA_ALLOWED || HSCRIPT_ALLOWED) 里，且依赖 Mods.directoriesWithFile 读真实文件；
@@ -20,28 +20,52 @@ import flixel.util.FlxColor;
  *
  * 顺序照 psych 自己的节奏手动触发：onCreate → onCreatePost → onSongStart（0.5 的脚本只在
  * onSongStart 里 playMusic('ost/main')，UI 全在 onCreate / onCreatePost 里搭）。
+ *
+ * 每一步都往 Boot 诊断层写一行，真机闪退时屏幕上能停在具体哪一步。
  */
 class MenuPlayState extends PlayState {
 	public static var menuLua:FunkinLua = null;
 	public static var lastError:String = null;
 
+	var ticks:Int = 0;
+
 	override public function create():Void {
+		Boot.log('MenuPlayState.create 开始');
 		super.create();
+		Boot.log('PlayState.create 完成（角色/舞台/血条已就绪）');
 
 		#if LUA_ALLOWED
 		if (lastError == null) {
 			try {
+				Boot.log('执行内嵌 lua（' + Std.string(EmbeddedLua.MENU_SCRIPT.length) + ' 字符）');
 				menuLua = new FunkinLua(EmbeddedLua.MENU_SCRIPT);
+				Boot.log('lua onCreate');
 				menuLua.call('onCreate', []);
+				Boot.log('lua onCreatePost');
 				menuLua.call('onCreatePost', []);
+				Boot.log('lua onSongStart');
 				menuLua.call('onSongStart', []);
+				Boot.log('lua 三段调用完成');
 			} catch (e:Dynamic) {
 				lastError = 'Lua 执行异常: ' + Std.string(e);
+				Boot.fail(lastError);
 			}
 		}
 		#end
 
-		if (lastError != null) showError(lastError);
+		if (lastError != null && Boot.lastError == null) showError(lastError);
+	}
+
+	override public function update(elapsed:Float):Void {
+		if (ticks == 0) Boot.log('第 1 帧');
+		else if (ticks == 30) Boot.log('第 30 帧（0.5s）');
+		else if (ticks == 60 && Boot.lastError == null) {
+			Boot.log('启动正常，撤掉诊断层');
+			Boot.dump();
+			Boot.detach();
+		}
+		ticks++;
+		super.update(elapsed);
 	}
 
 	function showError(msg:String):Void {
