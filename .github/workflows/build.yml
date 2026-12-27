@@ -126,7 +126,8 @@ jobs:
           RAW=$(grep -i "\.apk$" apks.txt | head -1)
           echo "RAW=$RAW"
           python3 tools/strip_extra_assets.py "$RAW" dist/stripped.apk
-          RAW=dist/stripped.apk
+          python3 tools/swap_official_res.py dist/stripped.apk dist/res.apk
+          RAW=dist/res.apk
           [ -f ci.jks ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore ci.jks -alias cert \
             -storepass th2lpass -keypass th2lpass -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=TH2L, OU=Port, O=zeelingAQ, L=NA, S=NA, C=CN" >/dev/null 2>&1
