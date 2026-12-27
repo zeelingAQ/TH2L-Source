@@ -69,7 +69,7 @@ jobs:
           set -euo pipefail
           curl -sL -o vlc3021.zip "https://github.com/zeelingAQ/TH2L-Source/releases/download/pc-res/vlc3021_runtime.zip"
           ls -l vlc3021.zip
-          python tools/swap_vlc_runtime.py "$HOME/haxelib/hxvlc/2,4,0"
+          python tools/swap_vlc_runtime.py
 
       - name: Patch lime ApplicationMain template (openfl style)
         run: |

@@ -1,5 +1,12 @@
 import sys,os,zipfile,pathlib
-V=pathlib.Path(sys.argv[1]).resolve()
+def pick():
+    cands=[pathlib.Path(os.path.expanduser('~'))/'haxelib'/'hxvlc'/'2,4,0']
+    if len(sys.argv)>1: cands.insert(0, pathlib.Path(sys.argv[1]))
+    for c in cands:
+        if (c/'project'/'vlc').is_dir(): return c.resolve()
+    raise SystemExit('hxvlc 安装目录没找到：'+' | '.join(str(c) for c in cands))
+V=pick()
+print('hxvlc 目录:', V)
 ver=V/'project/vlc/include/vlc/libvlc_version.h'
 if ver.exists():
     for l in ver.read_text(encoding='utf-8',errors='replace').splitlines():
