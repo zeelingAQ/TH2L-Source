@@ -59,7 +59,20 @@ jobs:
           haxelib install hxcpp 4.3.2 --quiet
           (yes | haxelib run hxcpp) || true
           haxelib run lime setup || true
-          haxelib list
+          # hxvlc / flxanimate 会顺手拉新版 lime(8.4.0)/openfl(9.6.0)，必须钉回和安卓一样的栈
+          haxelib set lime 8.1.2
+          haxelib set openfl 9.3.2
+          haxelib list | grep -E '^(lime|openfl|flixel|hxcpp)' || true
+
+      - name: Patch lime ApplicationMain template (openfl style)
+        run: |
+          set -euo pipefail
+          OV="$HOME/haxelib/openfl/9,3,2/assets/templates/haxe/ApplicationMain.hx"
+          LT="$HOME/haxelib/lime/8,1,2/templates/haxe/ApplicationMain.hx"
+          cp "$LT" "$LT.lime.bak"
+          cp "$OV" "$LT"
+          head -3 "$LT"
+
 
       - name: 嵌入 0.5 主菜单 Lua
         run: |
