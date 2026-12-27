@@ -92,32 +92,46 @@ jobs:
           print('arch ->', [l.strip() for l in s.splitlines() if 'architecture' in l])
           PY
 
+      - name: Cache hxcpp obj
+        uses: actions/cache@v4
+        with:
+          path: bin/windows/obj
+          key: hxcpp-obj-${{ hashFiles('Project.xml','app/**/*.hx','psych/**/*.hx') }}
+          restore-keys: hxcpp-obj-
+
       - name: lime build windows
         run: |
           set -euo pipefail
           haxelib run lime build windows -release 2>&1 | tee build_pc.log
-          tail -40 build_pc.log
+          tail -20 build_pc.log
+          echo "--- bin/windows 顶层:"
+          ls -la bin/windows | head -60
 
       - name: 逐条比对程序部分
         if: always()
         run: |
           set +e
-          echo "--- 找产物目录（Project.xml 的 app path=bin，windows 输出在 bin/windows）"
-          find . -name '*.exe' -not -path '*/obj/*' -not -path './_h/*' | head
-          OUT=$(dirname "$(find . -name 'ApplicationMain.exe' -not -path '*/obj/*' | head -1)")
+          OUT=bin/windows
+          if [ ! -f "$OUT/ApplicationMain.exe" ]; then
+            OUT=$(dirname "$(find . -name 'ApplicationMain.exe' -not -path '*/obj/*' -not -path './.git/*' | head -1)")
+          fi
           echo "OUT=$OUT"
+          if [ -z "$OUT" ] || [ ! -d "$OUT" ]; then echo "找不到产物目录，跳过比对"; exit 0; fi
           echo "OUT=$OUT" >> "$GITHUB_ENV"
           ls -la "$OUT" | head -60
           python tools/pc_diff.py "$OUT" > pc_diff.txt 2>&1
-          cat pc_diff.txt
+          head -5 pc_diff.txt
 
       - name: 记录产物清单
         if: always()
         run: |
           set +e
-          python - <<'PY'
-          import os
-          root = os.environ.get('OUT') or 'bin/windows'
+          OUT="${OUT:-bin/windows}"
+          case "$OUT" in *windows*) ;; *) echo "OUT=$OUT 不可信，跳过"; exit 0;; esac
+          [ -d "$OUT" ] || { echo "$OUT 不存在"; exit 0; }
+          python - "$OUT" <<'PY'
+          import os, sys
+          root = sys.argv[1]
           out = open('pc_actual.txt', 'w', encoding='utf-8')
           for dp, _dn, fs in os.walk(root):
               for f in fs:
@@ -127,7 +141,7 @@ jobs:
                       continue
                   out.write(f'{rel}\t{os.path.getsize(full)}\n')
           out.close()
-          print(open('pc_actual.txt', encoding='utf-8').read()[:2000])
+          print(open('pc_actual.txt', encoding='utf-8').read()[:1500])
           PY
 
       - uses: actions/upload-artifact@v4
