@@ -1,0 +1,30 @@
+import sys,os,zipfile,pathlib
+V=pathlib.Path(sys.argv[1]).resolve()
+ver=V/'project/vlc/include/vlc/libvlc_version.h'
+if ver.exists():
+    for l in ver.read_text(encoding='utf-8',errors='replace').splitlines():
+        if 'VERSION_REVISION' in l and 'define' in l: print('原 hxvlc VLC 版本:', l.strip())
+lib=V/'project/vlc/lib/Windows'; pl=V/'project/vlc/plugins/Windows'
+for d in (lib,pl):
+    if d.exists():
+        import shutil; shutil.rmtree(d)
+zipfile.ZipFile('vlc3021.zip').extractall(V/'project/vlc')
+print('换后 lib:', sorted(os.listdir(lib)))
+n=sum(1 for dp,dn,fn in os.walk(pl) for f in fn if f.endswith('.dll'))
+print('换后插件 dll 数:', n, ' 分类目录数:', len([x for x in os.listdir(pl) if (pl/x).is_dir()]))
+inc=V/'include.xml'
+src=inc.read_text(encoding='utf-8',errors='replace')
+add=['<assets path="project/vlc/lib/Windows" rename="" include="libvlc.dll,libvlccore.dll" library="libvlc" />']
+for d in sorted([x for x in pl.iterdir() if x.is_dir()]):
+    add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" include="*.dll,*.jar" library="libvlc" />'%(d.name,d.name))
+for f in ['plugins.dat','alsoft.ini']:
+    if (pl/f).exists():
+        add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" library="libvlc" />'%(f,f))
+out=[];done=False
+for l in src.splitlines():
+    if 'project/vlc/lib/Windows' in l and not done:
+        out.extend(add);done=True;continue
+    if 'project/vlc/plugins/Windows' in l: continue
+    out.append(l)
+inc.write_text('\n'.join(out)+'\n',encoding='utf-8')
+print('include.xml 中 project/vlc 资产条数:', sum(1 for l in out if 'project/vlc' in l))

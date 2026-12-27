@@ -67,36 +67,9 @@ jobs:
       - name: 换成 VLC 3.0.21 运行时（构建输入，非产物替换）
         run: |
           set -euo pipefail
-          V="$HOME/haxelib/hxvlc/2,4,0"
-          echo "原 hxvlc VLC 版本: $(grep -m1 VERSION_REVISION "$V/project/vlc/include/vlc/libvlc_version.h" || true)"
           curl -sL -o vlc3021.zip "https://github.com/zeelingAQ/TH2L-Source/releases/download/pc-res/vlc3021_runtime.zip"
           ls -l vlc3021.zip
-          rm -rf "$V/project/vlc/lib/Windows" "$V/project/vlc/plugins/Windows"
-          python -c "import zipfile;zipfile.ZipFile('vlc3021.zip').extractall(r'$V/project/vlc')"
-          echo "换后 lib: $(ls "$V/project/vlc/lib/Windows")"
-          echo "换后插件 dll 数: $(find "$V/project/vlc/plugins/Windows" -name '*.dll' | wc -l)"
-          # include.xml 里原本只 copy 平铺的 *.dll，改成按官方 27 个分类目录逐个 copy（含 jar）
-          python - "$V" <<'PY'
-          import sys,pathlib,os
-          V=pathlib.Path(sys.argv[1]); inc=V/'include.xml'
-          s=inc.read_text(encoding='utf-8',errors='replace')
-          lines=[l for l in s.splitlines() if 'project/vlc/lib/Windows' not in l and 'project/vlc/plugins/Windows' not in l]
-          root=V/'project/vlc/plugins/Windows'
-          add=['<assets path="project/vlc/lib/Windows" rename="" include="libvlc.dll,libvlccore.dll" library="libvlc" />']
-          for d in sorted([x for x in root.iterdir() if x.is_dir()]):
-              add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" include="*.dll,*.jar" library="libvlc" />'%(d.name,d.name))
-          for f in ['plugins.dat','alsoft.ini']:
-              add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" library="libvlc" />'%(f,f))
-          out=[]
-          done=False
-          for l in s.splitlines():
-              if 'project/vlc/lib/Windows' in l and not done:
-                  out.extend(add); done=True; continue
-              if 'project/vlc/plugins/Windows' in l: continue
-              out.append(l)
-          inc.write_text('\n'.join(out)+'\n',encoding='utf-8')
-          print('include.xml assets 条数:', sum(1 for l in out if 'project/vlc' in l))
-          PY
+          python tools/swap_vlc_runtime.py "$HOME/haxelib/hxvlc/2,4,0"
 
       - name: Patch lime ApplicationMain template (openfl style)
         run: |
