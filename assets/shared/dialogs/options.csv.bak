@@ -1,0 +1,47 @@
+sep=;
+ID;EN;ES;IT;PT-BR;JP
+TITLE;Game Options;Opciones del Juego;Opzioni di Gioco;Configurações do Jogo;ゲーム設定
+BACK;Back;Volver;Indietro;Voltar;戻る
+CATEGORIES;Categories;Categorías;Categorie;Categorias;カテゴリ
+CAT_0;Preferences;Preferencias;Preferenze;Preferências;設定
+CAT_1;Visuals;Visuales;Grafica;Visuais;ビジュアル
+CAT_2;Sound;Sonido;Suono;Som;サウンド
+CAT_3;Input;Controles;Controlli;Controles;入力
+M_CAT_3;Buttoms;Botones;;;
+CAT_4;Misc.;Otros;Varie;Diversos;その他
+PREFS_0;Fullscreen;Pantalla Completa;Schermo Intero;Tela Cheia;フルスクリーン
+PREFS_1;Downscroll;Desplazamiento hacia abajo;Downscroll;Downscroll;ダウンスクロール
+PREFS_2;Show Controls;Mostrar controles;Mostra Controlli;Mostrar Controles;コントロールを表示
+PREFS_3;Language;Idioma;Lingua;Idioma;言語
+PREFS_4;Voices Language;Idioma de los Dialogos;Lingua dei Dialoghi;Idioma dos diálogos;会話の言語
+VISUALS_0;Reduce Visual Effects;Reducir Efectos Visuales;Riduci Effetti Visivi;Reduzir Efeitos Visuais;視覚効果の軽減
+VISUALS_1;Reduce Movement;Reducir Movimiento;Riduci Movimento;Reduzir Movimento;動きの軽減
+VISUALS_2;Frames per Second;Fotogramas por Segundo;Fotogrammi per Secondo;Quadros por Segundo;フレーム毎秒
+VISUALS_3;Song Offset (ms);Ajuste de Ritmo (ms);---;---;---
+VISUALS_4;Low HP Bleeding;Sangre de pocos PV;Sangue a bassi PV;Sangramento com Pouco HP;低HP時の出血
+SOUND_0;Master Volume;Volumen General;Volume Generale;Volume Mestre;マスターボリューム
+SOUND_1;Music Volume;Volumen de Musica;Volume della Musica;Volume da Música;音楽ボリューム
+SOUND_2;Sound Effects Volume;Volumen de Efectos de Sonido;Volume degli Effetti Sonori;Volume de Efeitos Sonoros;効果音ボリューム
+SOUND_3;Dialogues Volume;Volumen de Dialogos;Volume dei Dialoghi;Volume de Diálogos;ダイアログボリューム
+SOUND_4;Grunt Sounds;Gruñidos;Grugniti;Sons de Grunhidos;うめき声
+OTHER_0;Gamepad Rumble;Vibración de Mando;Vibrazioni del Controller;Vibração do Controle;コントローラーの振動
+OTHER_1;Credits;Créditos;Crediti;Créditos;クレジット
+CAT_SING;Singer;Cantante;Cantante;Cantor;歌手
+CAT_FIGHT;Fighter;Luchador;Combattente;Lutador;ファイター
+CAT_OTHER;Other;Otros;Altro;Outros;その他
+INPUT_0;Left;Izquierda;Sinistra;Esquerda;左
+INPUT_1;Basic;Básico;Base;Básico;基本
+INPUT_2;Item #1;Objeto #1;Oggetto #1;Item #1;アイテム1
+INPUT_3;Down;Abajo;Giù;Baixo;下
+INPUT_4;Secondary;Secundario;Secondario;Secundário;セカンダリ
+INPUT_5;Item #2;Objeto #2;Oggetto #2;Item #2;アイテム2
+INPUT_6;Up;Arriba;Su;Cima;上
+INPUT_7;Special;Especial;Speciale;Especial;スペシャル
+INPUT_8;Pet;Mascota;Animale;Mascote;ペット
+INPUT_9;Right;Derecha;Destra;Direita;右
+INPUT_10;Block;Bloqueo;Blocca;Bloqueio;ブロック
+INPUT_11;Switch;Intercambio;Scambio;Troca;スイッチ
+KEYBOARD;Keyboard;Teclado;Tastiera;Teclado;キーボード
+GAMEPAD;Gamepad;Mando;Controller;Controle;ゲームパッド
+PRESS;Press a key;Presiona una tecla;Premi un tasto;Pressione uma tecla;キーを押す
+CANCEL;Press Escape to cancel;Presiona Escape para cancelar;Premi Esc per cancellare;Pressione Escape para cancelar;エスケープキーでキャンセル

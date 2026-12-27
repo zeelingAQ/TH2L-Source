@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
-	<meta title="TH2L Psych Probe" package="online.th2l.psychprobe" version="0.1.0" company="zeelingAQ" />
-	<app main="Main" path="bin" file="TH2LProbe" />
+	<meta title="TH2L 0.5" package="online.th2l.freak05" version="0.5.0" company="zeelingAQ" />
+	<app main="Main" path="bin" file="TH2L05" />
 	<window width="1280" height="720" orientation="landscape" fullscreen="true" background="#0E0E14" />
 	<template path="tpl" />
 
-	<!-- 自研层（freak.*）：暂留，后续被 psych 状态替换 -->
+	<!-- 入口（app/Main.hx）+ 自研层 + Psych Engine 1.0.4 源码底座 -->
 	<source path="app" />
 	<source path="src" />
-	<!-- Psych Engine 1.0.4 源码底座（去掉它自带的 Main.hx，入口仍是 app/Main.hx） -->
 	<source path="psych" />
 
 	<!-- 0.5 的主菜单逻辑全是 Lua，必须开；define 必须写在 haxelib 之前，
-	     否则 <haxelib if="LUA_ALLOWED"> 求值时还没定义，linc_luajit 会被整行跳过 -->
+	     否则 <haxelib if="LUA_ALLOWED"> 求值时还没定义，linc_luajit 会被整行跳过。
+	     MODS_ALLOWED 刻意不开：Android 上 psych 官方也关它，且 cwd 被挪到外部存储，
+	     包内 mods/ 读不到；这里改成资源直接进 APK 的 assets/shared + 脚本内嵌。 -->
 	<define name="LUA_ALLOWED" />
 	<!-- psych 的 Character/编辑器里 FlxAnimate 没有 #if 包裹，必须开这个 define 才有 flxanimate.PsychFlxAnimate 别名 -->
 	<define name="flxanimate" />
@@ -30,6 +31,11 @@
 	<haxedef name="message.reporting" value="pretty" />
 	<haxedef name='no-deprecation-warnings' />
 
-	<assets path="assets" rename="assets" />
+	<!-- psych 1.0.4 的路径约定：
+	     images/music/sounds/data/weeks → assets/shared/**
+	     fonts                          → assets/fonts/**（Paths.font 直接返回 'assets/fonts/x.ttf'） -->
+	<assets path="assets/shared" rename="assets/shared" />
+	<assets path="assets/fonts" rename="assets/fonts" />
+
 	<config:android min-sdk-version="21" target-sdk-version="33" />
 </project>

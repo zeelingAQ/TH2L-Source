@@ -96,6 +96,12 @@ jobs:
           set -euo pipefail
           printf '%s\n%s\n%s\n' "$ANDROID_HOME" "$ANDROID_NDK_ROOT" "$JAVA_HOME" | haxelib run lime setup android
 
+      - name: Embed 0.5 menu lua
+        run: |
+          set -euo pipefail
+          python3 tools/embed_lua.py
+          wc -c app/EmbeddedLua.hx
+
       - name: Build native APK (hxcpp + lime)
         run: |
           set -euo pipefail
@@ -108,18 +114,18 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           APK=$(grep -v unsigned apks.txt | head -1)
-          cp "$APK" dist/TH2L-PsychProbe.apk
+          cp "$APK" dist/TH2L-0.5-Psych.apk
           ls -l dist
-          unzip -l dist/TH2L-PsychProbe.apk | grep -E "lib/|classes.dex|resources.arsc|assets/manifest" | head -12 || true
+          unzip -l dist/TH2L-0.5-Psych.apk | grep -E "lib/|classes.dex|resources.arsc|assets/manifest" | head -12 || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TH2L-PsychProbe-apk
-          path: dist/TH2L-PsychProbe.apk
+          name: TH2L-0.5-Psych-apk
+          path: dist/TH2L-0.5-Psych.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: psych-probe
-          name: TH2L Psych-Probe (psych 1.0.4 base)
-          files: dist/TH2L-PsychProbe.apk
+          tag_name: psych-05
+          name: TH2L 0.5 on psych 1.0.4 base
+          files: dist/TH2L-0.5-Psych.apk
