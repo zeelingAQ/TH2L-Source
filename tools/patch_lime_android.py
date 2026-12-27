@@ -132,6 +132,9 @@ def main() -> int:
     # 1c) release 会跑 lintVital，别让它因为警告把构建拦下来
     if "abortOnError" not in s:
         s = s.replace("android {", "android {\n\tlint {\n\t\tabortOnError false\n\t\tcheckReleaseBuilds false\n\t}", 1)
+    # 2a) 只打 arm64-v8a：<architecture> 只管编译，jniLibs 里 haxelib 带的多 ABI 还得靠 abiFilters 过滤
+    if "abiFilters" not in s:
+        s = s.replace("\tdefaultConfig {", "\tdefaultConfig {\n\t\tndk { abiFilters 'arm64-v8a' }", 1)
     # 2) 官方 compileSdk 35 / build-tools 35.0.0（androidx.core 1.16.0 要求 35）
     s = s.replace(
         "compileSdkVersion Integer.parseInt(project.ANDROID_BUILD_SDK_VERSION)",

@@ -18,6 +18,7 @@ import zipfile
 HERE = pathlib.Path(__file__).resolve().parent.parent
 RES_DIR = HERE / "official" / "res"
 README = HERE / "official" / "do NOT readme.txt"
+META_DIR = HERE / "official" / "meta-inf" / "services"
 
 
 def main() -> int:
@@ -38,15 +39,25 @@ def main() -> int:
             zo.writestr(info, data)
             kept += 1
 
+        existing = set(zo.namelist())
+
         # 官方 res/ 原样塞进来
         for f in sorted(RES_DIR.rglob("*")):
             if f.is_file():
                 arc = "res/" + f.relative_to(RES_DIR).as_posix()
-                zo.writestr(arc, f.read_bytes())
+                if arc not in existing:
+                    zo.writestr(arc, f.read_bytes())
                 added += 1
 
+        # 官方包里 kotlinx.coroutines 的两个 ServiceLoader 注册文件（R8 之后被丢掉了）
+        for f in sorted(META_DIR.rglob("*")):
+            if f.is_file():
+                arc = "META-INF/services/" + f.name
+                if arc not in existing:
+                    zo.writestr(arc, f.read_bytes())
+
         # lime 的 ASCII logo
-        if README.exists():
+        if README.exists() and "assets/do NOT readme.txt" not in existing:
             zo.writestr("assets/do NOT readme.txt", README.read_bytes())
 
     print(f"res: 删 {dropped} / 加 {added} / 其它保留 {kept} -> {dst}")
