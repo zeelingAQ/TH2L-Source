@@ -127,11 +127,11 @@ jobs:
           echo "RAW=$RAW"
           python3 tools/strip_extra_assets.py "$RAW" dist/stripped.apk
           RAW=dist/stripped.apk
-          [ -f ci.jks ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore ci.jks -alias th2l \
+          [ -f ci.jks ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore ci.jks -alias cert \
             -storepass th2lpass -keypass th2lpass -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=TH2L, OU=Port, O=zeelingAQ, L=NA, S=NA, C=CN" >/dev/null 2>&1
           "$BT/zipalign" -f -p 4 "$RAW" dist/aligned.apk
-          "$BT/apksigner" sign --ks ci.jks --ks-pass pass:th2lpass --key-pass pass:th2lpass \
+          "$BT/apksigner" sign --ks ci.jks --ks-pass pass:th2lpass --key-pass pass:th2lpass --ks-key-alias cert \
             --out dist/signed.apk dist/aligned.apk
           "$BT/apksigner" verify --print-certs dist/signed.apk | head -3
 

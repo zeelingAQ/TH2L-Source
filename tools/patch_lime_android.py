@@ -42,8 +42,13 @@ def lime_root() -> pathlib.Path:
     if override:
         return pathlib.Path(override)
     out = subprocess.check_output(["haxelib", "path", "lime"], text=True)
-    first = [l for l in out.splitlines() if l.strip()][0]
-    return pathlib.Path(first.strip())
+    for line in out.splitlines():
+        cand = line.strip()
+        if cand.startswith("-L "):
+            cand = cand[3:].strip()
+        if cand.startswith("/") and (pathlib.Path(cand) / "templates").exists():
+            return pathlib.Path(cand)
+    raise SystemExit("haxelib path lime 没给出可用目录:\n" + out)
 
 
 def main() -> int:
