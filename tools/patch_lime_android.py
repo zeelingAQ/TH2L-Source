@@ -113,6 +113,18 @@ def main() -> int:
             sweep += 1
     print("library 模块补 namespace:", sweep)
 
+    # 2b2) AGP 8 禁止用 manifest 的 package 属性声明命名空间，模块里的要删掉
+    mf_fixed = 0
+    for mf in list(root.rglob("AndroidManifest.xml")):
+        if "templates/android" not in str(mf) and "dependencies" not in str(mf):
+            continue
+        mt = mf.read_text()
+        mt2 = re.sub(r'\s+package="[^"]*"', '', mt, count=1)
+        if mt2 != mt:
+            mf.write_text(mt2)
+            mf_fixed += 1
+    print("删掉 manifest 的 package 属性:", mf_fixed)
+
     # 2c) 我们自己用 apksigner 签，gradle 的 release 不要再挂空 signingConfig
     #     （没配 KEY_STORE 时模板会留一个空 signingConfig，AGP 8 会报 Keystore file not set）
     s = s.replace("signingConfig signingConfigs.release", "// 签名交给 CI 的 apksigner")
