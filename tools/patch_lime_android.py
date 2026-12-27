@@ -95,7 +95,8 @@ def main() -> int:
         if "com.android.library" not in txt or "namespace" in txt:
             continue
         ns = "org.haxe." + re.sub(r"[^a-z0-9]", "", f.parent.name.lower())
-        txt2, n = re.subn(r"(apply plugin:\s*'com\.android\.library'[^\n]*\n)", r"\1\nandroid {\n\tnamespace \"%s\"\n}\n" % ns, txt, count=1)
+        block = "\\1\nandroid {\n\tnamespace '" + ns + "'\n}\n"
+        txt2, n = re.subn(r"(apply plugin:\s*'com\.android\.library'[^\n]*\n)", block, txt, count=1)
         if n:
             f.write_text(txt2)
             sweep += 1
