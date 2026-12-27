@@ -129,20 +129,7 @@ jobs:
           OUT="${OUT:-bin/windows}"
           case "$OUT" in *windows*) ;; *) echo "OUT=$OUT 不可信，跳过"; exit 0;; esac
           [ -d "$OUT" ] || { echo "$OUT 不存在"; exit 0; }
-          python - "$OUT" <<'PY'
-          import os, sys
-          root = sys.argv[1]
-          out = open('pc_actual.txt', 'w', encoding='utf-8')
-          for dp, _dn, fs in os.walk(root):
-              for f in fs:
-                  full = os.path.join(dp, f)
-                  rel = os.path.relpath(full, root).replace('\\', '/')
-                  if rel.startswith('assets/'):
-                      continue
-                  out.write(f'{rel}\t{os.path.getsize(full)}\n')
-          out.close()
-          print(open('pc_actual.txt', encoding='utf-8').read()[:1500])
-          PY
+          python tools/pc_list.py "$OUT"
 
       - uses: actions/upload-artifact@v4
         if: always()
