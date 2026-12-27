@@ -38,17 +38,33 @@ DEPS = """dependencies {
 
 
 def lime_root() -> pathlib.Path:
+    """haxelib path lime 输出的是 -L .../ndll/ 与 .../src/ 这类包含路径，
+    根目录得自己往上找（找带 haxelib.json + templates 的那一层）。"""
     override = os.environ.get("LIME_ROOT")
     if override:
         return pathlib.Path(override)
-    out = subprocess.check_output(["haxelib", "path", "lime"], text=True)
-    for line in out.splitlines():
-        cand = line.strip()
-        if cand.startswith("-L "):
-            cand = cand[3:].strip()
-        if cand.startswith("/") and (pathlib.Path(cand) / "templates").exists():
-            return pathlib.Path(cand)
-    raise SystemExit("haxelib path lime 没给出可用目录:\n" + out)
+
+    cands = []
+    for line in subprocess.check_output(["haxelib", "path", "lime"], text=True).splitlines():
+        c = line.strip()
+        if c.startswith("-L "):
+            c = c[3:].strip()
+        elif c.startswith("-"):
+            continue
+        if c.startswith("/"):
+            cands.append(pathlib.Path(c))
+
+    try:
+        libdir = pathlib.Path(subprocess.check_output(["haxelib", "config"], text=True).strip())
+        cands.extend(sorted(libdir.glob("lime/*")))
+    except Exception:
+        pass
+
+    for c in cands:
+        for p in (c, c.parent, c.parent.parent):
+            if (p / "templates").is_dir() and (p / "haxelib.json").is_file():
+                return p
+    raise SystemExit("找不到 lime 根目录，候选：" + repr([str(c) for c in cands]))
 
 
 def main() -> int:
