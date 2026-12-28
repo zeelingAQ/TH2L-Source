@@ -20,6 +20,9 @@ on:
       haxe_version:
         description: "haxe 版本"
         default: "4.3.6"
+      sdl_tag:
+        description: "把 lib/sdl 子模块切到指定 tag（空=用 lime 自己钉的那个；官方导出表实测≈SDL 2.0.12）"
+        default: ""
 
 jobs:
   build:
@@ -74,6 +77,11 @@ jobs:
           cd lime_src/project
           python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" . | tee patch_export.log
           python "$GITHUB_WORKSPACE/tools/lime_export_stubs.py" . | tee -a patch_export.log
+          if [ -n "${{ github.event.inputs.sdl_tag }}" ]; then
+            echo "=== 把 lib/sdl 切到 ${{ github.event.inputs.sdl_tag }}"
+            ( cd lib/sdl && git fetch --depth 1 origin "refs/tags/${{ github.event.inputs.sdl_tag }}" \
+                && git checkout -q FETCH_HEAD && cat include/SDL_version.h | grep -E 'SDL_MAJOR_VERSION|SDL_MINOR_VERSION|SDL_PATCHLEVEL' ) || echo "WARN: sdl 切 tag 失败"
+          fi
           ( haxelib run lime rebuild windows 2>&1 | tee rebuild.log | tail -60 ) || true
           echo "=== 结果 ==="
           find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
