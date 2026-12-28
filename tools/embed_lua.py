@@ -70,7 +70,7 @@ def main() -> None:
             continue
         key = base[:-4]
         names.append(key)
-        parts.append('\t\t' + key + ' => "' + escape(text) + '"')
+        parts.append('\t\t"' + key + '" => "' + escape(text) + '"')
     with open(OUT_ALL, 'w', encoding='utf-8') as f:
         f.write('// 由 tools/embed_lua.py 自动生成，勿手改。来源 0.5-lua/scripts（官方 0.5 exe 复原）\n')
         f.write('class EmbeddedLuaAll {\n')
@@ -78,7 +78,7 @@ def main() -> None:
         f.write('\tpublic static var SONG_SCRIPTS:Map<String, String> = [\n')
         f.write(',\n'.join(parts))
         f.write('\n\t];\n}\n')
-    print('wrote %s (%d 段, %d 字节)' % (OUT_ALL, len(names), os.path.getsize(OUT_ALL)))
+    print('wrote %s (%d scripts, %d bytes)' % (OUT_ALL, len(names), os.path.getsize(OUT_ALL)))
 
 
 if __name__ == '__main__':
