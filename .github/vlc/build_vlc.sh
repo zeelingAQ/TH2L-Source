@@ -28,10 +28,9 @@ if command -v meson >/dev/null 2>&1; then
 fi
 if [ "$need_meson" = 1 ] || ! command -v ninja >/dev/null 2>&1; then
   if ! python3 -m pip --version >/dev/null 2>&1; then
-    curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && (python3 /tmp/get-pip.py --break-system-packages || python3 /tmp/get-pip.py) 2>/dev/null || true
+    curl -fsSL https://bootstrap.pypa.io/pip/3.8/get-pip.py -o /tmp/get-pip.py && python3 /tmp/get-pip.py 2>&1 | tail -3 || true
   fi
-  python3 -m pip install -q -U --break-system-packages "meson>=0.63" ninja 2>/dev/null || \
-  python3 -m pip install -q -U meson ninja 2>/dev/null || true
+  python3 -m pip install -q -U "meson==0.63.3" ninja 2>&1 | tail -3 || true
   hash -r 2>/dev/null || true
 fi
 echo "meson: $(meson --version 2>/dev/null || echo 仍缺)  ninja: $(ninja --version 2>/dev/null || echo 仍缺)"
@@ -96,6 +95,21 @@ rm -f .sum-postproc; touch .sum-postproc
 sed -i '/win-pic\.patch/d' "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
 grep -c "win-pic" "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
 # 用 -k 尽量把能编的包都编完，缺一个不影响其它模块
+# ffmpeg 的包经常下不全（截断的 xz 会解出缺文件，导致 libavutil/mathops.h 找不到）
+TB="$SRC/contrib/tarballs/ffmpeg-4.4.4.tar.xz"
+mkdir -p "$(dirname "$TB")"
+if [ -f "$TB" ] && ! xz -t "$TB" >/dev/null 2>&1; then echo "ffmpeg 包已损坏，删除重下"; rm -f "$TB"; fi
+if [ ! -f "$TB" ]; then
+  for u in https://ffmpeg.org/releases/ffmpeg-4.4.4.tar.xz \
+           https://downloads.videolan.org/pub/contrib/ffmpeg-4.4.4.tar.xz \
+           https://mirrors.tuna.tsinghua.edu.cn/ffmpeg/releases/ffmpeg-4.4.4.tar.xz; do
+    echo "ffmpeg 下载: $u"
+    curl -fL --retry 6 --retry-all-errors -C - -o "$TB" "$u" 2>&1 | tail -2 || true
+    if xz -t "$TB" >/dev/null 2>&1; then echo "ffmpeg 包校验通过 ($(stat -c%s "$TB") B)"; break; fi
+    echo "  这源不完整，换下一个"
+    rm -f "$TB"
+  done
+fi
 echo "=== 2a) 先单独编 FFmpeg（avcodec/avformat/swscale，是全套插件的前置）"
 make -j"$(nproc)" .ffmpeg 2>&1 | tee "$OUT/contrib.log" | tail -60
 echo "=== 2b) 编其余依赖"
