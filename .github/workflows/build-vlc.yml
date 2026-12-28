@@ -15,6 +15,7 @@ on:
     branches: [ psych-base ]
     paths:
       - ".github/workflows/build-vlc.yml"
+      - ".github/vlc/**"
 
 jobs:
   probe:
