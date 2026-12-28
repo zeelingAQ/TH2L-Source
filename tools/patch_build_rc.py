@@ -18,20 +18,20 @@ def main(build_xml, rc="res/version.rc"):
         print("Build.xml: already has %s" % rc)
         return 0
     if '<compiler id="exe"' not in s and "rcexe" not in s:
-        print("WARN: Build.xml 里没看到 rcexe，rc 可能不会被编译")
+        print("WARN: rcexe not found in Build.xml, rc may not be compiled")
 
     anchor = '<files id="haxe">'
     if anchor not in s:
         # 退一步：找任意 <files id=...> 组，插进第一个
         i = s.find('<files id="')
         if i < 0:
-            print("ERROR: Build.xml 里找不到 <files> 组")
+            print("ERROR: no <files> group in Build.xml")
             return 1
         anchor = s[i:i + s[i:].find(">") + 1]
 
     s = s.replace(anchor, anchor + '\n   <file name="%s" />' % rc, 1)
     io.open(build_xml, "w", encoding="utf-8").write(s)
-    print("Build.xml: 已挂 %s" % rc)
+    print("Build.xml: attached %s" % rc)
     return 0
 
 

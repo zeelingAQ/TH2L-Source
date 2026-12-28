@@ -176,7 +176,7 @@ jobs:
           echo "Build.xml: $BX"
           [ -z "$BX" ] && exit 0
           grep -c 'rcexe' "$BX" | sed 's/^/rcexe 出现次数: /'
-          python tools/patch_build_rc.py "$BX" res/version.rc
+          PYTHONIOENCODING=utf-8 python tools/patch_build_rc.py "$BX" res/version.rc
           grep -n 'version.rc' "$BX"
           # 重跑一次 hxcpp：编译缓存都在，只补编 .res 并重链 exe
           haxelib run hxcpp "$BX" 2>&1 | tail -15
@@ -191,7 +191,8 @@ jobs:
           OUT=bin/windows/bin
           RID=$(gh run list --workflow=build-lime.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
           echo "build-lime run: $RID"
-          rm -rf /tmp/limeout && gh run download "$RID" -n lime-out -D /tmp/limeout
+          rm -rf /tmp/limeout && gh run download "$RID" -n lime-out -D /tmp/limeout 2>&1 | tail -5
+          find /tmp/limeout -maxdepth 2 | head -10
           N=$(find /tmp/limeout -name 'lime-*.ndll' | head -1)
           if [ -n "$N" ]; then
             echo "用自编 ndll: $N ($(stat -c%s "$N") B)"
@@ -199,7 +200,7 @@ jobs:
           else
             echo "WARN: 没拿到自编 ndll，保留 haxelib 版"
           fi
-          python tools/lime_trim_exports.py "$OUT/lime.ndll" refs/lime_exports_official.txt "$OUT/lime.trim" \
+          PYTHONIOENCODING=utf-8 python tools/lime_trim_exports.py "$OUT/lime.ndll" refs/lime_exports_official.txt "$OUT/lime.trim" \
             && mv -f "$OUT/lime.trim" "$OUT/lime.ndll" \
             && echo "导出名已裁到官方清单"
           exit 0
