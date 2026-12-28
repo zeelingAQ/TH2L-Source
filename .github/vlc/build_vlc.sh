@@ -32,6 +32,10 @@ if [ "$need_meson" = 1 ]; then
   if curl -fsSL https://files.pythonhosted.org/packages/df/1d/fba853811ed15a7196e839e6c1a45cd623dc2e1eb36750a55094b8c92e63/meson-0.63.3-py3-none-any.whl -o /tmp/meson.whl \
      && unzip -q /tmp/meson.whl -d /opt/meson063; then
     printf '#!/bin/sh\nPYTHONPATH=/opt/meson063 exec python3 -m mesonbuild.mesonmain "$@"\n' > /usr/local/bin/meson
+    # ninja 里记录的 install 命令是 `python3 -m mesonbuild.mesonmain`，不带 PYTHONPATH 会回落到镜像自带 0.54.1，
+    # 而 setup 产出的 pickle 是新版格式（OctalInt）→ 直接把新版顶进 dist-packages，避免两版 meson 打架
+    rm -rf /usr/lib/python3/dist-packages/mesonbuild
+    unzip -o -q /tmp/meson.whl -d /usr/lib/python3/dist-packages && echo "系统 meson 已升到 0.63.3"
     chmod +x /usr/local/bin/meson
     hash -r 2>/dev/null || true
     echo "meson 已换成本地 wheel 版"
@@ -147,7 +151,8 @@ echo "--- contrib 完成情况:"
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
 
 echo "=== 2b) postproc / libass 二次补齐（上一轮这两个包在 contrib 里静默失败）"
-PP=$(find "$SRC/contrib/src/postproc" -maxdepth 1 -type d -name 'postproc-*' 2>/dev/null | head -1)
+PP=$(find "$SRC/contrib/win64/postproc" -maxdepth 1 -type d -name 'postproc-*' 2>/dev/null | head -1)
+[ -z "$PP" ] && [ -d "$SRC/contrib/win64/postproc" ] && PP="$SRC/contrib/win64/postproc"
 echo "postproc 源码目录: ${PP:-未解包}"
 if [ -n "$PP" ]; then
   mkdir -p "$PP/libavutil"
@@ -168,6 +173,15 @@ if [ -n "$PP" ]; then
 fi
 cd "$SRC/contrib/win64" || exit 1
 ( make -k .postproc 2>&1 | tail -15 ) || true
+# postproc 自带一套旧 avutil 头，its install-headers 会覆盖 contrib/include/libavutil，
+# 导致 VLC 的 avcodec 模块找不到 av_get_default_channel_layout → 用 ffmpeg 4.4.4 的头盖回来
+FFH=$(find "$SRC/contrib/win64" -maxdepth 3 -type d -name libavutil 2>/dev/null | head -1)
+if [ -n "$FFH" ]; then
+  for d in libavutil libavcodec libavformat libavfilter libswscale libswresample libpostproc; do
+    [ -d "$(dirname "$FFH")/$d" ] && cp -f "$(dirname "$FFH")/$d"/*.h "$SRC/contrib/x86_64-w64-mingw32/include/$d/" 2>/dev/null
+  done
+  echo "ffmpeg 头已从 $FFH 盖回"
+fi
 ( make -k .ass 2>&1 | tail -15 ) || true
 echo "--- contrib pkg-config 检查:"
 for pc in libass libpostproc; do
