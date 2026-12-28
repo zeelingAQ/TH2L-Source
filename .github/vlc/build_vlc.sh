@@ -99,11 +99,16 @@ export LDFLAGS="-L$C/lib"
 echo "=== 4) 编译 VLC"
 make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
 
-echo "=== 5) 安装"
-if [ -f Makefile ]; then make install DESTDIR=$OUT/root 2>&1 | tee "$OUT/install.log" | tail -15; fi
+echo "=== 5) 安装（install-strip：官方插件都是 strip 过的，不 strip 体积会大 3 倍）"
+if [ -f Makefile ]; then
+  make install-strip DESTDIR=$OUT/root 2>&1 | tee "$OUT/install.log" | tail -15 || \
+  { make install DESTDIR=$OUT/root 2>&1 | tee -a "$OUT/install.log" | tail -15; \
+    find "$OUT/root" \( -name '*.dll' -o -name '*.exe' \) -print0 | xargs -0 -r x86_64-w64-mingw32-strip --strip-unneeded; }
+fi
 
 echo "=== 6) 收集产物"
-P=$(find "$OUT/root" -type d -name plugins 2>/dev/null | head -1)
+P=$(find "$OUT/root" -type d -path '*/lib/vlc/plugins' 2>/dev/null | head -1)
+[ -n "$P" ] || P=$(find "$OUT/root" -type d -name plugins 2>/dev/null | grep -v '/include/' | head -1)
 echo "plugins=$P"
 [ -n "$P" ] || { echo "没找到 plugins 目录"; exit 1; }
 rm -rf "$DIST/plugins"; cp -r "$P" "$DIST/plugins"
@@ -112,3 +117,6 @@ for f in libvlc.dll libvlccore.dll; do
 done
 s=$(find "$OUT/root" -name 'vlc-cache-gen*' | head -1); echo "cache-gen -> $s"; [ -n "$s" ] && cp -f "$s" "$DIST/"
 echo "dll 总数: $(find "$DIST/plugins" -name '*.dll' | wc -l)"
+ls -l "$DIST/plugins" | head -5
+chmod -R 777 "$OUT" 2>/dev/null
+echo "== 自编插件分类目录:"; ls "$DIST/plugins" | tr '\n' ' '; echo
