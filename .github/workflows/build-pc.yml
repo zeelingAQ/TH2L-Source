@@ -267,7 +267,7 @@ jobs:
           export PYTHONIOENCODING=utf-8
           python tools/probe_program.py bin/windows/bin probe.txt
           head -60 probe.txt
-          cp probe.txt pc-report/probe.txt 2>/dev/null || true
+          cp probe.txt pc-report/probe.txt 2>/dev/null || cp probe.txt . 2>/dev/null || true
           exit 0
 
       - name: 逐条比对程序部分
@@ -315,6 +315,7 @@ jobs:
           path: |
             pc_diff.txt
             pc_actual.txt
+            probe.txt
             build_pc.log
 
       - uses: actions/upload-artifact@v4
