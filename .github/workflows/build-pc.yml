@@ -132,6 +132,8 @@ jobs:
             rm -f "$OUT/vlc-cache-gen.exe"
           fi
           echo "final plugins files: $(find "$OUT/plugins" -type f 2>/dev/null | wc -l)"
+          # 官方包根目录下这两个小文本（官方 2B / 9B），按语义补，保证名字与大小一致
+          python -c "import os;d='bin/windows/bin';open(os.path.join(d,'languageGame.txt'),'w',newline='').write('en');open(os.path.join(d,'modsList.txt'),'w',newline='').write('TH2L 0.5' + chr(10));print('lang',os.path.getsize(os.path.join(d,'languageGame.txt')),'mods',os.path.getsize(os.path.join(d,'modsList.txt')))"
           exit 0
 
       - name: 对齐官方：去掉 icon.ico、补 do NOT readme.txt
