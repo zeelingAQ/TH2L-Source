@@ -55,7 +55,6 @@ jobs:
           haxelib install tjson 1.4.0 --quiet
           haxelib install linc_luajit --quiet
           haxelib install flxanimate --quiet
-          haxelib install hxvlc --quiet
           haxelib install hxcpp 4.3.2 --quiet
           (yes | haxelib run hxcpp) || true
           haxelib run lime setup || true
@@ -63,14 +62,6 @@ jobs:
           haxelib set lime 8.1.2
           haxelib set openfl 9.3.2
           haxelib list | grep -E '^(lime|openfl|flixel|hxcpp)' || true
-
-      - name: 换成 VLC 3.0.21 运行时（构建输入，非产物替换）
-        run: |
-          set -euo pipefail
-          export PYTHONIOENCODING=utf-8
-          curl -sL -o vlc3021.zip "https://github.com/zeelingAQ/TH2L-Source/releases/download/pc-res/vlc3021_runtime.zip"
-          ls -l vlc3021.zip
-          python tools/swap_vlc_runtime.py
 
       - name: Patch lime ApplicationMain template (openfl style)
         run: |

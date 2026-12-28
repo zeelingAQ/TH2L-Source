@@ -30,7 +30,7 @@
 	<haxelib name="tjson" version="1.4.0" />
 	<haxelib name="linc_luajit" />
 	<haxelib name="flxanimate" />
-	<haxelib name="hxvlc" />
+	<include path="libs/hxvlc/include.xml" />
 
 	<!-- 真机定位：让 hxcpp 异常栈里带文件名+行号（Boot 诊断层靠这个出可读堆栈） -->
 	<haxedef name="HXCPP_STACK_TRACE" />
