@@ -1,0 +1,45 @@
+name: probe-lime
+
+# 找官方 TH2L 0.5 那个 lime.ndll（7,668,736 B）到底出自哪个 lime 版本：
+# 只装 haxelib 里自带的预编译 ndll/Windows64/lime.ndll，量大小，不编译。
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Setup Haxe + Neko
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip' -OutFile haxe.zip
+          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-win64.zip' -OutFile neko.zip
+          Expand-Archive haxe.zip -DestinationPath _h -Force
+          Expand-Archive neko.zip -DestinationPath _n -Force
+          $h = (Get-ChildItem -Path _h -Recurse -Filter haxe.exe | Select-Object -First 1).DirectoryName
+          $n = (Get-ChildItem -Path _n -Recurse -Filter neko.dll | Select-Object -First 1).DirectoryName
+          $h = (Resolve-Path $h).Path -replace '\\','/'
+          $n = (Resolve-Path $n).Path -replace '\\','/'
+          "$h" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "$n" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "HAXE_STD_PATH=$h/std" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          exit 0
+
+      - name: 逐版本量 lime.ndll
+        run: |
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$(cygpath -w "$HOME/haxelib")"
+          echo "target 7668736"
+          for v in 7.9.0 7.8.0 7.7.1 7.7.0 7.6.3 7.6.2 7.5.2 7.5.0 7.4.3 7.3.0 7.2.1 7.1.2 7.0.0 6.8.1 6.7.1 6.6.2 6.5.0 6.4.1; do
+            if ! haxelib install lime "$v" --quiet </dev/null >/dev/null 2>&1; then echo "$v INSTALL_FAIL"; continue; fi
+            p=$(haxelib libpath "lime" "$v" 2>/dev/null | tr -d '\r')
+            for cand in "ndll/Windows64/lime.ndll" "ndll/Windows/lime.ndll"; do
+              f="$p/$cand"
+              if [ -f "$f" ]; then echo "$v $cand $(stat -c %s "$f")"; break; else echo "$v $cand MISSING"; fi
+            done
+          done
