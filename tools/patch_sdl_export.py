@@ -1,38 +1,50 @@
-"""官方 lime.ndll 导出 1072 个 SDL_* 符号：静态链 SDL 且把 API 标成 dllexport。
-SDL 2.30.12 的 begin_code.h 判定宏是 DLL_EXPORT（不是 SDL_BUILD_LIBRARY），
-所以必须把 -DDLL_EXPORT 加到 lib/sdl-files.xml 的 native-toolkit-sdl 组里，
-否则只有 lime 自己的源码头看到 dllexport，SDL 本体仍然不导出。"""
+"""让静态链进来的第三方库把 C API 导出，跟官方 lime.ndll 的导出表对齐。
+
+官方 ndll 里除 lime 自己的 lime_*/hlp_hl_* 之外，还导出：
+  SDL_*   1072 个（SDL2，宏是 DLL_EXPORT）
+  cairo_*  329 个（cairo，宏是 CAIRO_COMPILATION）
+  al*        9 个 SOFT 扩展（openal-soft，AL_API 默认 dllimport/空，需显式改 dllexport）
+每个库的开关宏名都不一样，所以逐个打到它自己的 files 组里。
+"""
 import io, sys
 
-Files = [
-    # (路径, 锚点, 要加的 flag)
+Targets = [
+    # (文件, 锚点, 追加内容)
     ('Build.xml',
      '<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/sdl/include/" />',
-     '-DSDL_BUILD_LIBRARY'),
+     '<compilerflag value="-DSDL_BUILD_LIBRARY" />'),
     ('lib/sdl-files.xml',
      '<compilerflag value="-DHAVE_LIBC" />',
-     '-DDLL_EXPORT'),
+     '<compilerflag value="-DDLL_EXPORT" />'),
+    ('lib/cairo-files.xml',
+     '<compilerflag value="-DNDEBUG" unless="debug" />',
+     '<compilerflag value="-DCAIRO_COMPILATION" />'),
+    ('lib/openal-files.xml',
+     '<compilerflag value="-DAL_ALEXT_PROTOTYPES" />',
+     '<compilerflag value="-DAL_API=__declspec(dllexport)" />\n'
+     '        <compilerflag value="-DALC_API=__declspec(dllexport)" />'),
 ]
 
 
-def patch(path, anchor, flag):
+def patch(path, anchor, addition):
     s = io.open(path, encoding='utf-8').read()
-    if flag in s:
-        print('%s: already has %s' % (path, flag))
+    key = addition.strip().split('\n')[0].strip()
+    if key in s:
+        print('%s: already patched' % path)
         return True
     if anchor not in s:
         print('%s: ERROR anchor not found' % path)
         return False
-    s = s.replace(anchor, anchor + '\n        <compilerflag value="%s" />' % flag, 1)
+    s = s.replace(anchor, anchor + '\n        ' + addition, 1)
     io.open(path, 'w', encoding='utf-8').write(s)
-    print('%s: patched %s' % (path, flag))
+    print('%s: patched %s' % (path, key))
     return True
 
 
 def main(d):
     ok = True
-    for rel, anchor, flag in Files:
-        ok = patch(d + '/' + rel, anchor, flag) and ok
+    for rel, anchor, addition in Targets:
+        ok = patch(d + '/' + rel, anchor, addition) and ok
     return 0 if ok else 1
 
 

@@ -146,6 +146,35 @@ fi
 echo "--- contrib 完成情况:"
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
 
+echo "=== 2b) postproc / libass 二次补齐（上一轮这两个包在 contrib 里静默失败）"
+PP=$(find "$SRC/contrib/src/postproc" -maxdepth 1 -type d -name 'postproc-*' 2>/dev/null | head -1)
+echo "postproc 源码目录: ${PP:-未解包}"
+if [ -n "$PP" ]; then
+  mkdir -p "$PP/libavutil"
+  MH=$(find "$SRC/contrib/src" -name mathops.h 2>/dev/null | head -1)
+  if [ -z "$MH" ]; then
+    TB=$(ls "$SRC"/contrib/tarballs/ffmpeg-*.tar.* 2>/dev/null | head -1)
+    if [ -n "$TB" ]; then
+      tmpd=$(mktemp -d)
+      tar xf "$TB" -C "$tmpd" --wildcards '*libavutil/mathops.h' 2>/dev/null || true
+      MH=$(find "$tmpd" -name mathops.h 2>/dev/null | head -1)
+      [ -n "$MH" ] && cp -f "$MH" "$PP/libavutil/" && echo "mathops.h <- $TB"
+      rm -rf "$tmpd"
+    fi
+  else
+    cp -f "$MH" "$PP/libavutil/" && echo "mathops.h <- $MH"
+  fi
+  ls -l "$PP/libavutil/mathops.h" 2>/dev/null || echo "WARN: 仍然没有 mathops.h"
+fi
+cd "$SRC/contrib/win64" || exit 1
+( make -k .postproc 2>&1 | tail -15 ) || true
+( make -k .ass 2>&1 | tail -15 ) || true
+echo "--- contrib pkg-config 检查:"
+for pc in libass libpostproc; do
+  if pkg-config --exists "$pc"; then echo "$pc OK $(pkg-config --modversion "$pc")"; else echo "$pc MISSING"; fi
+done
+ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | grep -iE 'ass|postproc' || echo "WARN: contrib/lib 里没有 ass/postproc"
+
 echo "=== 3) configure VLC"
 cd "$SRC" || exit 1
 C="$SRC/contrib/x86_64-w64-mingw32"
@@ -161,7 +190,7 @@ export LDFLAGS="-L$C/lib"
   --enable-avcodec --enable-merge-ffmpeg --enable-dca --enable-mpc \
   --enable-libass --enable-schroedinger --enable-realrtsp --enable-live555 \
   --enable-shout --enable-goom --enable-sse --enable-mmx --enable-libcddb \
-  --enable-zvbi --disable-telx 2>&1 | tee "$OUT/configure.log" | tail -40
+  --enable-postproc --enable-zvbi --disable-telx 2>&1 | tee "$OUT/configure.log" | tail -40
 
 echo "=== 4) 编译 VLC"
 make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
