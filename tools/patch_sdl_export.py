@@ -6,7 +6,7 @@
   al*        9 个 SOFT 扩展（openal-soft，AL_API 默认 dllimport/空，需显式改 dllexport）
 每个库的开关宏名都不一样，所以逐个打到它自己的 files 组里。
 """
-import io, sys
+import io, os, sys
 
 Targets = [
     # (文件, 锚点, 追加内容)
@@ -29,6 +29,11 @@ Targets = [
 
 
 def patch(path, anchor, addition):
+    if not os.path.exists(path):
+        # lime 8.x 起 lib/sdl-files.xml、cairo-files.xml 这些清单文件已经不存在了
+        # （文件清单内联进 Build.xml），缺文件就跳过，不能让整步失败
+        print('%s: missing, skip' % path)
+        return True
     if addition.startswith('!'):
         addition = addition[1:]
         return patch_replace(path, anchor, addition)
@@ -47,6 +52,9 @@ def patch(path, anchor, addition):
 
 
 def patch_replace(path, anchor, addition):
+    if not os.path.exists(path):
+        print('%s: missing, skip (replace)' % path)
+        return True
     s = io.open(path, encoding='utf-8').read()
     if anchor not in s:
         print('%s: ERROR anchor not found (replace)' % path)
