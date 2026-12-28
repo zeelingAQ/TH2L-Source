@@ -33,7 +33,7 @@ jobs:
           mkdir -p "$PWD/out"
           docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" \
             registry.videolan.org/jenkins-vlc-win64:latest \
-            bash -c 'cp /src/build_vlc.sh /tmp/build_vlc.sh 2>/dev/null; bash /tmp/build_vlc.sh'
+            bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh'
         env:
           DOCKER_BUILDKIT: "0"
 

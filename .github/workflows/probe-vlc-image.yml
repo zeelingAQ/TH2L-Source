@@ -1,0 +1,27 @@
+name: probe-vlc-image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 逐个拉 VideoLAN 的 win64 构建镜像，打印其 mingw gcc 版本
+        run: |
+          set +e
+          for t in 20171218174709 20180315120714 20180612142453 20181107154313 \
+                   20190408162422 20200514184748 20201106143728 20210521080153 \
+                   20220224144130 20220505172436 20221011230137 20221214115142 \
+                   20231109031527 20240122094311 latest ; do
+            echo "=============== tag=$t"
+            docker pull -q registry.videolan.org/vlc-debian-win64:$t 2>&1 | tail -2
+            docker run --rm registry.videolan.org/vlc-debian-win64:$t bash -c '
+              x86_64-w64-mingw32-gcc --version 2>/dev/null | head -1
+              x86_64-w64-mingw32-ld --version 2>/dev/null | head -1
+              cat /etc/debian_version 2>/dev/null
+            ' 2>&1 | tail -4
+            docker rmi -f registry.videolan.org/vlc-debian-win64:$t >/dev/null 2>&1
+          done
+          exit 0
