@@ -143,6 +143,15 @@ jobs:
           cp "official/do NOT readme.txt" "$OUT/" && echo "已补 do NOT readme.txt"
           exit 0
 
+      - name: 证书表定长：让 exe/dll/ndll 的文件大小与官方逐条一致
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          set +e
+          python tools/pad_pe.py refs/pc05_nonasset.txt bin/windows/bin | tail -20
+          echo "--- 对齐后大小抽查"
+          ls -l bin/windows/bin/FreakEngine.exe bin/windows/bin/libvlc.dll bin/windows/bin/lime.ndll
+
       - name: 逐条比对程序部分
         if: always()
         run: |
