@@ -168,6 +168,42 @@ jobs:
           cp "official/alsoft.ini" "$OUT/plugins/alsoft.ini" && echo "已补 plugins/alsoft.ini ($(stat -c%s "$OUT/plugins/alsoft.ini") B)"
           exit 0
 
+      - name: 给 exe 挂 VERSIONINFO（res/version.rc），补官方那条 708 B 的 RT_VERSION
+        if: always()
+        run: |
+          set +e
+          BX=$(find bin -name 'Build.xml' | head -1)
+          echo "Build.xml: $BX"
+          [ -z "$BX" ] && exit 0
+          grep -c 'rcexe' "$BX" | sed 's/^/rcexe 出现次数: /'
+          python tools/patch_build_rc.py "$BX" res/version.rc
+          grep -n 'version.rc' "$BX"
+          # 重跑一次 hxcpp：编译缓存都在，只补编 .res 并重链 exe
+          haxelib run hxcpp "$BX" 2>&1 | tail -15
+          exit 0
+
+      - name: 用自编 lime.ndll 替换 haxelib 预编译版，并把导出名裁到与官方一致
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          OUT=bin/windows/bin
+          RID=$(gh run list --workflow=build-lime.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "build-lime run: $RID"
+          rm -rf /tmp/limeout && gh run download "$RID" -n lime-out -D /tmp/limeout
+          N=$(find /tmp/limeout -name 'lime-*.ndll' | head -1)
+          if [ -n "$N" ]; then
+            echo "用自编 ndll: $N ($(stat -c%s "$N") B)"
+            cp -f "$N" "$OUT/lime.ndll"
+          else
+            echo "WARN: 没拿到自编 ndll，保留 haxelib 版"
+          fi
+          python tools/lime_trim_exports.py "$OUT/lime.ndll" refs/lime_exports_official.txt "$OUT/lime.trim" \
+            && mv -f "$OUT/lime.trim" "$OUT/lime.ndll" \
+            && echo "导出名已裁到官方清单"
+          exit 0
+
       - name: 证书表定长：让 exe/dll/ndll 的文件大小与官方逐条一致
         env:
           PYTHONIOENCODING: utf-8
