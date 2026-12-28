@@ -57,6 +57,7 @@ jobs:
           haxelib setup "$(cygpath -w "$HOME/haxelib")"
           haxelib install hxcpp "$HV" --quiet
           haxelib install format --quiet
+          haxelib install hxp --quiet
           haxelib set hxcpp "$HV"
           echo "lime=$LV hxcpp=$HV"
           git clone --quiet --depth 1 --branch "$LV" https://github.com/openfl/lime.git lime_src
