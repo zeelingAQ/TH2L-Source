@@ -66,7 +66,7 @@ jobs:
           haxelib install hxp --quiet
           haxelib set hxcpp "$HV"
           echo "lime=$LV hxcpp=$HV"
-          git clone --quiet --depth 1 --branch "$LV" https://github.com/openfl/lime.git lime_src
+          git clone --quiet --depth 1 --recurse-submodules --shallow-submodules --branch "$LV" https://github.com/openfl/lime.git lime_src
           ls lime_src/project | head
           haxelib dev lime "$(cygpath -w "$PWD/lime_src")"
           cd lime_src/project
