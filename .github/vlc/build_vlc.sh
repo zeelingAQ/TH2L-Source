@@ -80,6 +80,11 @@ fi
 if [ -s "contrib/tarballs/$PT" ]; then
   sed -i 's#^POSTPROC_URL := .*#POSTPROC_URL := https://downloads.videolan.org/pub/contrib/postproc/#' contrib/src/postproc/rules.mak
   sed -i 's#^POSTPROC_HASH := .*#POSTPROC_HASH := e4982b227779f24f7c54d699d2e247652f69c475#' contrib/src/postproc/rules.mak
+  # 官方 postproc 的 .text 只有 103KB / 222 个函数，我们 300KB / 480 个：
+  # 差别在于 MSVC 用 COMDAT folding 丢掉了未被引用的模板实例，GNU ld 默认会把
+  # 同一个 .o 里的所有函数都留下。给 libpostproc 加 function-sections，
+  # 再在链接期 --gc-sections，就能丢掉同样那些 unreferenced 函数。
+  sed -i 's#^\t--enable-postproc#\t--enable-postproc \\\n\t--extra-cflags="-ffunction-sections -fdata-sections"#' contrib/src/postproc/rules.mak
   grep -E '^POSTPROC_(URL|HASH)' contrib/src/postproc/rules.mak
 fi
 # lua 5.1.4：lua.org 明文 http 偶发被拦，镜像兜底
@@ -215,7 +220,7 @@ C="$SRC/contrib/x86_64-w64-mingw32"
 export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
 export CPPFLAGS="-I$C/include"
-export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
+export LDFLAGS="-L$C/lib -Wl,--build-id -Wl,--gc-sections"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
 # 选项照 VLC 源码自带的官方 win32 构建脚本 extras/package/win32/configure.sh 对齐
 # （该脚本就在我们编译的这份源码树里，不是任何已编译产物）
 ./configure --host=x86_64-w64-mingw32 --build=x86_64-pc-linux-gnu \
