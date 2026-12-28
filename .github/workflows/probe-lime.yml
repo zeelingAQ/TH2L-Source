@@ -43,7 +43,8 @@ jobs:
           for v in 7.9.0 7.8.0 7.7.1 7.7.0 7.6.3 7.6.2 7.5.2 7.5.0 7.4.3 7.3.0 7.2.1 7.1.2 7.0.0 6.8.1 6.7.1 6.6.2 6.5.0 6.4.1; do
             haxelib install lime "$v" --quiet </dev/null >/dev/null 2>&1
             rc=$?
-            d=$(ls -d "$HOME"/haxelib/lime,"$v" "$HOME"/haxelib/lime/"$v" 2>/dev/null | head -1)
+            d=$(ls -1d "$HOME"/haxelib/lime,* 2>/dev/null | grep -F "$v" | head -1)
+            echo "   repos: $(ls -1 "$HOME/haxelib" | grep -c . ) rc=$rc dir=[$d]"
             if [ -z "$d" ]; then echo "$v INSTALL_FAIL(rc=$rc)"; continue; fi
             n64="$d/ndll/Windows64/lime.ndll"; n32="$d/ndll/Windows/lime.ndll"
             if [ -f "$n64" ]; then echo "$v Windows64 $(stat -c %s "$n64")"; 
