@@ -9,6 +9,8 @@ if '<assets path="assets_pc"' in s:
 else:
     s2 = re.sub(r'\s*<assets path="assets/shared"[^>]*/>', '', s)
     s2 = re.sub(r'\s*<assets path="assets/fonts"[^>]*/>', '', s2)
-    s2 = s2.replace('<config:android', '<assets path="assets_pc" rename="assets" />\n\t<config:android', 1)
+    extra = ('<asset path="assets_extra/do NOT readme.txt" rename="do NOT readme.txt" />\n'
+             '\t<asset path="assets_extra/plugins/alsoft.ini" rename="plugins/alsoft.ini" />\n\t')
+    s2 = s2.replace('<config:android', extra + '<assets path="assets_pc" rename="assets" />\n\t<config:android', 1)
     p.write_text(s2, encoding='utf-8')
     print('assets lines:', [l.strip() for l in s2.splitlines() if '<assets' in l])
