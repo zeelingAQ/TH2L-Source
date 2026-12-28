@@ -56,18 +56,20 @@ jobs:
           mkdir -p "$HOME/haxelib"
           haxelib setup "$(cygpath -w "$HOME/haxelib")"
           haxelib install hxcpp "$HV" --quiet
-          haxelib install lime "$LV" --quiet
           haxelib set hxcpp "$HV"
-          haxelib set lime "$LV"
           echo "lime=$LV hxcpp=$HV"
-          haxelib run lime rebuild windows 2>&1 | tail -30
-          d=$(ls -1d "$HOME"/haxelib/lime,* 2>/dev/null | grep -F "$LV" | head -1)
-          n="$d/ndll/Windows64/lime.ndll"
+          git clone --quiet --depth 1 --branch "$LV" https://github.com/openfl/lime.git lime_src
+          ls lime_src/project | head
+          haxelib dev lime "$(cygpath -w "$PWD/lime_src")"
+          cd lime_src/project
+          ( haxelib run lime rebuild windows 2>&1 | tee rebuild.log | tail -60 ) || true
+          echo "=== 结果 ==="
+          find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
+          find .. -name 'lime.hdll' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp ../ndll/Windows64/lime.ndll "$GITHUB_WORKSPACE/out/lime-$LV-hxcpp$HV.ndll" 2>/dev/null || true
+          cp rebuild.log "$GITHUB_WORKSPACE/out/" 2>/dev/null || true
           echo "TARGET 7668736"
-          echo "RESULT $(stat -c %s "$n")  $n"
-          mkdir -p out
-          cp "$n" "out/lime-$LV-hxcpp$HV.ndll"
-          cp "$(dirname "$(dirname "$n")")/lime.ndll" "out/" 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
         with:
