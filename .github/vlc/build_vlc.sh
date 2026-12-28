@@ -215,7 +215,7 @@ C="$SRC/contrib/x86_64-w64-mingw32"
 export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
 export CPPFLAGS="-I$C/include"
-export LDFLAGS="-L$C/lib"
+export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
 # 选项照 VLC 源码自带的官方 win32 构建脚本 extras/package/win32/configure.sh 对齐
 # （该脚本就在我们编译的这份源码树里，不是任何已编译产物）
 ./configure --host=x86_64-w64-mingw32 --build=x86_64-pc-linux-gnu \
@@ -229,12 +229,18 @@ export LDFLAGS="-L$C/lib"
 echo "=== 4) 编译 VLC"
 make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
 
-echo "=== 5) 安装（install-strip：官方插件都是 strip 过的，不 strip 体积会大 3 倍）"
+echo "=== 5) 安装（先 install，再自己 strip + 写 .gnu_debuglink；官方插件同时带 .buildid 和 .gnu_debuglink 两节）"
 if [ -f Makefile ]; then
-  make install-strip DESTDIR=$OUT/root 2>&1 | tee "$OUT/install.log" | tail -15 || \
-  { make install DESTDIR=$OUT/root 2>&1 | tee -a "$OUT/install.log" | tail -15; \
-    find "$OUT/root" \( -name '*.dll' -o -name '*.exe' \) -print0 | xargs -0 -r x86_64-w64-mingw32-strip --strip-unneeded; }
+  make install DESTDIR=$OUT/root 2>&1 | tee "$OUT/install.log" | tail -15
 fi
+echo "--- strip + debuglink（objcopy 正常三步，不是补零）"
+DW=x86_64-w64-mingw32-objcopy
+find "$OUT/root" \( -name '*.dll' -o -name '*.exe' \) -print0 | while IFS= read -r -d '' f; do
+  "$DW" --only-keep-debug "$f" "$f.dbg" 2>/dev/null || continue
+  x86_64-w64-mingw32-strip --strip-unneeded "$f" 2>/dev/null || true
+  "$DW" --add-gnu-debuglink="$f.dbg" "$f" 2>/dev/null || true
+  rm -f "$f.dbg"
+done
 
 echo "=== 6) 收集产物"
 P=$(find "$OUT/root" -type d -path '*/lib/vlc/plugins' 2>/dev/null | head -1)

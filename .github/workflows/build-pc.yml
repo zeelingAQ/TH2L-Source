@@ -180,29 +180,34 @@ jobs:
         if: always()
         run: |
           set +e
+          TOOLS="$PWD/toolsbin"
           BX=$(find bin -name 'Build.xml' | head -1)
           echo "Build.xml: $BX"
           [ -z "$BX" ] && exit 0
+          BXD=$(dirname "$BX")
           # hxcpp 4.3.2 有个 bug：rcexe 取的是属性名不是值，mRcExe 永远是字符串 "rcexe"。
           # 所以把 rc.exe 复制一份改名 rcexe.exe 放进 PATH 当垫片，hxcpp 调 "rcexe" 就等于调 rc.exe
           RC=$(where rc 2>/dev/null | tr -d '\r' | head -1)
           [ -z "$RC" ] && RC=$(find "/c/Program Files (x86)/Windows Kits" -name rc.exe 2>/dev/null | head -1)
           echo "rc.exe: $RC"
           mkdir -p toolsbin && cp -f "$RC" toolsbin/rcexe.exe && ls -l toolsbin/rcexe.exe
-          export PATH="$PWD/toolsbin:$PATH"
-          PYTHONIOENCODING=utf-8 python tools/patch_build_rc.py "$BX" res/version.rc
+          # hxcpp 的相对路径是按当前工作目录算的，所以 <file name=...> 要写成相对 obj 目录的路径
+          RCREL=$(python -c "import os,sys;print(os.path.relpath('res/version.rc', sys.argv[1]).replace(chr(92),'/'))" "$BXD")
+          echo "rc 相对 obj 的路径: $RCREL"
+          PYTHONIOENCODING=utf-8 python tools/patch_build_rc.py "$BX" "$RCREL"
           grep -n 'version.rc\|rcexe' "$BX" | head -5
-          # 重跑一次 hxcpp：必须带 -options Options.txt，否则 hxcpp 报
-          # "Could not find dependencies for haxe : [ Options.txt ]" 直接退出，什么都不编
-          OPT="$(dirname "$BX")/Options.txt"
-          echo "Options.txt: $OPT"
-          if [ -f "$OPT" ]; then
-            haxelib run hxcpp "$BX" -options "$OPT" 2>&1 | tail -30
-          else
-            haxelib run hxcpp "$BX" 2>&1 | tail -30
+          # 关键：hxcpp 必须在 obj 目录里跑（Options.txt 就在那儿），
+          # 否则它按 cwd 找依赖，报 "Could not find dependencies for haxe : [ Options.txt ]" 立即退出
+          cd "$BXD"
+          export PATH="$TOOLS:$PATH"
+          echo "cwd=$(pwd)  Options 存在: $([ -f Options.txt ] && echo yes)"
+          haxelib run hxcpp Build.xml -options Options.txt 2>&1 | tail -40
+          if [ ! -f ../bin/FreakEngine.exe ]; then
+            echo "第一次没产出，换 -no-options 再试"
+            haxelib run hxcpp Build.xml -no-options 2>&1 | tail -20
           fi
+          cd - >/dev/null
           ls -l bin/windows/bin/*.exe
-          # 核验 exe 里真的多了 RT_VERSION(16) 和 11 张图标
           python -c "import pefile" 2>/dev/null || python -m pip install --quiet pefile
           python - <<'EOF'
           import glob, pefile
