@@ -52,7 +52,7 @@ def main():
     with open('refs/pc05_nonasset.txt', encoding='utf-8', errors='ignore') as f:
         for line in f:
             p = line.split('\t')[0].strip().replace('\\', '/')
-            if p.startswith('plugins/') and p.count('/') >= 2:
+            if p.startswith('plugins/') and (p.count('/') >= 2 or os.path.basename(p) == 'alsoft.ini'):
                 allow.add(os.path.basename(p))
     log('official plugin filenames:', len(allow))
 

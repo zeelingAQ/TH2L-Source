@@ -132,6 +132,16 @@ for f in libvlc.dll libvlccore.dll; do
   s=$(find "$OUT/root" -name "$f" | head -1); echo "$f -> $s"; [ -n "$s" ] && cp -f "$s" "$DIST/"
 done
 s=$(find "$OUT/root" -name 'vlc-cache-gen*' | head -1); echo "cache-gen -> $s"; [ -n "$s" ] && cp -f "$s" "$DIST/"
+# --- 补两项官方 plugins 里有、但默认不落在 plugins 目录的附属文件 ---
+# 1) 两个 libbluray J2SE jar：由我们自己的 contrib 编/装出来
+JN=0
+for j in $(find "$SRC/contrib" "$OUT/root" -name 'libbluray*j2se*.jar' 2>/dev/null); do
+  cp -f "$j" "$DIST/plugins/access/" && JN=$((JN+1)) && echo "jar <- $j"
+done
+echo "jar 补齐: $JN"
+# 2) openal-soft 的 alsoft.ini：官方放在 plugins/ 根下
+INI=$(find "$SRC/contrib" "$OUT/root" -name 'alsoft.ini' 2>/dev/null | head -1)
+if [ -n "$INI" ]; then cp -f "$INI" "$DIST/plugins/alsoft.ini"; echo "alsoft.ini <- $INI"; else echo "WARN: 没找到 alsoft.ini"; fi
 echo "dll 总数: $(find "$DIST/plugins" -name '*.dll' | wc -l)"
 ls -l "$DIST/plugins" | head -5
 chmod -R 777 "$OUT" 2>/dev/null
