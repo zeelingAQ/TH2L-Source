@@ -70,13 +70,6 @@ jobs:
           haxelib install linc_luajit --quiet
           haxelib install flxanimate --quiet
           haxelib install hxvlc --quiet
-          # 安卓用 haxelib 版 hxvlc（带 lib/Android/*.so）；工程默认指向 vendored PC 版
-          python - <<'PY'
-          import pathlib
-          p=pathlib.Path('Project.xml'); s=p.read_text(encoding='utf-8')
-          s=s.replace('<include path="libs/hxvlc/include.xml" />','<haxelib name="hxvlc" />')
-          p.write_text(s,encoding='utf-8')
-          PY
           haxelib install hxcpp 4.3.2 --quiet
           (yes | haxelib run hxcpp) || true
           haxelib list

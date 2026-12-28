@@ -58,6 +58,33 @@ def main() -> int:
         print("--- 同名不同大小 ---")
         for k in sdiff:
             print(f"  官方 {ref[k]:>10}  我们 {got[k]:>10}  {k}")
+
+    # ---- 第二段：plugins 只按文件名比（官方是 plugins/<分类>/x.dll，hxvlc 是 plugins/x.dll 平铺）----
+    def by_name(d):
+        out = {}
+        for k, v in d.items():
+            if k.startswith("plugins/"):
+                out[os.path.basename(k)] = v
+        return out
+    rn, gn = by_name(ref), by_name(got)
+    mn = sorted(set(rn) - set(gn))
+    en = sorted(set(gn) - set(rn))
+    sn = sorted(k for k in set(rn) & set(gn) if rn[k] != gn[k])
+    print("")
+    print(f"=== plugins 按文件名对比：官方 {len(rn)} 个 / 我们 {len(gn)} 个 ===")
+    print(f"缺 {len(mn)}  多 {len(en)}  同名不同大小 {len(sn)}")
+    if mn:
+        print("--- 缺（官方有我们没有）---")
+        for k in mn:
+            print(f"  {rn[k]:>10}  {k}")
+    if en:
+        print("--- 多（我们有官方没有）---")
+        for k in en:
+            print(f"  {gn[k]:>10}  {k}")
+    if sn:
+        print("--- 同名不同大小 ---")
+        for k in sn:
+            print(f"  官方 {rn[k]:>10}  我们 {gn[k]:>10}  {k}")
     return 0
 
 
