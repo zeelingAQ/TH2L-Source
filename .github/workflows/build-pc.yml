@@ -92,6 +92,22 @@ jobs:
           print('arch ->', [l.strip() for l in s.splitlines() if 'architecture' in l])
           PY
 
+      - name: 取官方 0.5 资源并作为 assets 构建输入（资源文件，不是程序二进制）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf assets_pc
+          if ! gh release download vlc-src -p assets05.zip -O assets05.zip 2>/dev/null; then
+            echo "release 取不到，改用备用直链"
+            curl -L --retry 3 --max-time 2400 -o assets05.zip https://aka.doubaocdn.com/s/dGS3F83o2k
+          fi
+          ls -l assets05.zip
+          unzip -q assets05.zip -d assets_pc
+          echo "assets 条目: $(find assets_pc/assets -type f | wc -l)  字节: $(du -sb assets_pc/assets | cut -f1)"
+          ls assets_pc/assets
+          python tools/pc_assets.py
+
       - name: Cache hxcpp obj
         uses: actions/cache@v4
         with:
