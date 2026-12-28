@@ -119,7 +119,9 @@ jobs:
           python .github/vlc/apply_vlc.py || echo "apply 失败，继续"
           OUT=bin/windows/bin
           if [ -f "$OUT/vlc-cache-gen.exe" ]; then
-            (cd "$OUT" && ./vlc-cache-gen.exe -f plugins plugins/plugins.dat) && echo "plugins.dat generated"
+            # vlc-cache-gen 3.0.21 只接受一个参数：<插件目录>，缓存写到 <插件目录>/plugins.dat
+            (cd "$OUT" && ./vlc-cache-gen.exe plugins) && echo "plugins.dat generated"
+            ls -l "$OUT/plugins/plugins.dat" 2>/dev/null
             rm -f "$OUT/vlc-cache-gen.exe"
           fi
           echo "final plugins files: $(find "$OUT/plugins" -type f 2>/dev/null | wc -l)"
