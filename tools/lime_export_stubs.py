@@ -1,7 +1,7 @@
 """把官方 lime.ndll 里有、8.3.2 源码里没有的导出名，以显式 __declspec(dllexport) 桩的形式补进
 ExternalInterface.cpp 末尾，只补符号名，不影响任何现有逻辑（这些符号官方有、我们源码里没实现）。
 """
-import io, sys
+import io, os, sys
 
 FUNCS = [
     # (符号名, C++ 签名参数, 函数体)
@@ -64,14 +64,26 @@ def gen():
 
 
 def main(d):
-    p = d + '/src/ExternalInterface.cpp'
-    s = io.open(p, encoding='utf-8', errors='replace').read()
-    if MARK in s:
-        print('ExternalInterface.cpp: already has stubs')
+    # 单独一个编译单元，避免与 lime / OpenAL 头里的声明冲突
+    src = d + '/src/ExportCompat.cpp'
+    if not os.path.exists(src):
+        io.open(src, 'w', encoding='utf-8').write(gen())
+        print('src/ExportCompat.cpp: wrote %d export stubs' % len(FUNCS))
+    else:
+        print('src/ExportCompat.cpp: already exists')
+    # 挂到 Build.xml 的 lime 组里
+    bx = d + '/Build.xml'
+    s = io.open(bx, encoding='utf-8').read()
+    anchor = '<file name="src/ExternalInterface.cpp" />'
+    if 'src/ExportCompat.cpp' in s:
+        print('Build.xml: already lists ExportCompat.cpp')
         return 0
-    s = s.rstrip() + '\n' + gen()
-    io.open(p, 'w', encoding='utf-8', errors='replace').write(s)
-    print('ExternalInterface.cpp: appended %d export stubs' % len(FUNCS))
+    if anchor not in s:
+        print('Build.xml: ERROR anchor not found')
+        return 1
+    s = s.replace(anchor, anchor + '\n\t\t<file name="src/ExportCompat.cpp" />', 1)
+    io.open(bx, 'w', encoding='utf-8').write(s)
+    print('Build.xml: added src/ExportCompat.cpp')
     return 0
 
 
