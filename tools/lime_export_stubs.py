@@ -37,7 +37,7 @@ FUNCS = [
     ('lime_alc_reopen_device_soft__prime',      'void* device, void* name, void* hdl', ''),
     ('lime_hl_alc_reopen_device_soft',          'void* device, void* name, void* hdl', ''),
     ('hlp_hl_alc_reopen_device_soft',           'void* device, void* name, void* hdl', ''),
-    ('lime_font_set_size__2',                   'void* font, double size',   ''),
+    ('lime_font_set_size__2',                   'void* font, double size',   'return 0.0;'),
     # old openal-soft 1.16/1.17 API，现代 openal-soft 已删除，按名字补桩
     ('alGetBufferPtrSOFT',   'unsigned buf, int* fmt, int* ch, int* bits, int* len', ''),
     ('alGetBuffer3PtrSOFT',  'unsigned buf, void** l, void** r, void** b', ''),
