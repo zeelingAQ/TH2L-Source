@@ -122,8 +122,13 @@ jobs:
             # 先诊断：这些插件 dll 在我们自己的 Windows 产物目录里能不能被加载
             (cd "$OUT" && python ../../../.github/vlc/probe_dll.py) 2>&1 | head -20
             # vlc-cache-gen 3.0.21 只接受一个参数：<插件目录>，缓存写到 <插件目录>/plugins.dat
-            (cd "$OUT" && ./vlc-cache-gen.exe plugins) && echo "plugins.dat generated"
+            (cd "$OUT" && ./vlc-cache-gen.exe plugins) && echo "cache-gen done"
             ls -l "$OUT/plugins/plugins.dat" 2>/dev/null
+            # 缓存若还是空的（24 字节＝只有文件头），改用 libvlc 自己带 verbose 重建一次
+            if [ "$(stat -c%s "$OUT/plugins/plugins.dat" 2>/dev/null || echo 0)" -lt 1000 ]; then
+              echo "== 缓存为空，改用 libvlc_new --reset-plugins-cache 重建（带日志）"
+              (cd "$OUT" && python ../../../tools/probe_cache.py) 2>&1 | head -80
+            fi
             rm -f "$OUT/vlc-cache-gen.exe"
           fi
           echo "final plugins files: $(find "$OUT/plugins" -type f 2>/dev/null | wc -l)"
