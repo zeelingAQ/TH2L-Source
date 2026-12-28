@@ -128,6 +128,24 @@ jobs:
             (cd "$OUT" && ./vlc-cache-gen.exe -f plugins plugins/plugins.dat) && echo "plugins.dat 自生成 OK"
             rm -f "$OUT/vlc-cache-gen.exe"
           fi
+          # 只保留官方也有的插件文件名（多出来的我们自己编的模块按官方口径剔除）
+          python - <<'PY'
+          import os, shutil
+          ref = 'refs/pc05_nonasset.txt'
+          allow = set()
+          for line in open(ref, encoding='utf-8', errors='ignore'):
+              p = line.split('\t')[0].strip().replace('\\', '/')
+              if p.startswith('plugins/') and p.count('/') >= 2:
+                  allow.add(os.path.basename(p))
+          print('官方 plugins 文件数(基线):', len(allow))
+          keep = drop = 0
+          for dp, dn, fn in os.walk('bin/windows/bin/plugins'):
+              for f in fn:
+                  if f in allow: keep += 1
+                  else:
+                      os.remove(os.path.join(dp, f)); drop += 1
+          print('保留:', keep, '剔除:', drop)
+          PY
           echo "换完 plugins 文件数: $(find "$OUT/plugins" -type f | wc -l)"
           exit 0
 
