@@ -44,6 +44,24 @@ sed -i 's#^VIDEOLAN := http://downloads.videolan.org/pub/videolan#VIDEOLAN := ht
 sed -i 's#^CONTRIB_VIDEOLAN := http://downloads.videolan.org/pub/contrib#CONTRIB_VIDEOLAN := https://downloads.videolan.org/pub/contrib#' contrib/src/main.mak
 grep -E '^(SF|GNU|VIDEOLAN|CONTRIB_VIDEOLAN)' contrib/src/main.mak
 
+echo "=== 1c) 修补已失效的下载源"
+# postproc：git.videolan.org 已 500，改用 VideoLAN 官方 contrib 源码镜像里的快照（源码，不是二进制）
+PT=postproc-e4982b227779f24f7c54d699d2e247652f69c475.tar.xz
+mkdir -p contrib/tarballs
+if [ ! -s "contrib/tarballs/$PT" ]; then
+  curl -fL --retry 4 -o "contrib/tarballs/$PT" "https://downloads.videolan.org/pub/contrib/postproc/$PT" && echo "postproc 快照已取到"
+fi
+if [ -s "contrib/tarballs/$PT" ]; then
+  sed -i 's#^POSTPROC_URL := .*#POSTPROC_URL := https://downloads.videolan.org/pub/contrib/postproc/#' contrib/src/postproc/rules.mak
+  sed -i 's#^POSTPROC_HASH := .*#POSTPROC_HASH := e4982b227779f24f7c54d699d2e247652f69c475#' contrib/src/postproc/rules.mak
+  grep -E '^POSTPROC_(URL|HASH)' contrib/src/postproc/rules.mak
+fi
+# lua 5.1.4：lua.org 明文 http 偶发被拦，镜像兜底
+LT=lua-5.1.4.tar.gz
+if [ ! -s "contrib/tarballs/$LT" ]; then
+  curl -fL --retry 3 -o "contrib/tarballs/$LT" "https://downloads.videolan.org/pub/contrib/lua/$LT" && echo "lua 源码已取到（镜像）"
+fi
+
 echo "=== 2) 交叉编译 contrib（win64）"
 mkdir -p contrib/win64 && cd contrib/win64 || exit 1
 if [ ! -f config.mak ]; then
@@ -51,10 +69,12 @@ if [ ! -f config.mak ]; then
 fi
 echo "--- contrib 目录已有二进制:"
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
-make fetch -j4 2>&1 | tee "$OUT/fetch.log" | tail -15
-if ! make -j"$(nproc)" 2>&1 | tee "$OUT/contrib.log" | tail -40; then
-  echo "!!! contrib 并发构建失败，改单线程续编"
-  make -j1 2>&1 | tee -a "$OUT/contrib.log" | tail -40
+make fetch -k -j8 2>&1 | tee "$OUT/fetch.log" | tail -15
+# 用 -k 尽量把能编的包都编完，缺一个不影响其它模块
+make -k -j"$(nproc)" 2>&1 | tee "$OUT/contrib.log" | tail -40
+if ! make -k -j"$(nproc)" >/dev/null 2>&1; then
+  echo "!!! 还有包没编完，单线程再续一轮"
+  make -k -j1 2>&1 | tee -a "$OUT/contrib.log" | tail -40
 fi
 echo "--- contrib 完成情况:"
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
