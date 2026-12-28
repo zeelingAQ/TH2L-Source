@@ -189,11 +189,15 @@ jobs:
         run: |
           set +e
           OUT=bin/windows/bin
-          RID=$(gh run list --workflow=build-lime.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
-          echo "build-lime run: $RID"
-          rm -rf /tmp/limeout && gh run download "$RID" -n lime-out -D /tmp/limeout 2>&1 | tail -5
-          find /tmp/limeout -maxdepth 2 | head -10
-          N=$(find /tmp/limeout -name 'lime-*.ndll' | head -1)
+          # 逐个试最近几轮成功的 build-lime：有的 run 编挂了但 job 仍算 success，artifact 里只有日志
+          N=""
+          for RID in $(gh run list --workflow=build-lime.yml --status success --limit 6 --json databaseId -q '.[].databaseId'); do
+            echo "try build-lime run: $RID"
+            rm -rf /tmp/limeout
+            gh run download "$RID" -n lime-out -D /tmp/limeout 2>&1 | tail -3
+            N=$(find /tmp/limeout -name 'lime-*.ndll' 2>/dev/null | head -1)
+            if [ -n "$N" ]; then echo "got ndll from $RID"; break; fi
+          done
           if [ -n "$N" ]; then
             echo "用自编 ndll: $N ($(stat -c%s "$N") B)"
             cp -f "$N" "$OUT/lime.ndll"
