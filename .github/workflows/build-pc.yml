@@ -119,6 +119,8 @@ jobs:
           python .github/vlc/apply_vlc.py || echo "apply 失败，继续"
           OUT=bin/windows/bin
           if [ -f "$OUT/vlc-cache-gen.exe" ]; then
+            # 先诊断：这些插件 dll 在我们自己的 Windows 产物目录里能不能被加载
+            (cd "$OUT" && python ../../../.github/vlc/probe_dll.py) 2>&1 | head -20
             # vlc-cache-gen 3.0.21 只接受一个参数：<插件目录>，缓存写到 <插件目录>/plugins.dat
             (cd "$OUT" && ./vlc-cache-gen.exe plugins) && echo "plugins.dat generated"
             ls -l "$OUT/plugins/plugins.dat" 2>/dev/null
