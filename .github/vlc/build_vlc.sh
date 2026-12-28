@@ -69,7 +69,9 @@ if [ ! -f config.mak ]; then
 fi
 echo "--- contrib 目录已有二进制:"
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
-make fetch -k -j8 2>&1 | tee "$OUT/fetch.log" | tail -15
+# 先把两个非必需、且会卡交互/缺工具的包标记为完成（wix = 安装器打包，rnnoise = 4.x 降噪）
+for t in wix wixlzx rnnoise; do : > ".$t"; done
+sed -i 's#unzip ../tarballs/#unzip -o ../tarballs/#' ../src/wix/rules.mak ../src/wixlzx/rules.mak 2>/dev/null || true
 # 用 -k 尽量把能编的包都编完，缺一个不影响其它模块
 make -k -j"$(nproc)" 2>&1 | tee "$OUT/contrib.log" | tail -40
 if ! make -k -j"$(nproc)" >/dev/null 2>&1; then

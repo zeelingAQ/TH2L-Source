@@ -55,22 +55,24 @@ jobs:
           docker run --rm registry.videolan.org/vlc-debian-win64:20200514184748 \
             bash -c 'which x86_64-w64-mingw32-gcc; x86_64-w64-mingw32-gcc --version | head -1; gcc --version | head -1; nproc; ls /opt 2>/dev/null | head'
 
-      - name: 缓存 contrib（迭代时省掉 1-2 小时）
-        uses: actions/cache@v4
-        with:
-          path: |
-            out/work/vlc-3.0.21/contrib
-            out/work
-          key: vlc-contrib-3021-${{ hashFiles('.github/vlc/build_vlc.sh', '.github/workflows/build-vlc.yml') }}
-          restore-keys: |
-            vlc-contrib-3021-
-
       - name: 容器内从源码编译 contrib + VLC 3.0.21
         run: |
           mkdir -p "$PWD/out" && chmod -R 777 "$PWD/out"
           docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" \
             registry.videolan.org/vlc-debian-win64:20200514184748 \
             bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh' 
+
+      - name: 编译结果摘要（失败也打印，便于定位）
+        if: always()
+        run: |
+          set +e
+          echo "== configure 结论:"
+          grep -E "^configure: (error|warning)" out/configure.log 2>/dev/null | head -20
+          echo "== contrib 失败点:"
+          grep -E "make.*\*\*\*|^configure: error" out/contrib.log 2>/dev/null | head -40
+          echo "== contrib 已装 pkgconfig 数量:"
+          ls out/work/vlc-3.0.21/contrib/x86_64-w64-mingw32/lib/pkgconfig 2>/dev/null | wc -l
+          exit 0
 
       - name: 生成模块清单并打包
         run: |
