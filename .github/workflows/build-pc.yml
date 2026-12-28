@@ -180,6 +180,19 @@ jobs:
           [ -d "$OUT" ] || { echo "$OUT 不存在"; exit 0; }
           python tools/pc_list.py "$OUT"
 
+      - name: 打包可试玩程序产物（不含 assets，assets 用官方 0.5 资源本地补齐）
+        if: always()
+        run: |
+          set +e
+          OUT=bin/windows/bin
+          if [ -d "$OUT" ]; then
+            rm -f pc_program.zip
+            7z a -tzip -mx=1 pc_program.zip "$OUT" -xr!'assets' >/dev/null || 7z a -tzip -mx=1 pc_program.zip "$OUT" >/dev/null
+            ls -l pc_program.zip
+            echo "zip 内条目: $(unzip -l pc_program.zip 2>/dev/null | tail -1)"
+          fi
+          exit 0
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -188,3 +201,10 @@ jobs:
             pc_diff.txt
             pc_actual.txt
             build_pc.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc-run
+          path: pc_program.zip
+          retention-days: 7
