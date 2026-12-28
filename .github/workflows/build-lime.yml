@@ -1,0 +1,72 @@
+name: build-lime
+
+# 自己编 lime.ndll，和官方 0.5 那个 7,668,736 B 对齐（lime 版本 + hxcpp 版本可调）
+on:
+  push:
+    branches: [ psych-base ]
+    paths:
+      - ".github/workflows/build-lime.yml"
+  workflow_dispatch:
+    inputs:
+      lime_version:
+        description: "lime 版本"
+        default: "7.1.1"
+      hxcpp_version:
+        description: "hxcpp 版本"
+        default: "4.3.2"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Setup Haxe + Neko
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip' -OutFile haxe.zip
+          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-win64.zip' -OutFile neko.zip
+          Expand-Archive haxe.zip -DestinationPath _h -Force
+          Expand-Archive neko.zip -DestinationPath _n -Force
+          $h = (Get-ChildItem -Path _h -Recurse -Filter haxe.exe | Select-Object -First 1).DirectoryName
+          $n = (Get-ChildItem -Path _n -Recurse -Filter neko.dll | Select-Object -First 1).DirectoryName
+          $h = (Resolve-Path $h).Path -replace '\\','/'
+          $n = (Resolve-Path $n).Path -replace '\\','/'
+          "$h" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "$n" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "HAXE_STD_PATH=$h/std" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          exit 0
+
+      - name: Setup MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: 编 lime.ndll
+        run: |
+          set -euo pipefail
+          LV="${{ github.event.inputs.lime_version || '7.1.1' }}"
+          HV="${{ github.event.inputs.hxcpp_version || '4.3.2' }}"
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$(cygpath -w "$HOME/haxelib")"
+          haxelib install hxcpp "$HV" --quiet
+          haxelib install lime "$LV" --quiet
+          haxelib set hxcpp "$HV"
+          haxelib set lime "$LV"
+          echo "lime=$LV hxcpp=$HV"
+          haxelib run lime rebuild windows 2>&1 | tail -30
+          d=$(ls -1d "$HOME"/haxelib/lime,* 2>/dev/null | grep -F "$LV" | head -1)
+          n="$d/ndll/Windows64/lime.ndll"
+          echo "TARGET 7668736"
+          echo "RESULT $(stat -c %s "$n")  $n"
+          mkdir -p out
+          cp "$n" "out/lime-$LV-hxcpp$HV.ndll"
+          cp "$(dirname "$(dirname "$n")")/lime.ndll" "out/" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lime-ndll
+          path: out/*.ndll
