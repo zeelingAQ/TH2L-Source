@@ -17,6 +17,9 @@ on:
       - ".github/workflows/build-vlc.yml"
       - ".github/vlc/**"
 
+permissions:
+  contents: write
+
 jobs:
   probe:
     if: github.event.inputs.probe == 'true'
@@ -94,6 +97,8 @@ jobs:
             out/configure.log
             out/make.log
             out/install.log
+            out/contrib.log
+            out/fetch.log
 
       - name: 发布到 release vlc-src
         if: always()
