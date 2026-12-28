@@ -1,0 +1,24 @@
+{
+  "_comment": "官方 FreakEngine.exe 的 RT_VERSION 内容（从官方发行的 VERSIONINFO 资源读出，非二进制代码）",
+  "fileversion_ms": 5,
+  "fileversion_ls": 0,
+  "productversion_ms": 5,
+  "productversion_ls": 0,
+  "fileflags_mask": 63,
+  "fileflags": 0,
+  "fileos": 262148,
+  "filetype": 2,
+  "filesubtype": 0,
+  "lang_codepage": "040904b0",
+  "translation": [1033, 1200],
+  "strings": {
+    "CompanyName": "MrChaoss",
+    "FileDescription": "TH2L",
+    "FileVersion": "0.5.0.0",
+    "InternalName": "FreakEngine",
+    "LegalCopyright": "Copyright (C) 2026 MrChaoss",
+    "OriginalFilename": "FreakEngine",
+    "ProductName": "com.mrchaoss.freak",
+    "ProductVersion": "0.5.0.0"
+  }
+}
