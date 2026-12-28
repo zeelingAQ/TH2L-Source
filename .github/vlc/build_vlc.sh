@@ -19,12 +19,20 @@ for t in make curl tar patch autoconf automake libtool pkg-config nasm yasm cmak
   printf '%s: %s\n' "$t" "$(command -v $t || echo MISSING)"
 done
 
-echo "=== 0b) 补齐 meson/ninja（harfbuzz→libass 等 meson 包的前置）"
-if ! command -v meson >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1; then
+echo "=== 0b) 补齐 meson/ninja（harfbuzz 要 meson>=0.55，镜像自带 0.54.1 不够 → 强制升级）"
+need_meson=1
+if command -v meson >/dev/null 2>&1; then
+  MV=$(meson --version 2>/dev/null | head -1)
+  echo "现装 meson=$MV"
+  if [ -n "$MV" ] && [ "$MV" != "0.54.1" ] && [ "$(printf '%s\n0.55.0\n' "$MV" | sort -V | head -1)" != "0.55.0" ]; then need_meson=0; fi
+fi
+if [ "$need_meson" = 1 ] || ! command -v ninja >/dev/null 2>&1; then
   if ! python3 -m pip --version >/dev/null 2>&1; then
     curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && (python3 /tmp/get-pip.py --break-system-packages || python3 /tmp/get-pip.py) 2>/dev/null || true
   fi
-  python3 -m pip install -q --break-system-packages meson ninja 2>/dev/null || python3 -m pip install -q meson ninja 2>/dev/null || true
+  python3 -m pip install -q -U --break-system-packages "meson>=0.63" ninja 2>/dev/null || \
+  python3 -m pip install -q -U meson ninja 2>/dev/null || true
+  hash -r 2>/dev/null || true
 fi
 echo "meson: $(meson --version 2>/dev/null || echo 仍缺)  ninja: $(ninja --version 2>/dev/null || echo 仍缺)"
 
