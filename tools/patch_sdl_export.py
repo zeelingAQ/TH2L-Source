@@ -16,9 +16,11 @@ Targets = [
     ('lib/sdl-files.xml',
      '<compilerflag value="-DHAVE_LIBC" />',
      '<compilerflag value="-DDLL_EXPORT" />'),
+    # cairo 只有在没定义 CAIRO_WIN32_STATIC_BUILD 时才把 _cairo_export 定成 dllexport，
+    # 所以这里必须把那条 flag 换掉，追加无效（上一轮就是这么白跑的）。
     ('lib/cairo-files.xml',
-     '<compilerflag value="-DNDEBUG" unless="debug" />',
-     '<compilerflag value="-DCAIRO_COMPILATION" />'),
+     '<compilerflag value="-DCAIRO_WIN32_STATIC_BUILD" if="windows" />',
+     '!<compilerflag value="-DCAIRO_COMPILATION" if="windows" />'),
     ('lib/openal-files.xml',
      '<compilerflag value="-DAL_ALEXT_PROTOTYPES" />',
      '<compilerflag value="-DAL_API=__declspec(dllexport)" />\n'
@@ -27,6 +29,9 @@ Targets = [
 
 
 def patch(path, anchor, addition):
+    if addition.startswith('!'):
+        addition = addition[1:]
+        return patch_replace(path, anchor, addition)
     s = io.open(path, encoding='utf-8').read()
     key = addition.strip().split('\n')[0].strip()
     if key in s:
@@ -38,6 +43,20 @@ def patch(path, anchor, addition):
     s = s.replace(anchor, anchor + '\n        ' + addition, 1)
     io.open(path, 'w', encoding='utf-8').write(s)
     print('%s: patched %s' % (path, key))
+    return True
+
+
+def patch_replace(path, anchor, addition):
+    s = io.open(path, encoding='utf-8').read()
+    if anchor not in s:
+        print('%s: ERROR anchor not found (replace)' % path)
+        return False
+    if addition.strip() in s:
+        print('%s: already patched (replace)' % path)
+        return True
+    s = s.replace(anchor, addition, 1)
+    io.open(path, 'w', encoding='utf-8').write(s)
+    print('%s: replaced %s -> %s' % (path, anchor, addition))
     return True
 
 
