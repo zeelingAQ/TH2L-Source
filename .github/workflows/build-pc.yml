@@ -207,8 +207,11 @@ jobs:
           mkdir -p "$BXD/res" && cp -f res/app.ico "$BXD/res/" && ls -l "$BXD/res/app.ico"
           PYTHONIOENCODING=utf-8 python tools/patch_build_rc.py "$BX" "$RCREL"
           grep -n 'version.rc\|rcexe' "$BX" | head -5
+          echo "--- Build.xml 里的 compiler 元素 ---"
+          grep -o '<compiler[^>]*>' "$BX" | head -8
           # 关键：hxcpp 必须在 obj 目录里跑（Options.txt 就在那儿），
           # 否则它按 cwd 找依赖，报 "Could not find dependencies for haxe : [ Options.txt ]" 立即退出
+          STAMP=$(mktemp); touch "$STAMP"
           cd "$BXD"
           export PATH="$TOOLS:$PATH"
           echo "cwd=$(pwd)  Options 存在: $([ -f Options.txt ] && echo yes)"
@@ -218,6 +221,26 @@ jobs:
             haxelib run hxcpp Build.xml -no-options 2>&1 | tail -20
           fi
           cd - >/dev/null
+          # 关键：hxcpp 重跑产出的是 Build.xml 里 target 名对应的 ApplicationMain.exe，
+          # 不是 FreakEngine.exe（那个是 lime 之后 rename 出来的）。不接管这一步，
+          # rc 的编译链接成果等于白做，exe 仍是旧的 11 张图标、无 RT_VERSION。
+          NEWEXE=$(find bin/windows \( -iname 'ApplicationMain.exe' -o -iname 'FreakEngine.exe' \) -newer "$STAMP" 2>/dev/null | head -1)
+          echo "重跑产出的 exe: $NEWEXE"
+          if [ -n "$NEWEXE" ]; then
+            ls -l "$NEWEXE"
+            # 只接管真的带上了 RT_VERSION(16) 的产物，避免把没挂上资源的重链 exe 顶上去
+            if python -c "
+          import sys,pefile
+          pe=pefile.PE(sys.argv[1])
+          sys.exit(0 if any(e.id==16 for e in getattr(pe,'DIRECTORY_ENTRY_RESOURCE',[]).entries) else 1)
+          " "$NEWEXE"; then
+              cp -f "$NEWEXE" bin/windows/bin/FreakEngine.exe && echo "已接管为新 FreakEngine.exe（含 RT_VERSION）"
+            else
+              echo "WARN: 重跑产物里没有 RT_VERSION，保留原 exe"
+            fi
+          else
+            echo "WARN: 重跑没有产出更新的 exe"
+          fi
           ls -l bin/windows/bin/*.exe
           python -c "import pefile" 2>/dev/null || python -m pip install --quiet pefile
           python - <<'EOF'

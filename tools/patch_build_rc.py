@@ -28,7 +28,9 @@ def main(build_xml, rc="res/version.rc"):
         pat = re.compile(r'<compiler(?=[^>]*\bid\s*=\s*[\'"]exe[\'"])', re.S)
         s2 = pat.sub('<compiler ' + RCEXE_ATTR, s, count=1)
         if s2 == s:
+            ids = re.findall(r'<compiler[^>]*>', s)[:8]
             print("WARN: <compiler id=\"exe\"> 没找到，rc 不会参与链接")
+            print("DBG: Build.xml 里的 compiler 元素: %s" % ids)
         else:
             s = s2
             changed = True
