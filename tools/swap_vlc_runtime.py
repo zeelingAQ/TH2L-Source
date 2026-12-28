@@ -34,12 +34,17 @@ n=sum(1 for dp,dn,fn in os.walk(pl) for f in fn if f.endswith('.dll'))
 print('plugins dll:', n, 'cat dirs:', len([x for x in os.listdir(pl) if (pl/x).is_dir()]))
 inc=V/'include.xml'
 src=inc.read_text(encoding='utf-8',errors='replace')
-add=['<assets path="project/vlc/lib/Windows" rename="" include="libvlc.dll,libvlccore.dll" library="libvlc" />']
+# 注意：这个 lime 版本的 include 不支持逗号分隔多模式（写了逗号会静默匹配 0 个），必须一模式一行
+add=['<assets path="project/vlc/lib/Windows/libvlc.dll" rename="libvlc.dll" library="libvlc" />',
+     '<assets path="project/vlc/lib/Windows/libvlccore.dll" rename="libvlccore.dll" library="libvlc" />']
 for d in sorted([x for x in pl.iterdir() if x.is_dir()]):
-    add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" include="*.dll,*.jar" library="libvlc" />'%(d.name,d.name))
+    add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" include="*.dll" library="libvlc" />'%(d.name,d.name))
+    if any(f.endswith('.jar') for f in os.listdir(d)):
+        add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" include="*.jar" library="libvlc" />'%(d.name,d.name))
 for f in ['plugins.dat','alsoft.ini']:
     if (pl/f).exists():
         add.append('<assets path="project/vlc/plugins/Windows/%s" rename="plugins/%s" library="libvlc" />'%(f,f))
+print('generated assets lines:', len(add))
 out=[];done=False
 for l in src.splitlines():
     if 'project/vlc/lib/Windows' in l and not done:
