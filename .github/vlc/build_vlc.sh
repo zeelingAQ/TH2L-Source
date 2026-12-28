@@ -26,12 +26,18 @@ if command -v meson >/dev/null 2>&1; then
   echo "现装 meson=$MV"
   if [ -n "$MV" ] && [ "$MV" != "0.54.1" ] && [ "$(printf '%s\n0.55.0\n' "$MV" | sort -V | head -1)" != "0.55.0" ]; then need_meson=0; fi
 fi
-if [ "$need_meson" = 1 ] || ! command -v ninja >/dev/null 2>&1; then
-  if ! python3 -m pip --version >/dev/null 2>&1; then
-    curl -fsSL https://bootstrap.pypa.io/pip/3.8/get-pip.py -o /tmp/get-pip.py && python3 /tmp/get-pip.py 2>&1 | tail -3 || true
+if [ "$need_meson" = 1 ]; then
+  # 镜像的 python3 缺 distutils，get-pip/pip 全废；meson 是纯 python，直接解 wheel 跑
+  rm -rf /opt/meson063 && mkdir -p /opt/meson063
+  if curl -fsSL https://files.pythonhosted.org/packages/df/1d/fba853811ed15a7196e839e6c1a45cd623dc2e1eb36750a55094b8c92e63/meson-0.63.3-py3-none-any.whl -o /tmp/meson.whl \
+     && unzip -q /tmp/meson.whl -d /opt/meson063; then
+    printf '#!/bin/sh\nPYTHONPATH=/opt/meson063 exec python3 -m mesonbuild.mesonmain "$@"\n' > /usr/local/bin/meson
+    chmod +x /usr/local/bin/meson
+    hash -r 2>/dev/null || true
+    echo "meson 已换成本地 wheel 版"
+  else
+    echo "meson wheel 取不到"
   fi
-  python3 -m pip install -q -U "meson==0.63.3" ninja 2>&1 | tail -3 || true
-  hash -r 2>/dev/null || true
 fi
 echo "meson: $(meson --version 2>/dev/null || echo 仍缺)  ninja: $(ninja --version 2>/dev/null || echo 仍缺)"
 
@@ -94,6 +100,25 @@ rm -f .sum-postproc; touch .sum-postproc
 # → 去掉这一步打补丁（不是绕过功能，而是该补丁对这份快照已经无意义）
 sed -i '/win-pic\.patch/d' "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
 grep -c "win-pic" "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
+
+# postproc 的 git 快照裁掉了 libavutil/mathops.h，而 fixed_dsp.h 会 include 它 →
+# 从同版本的 ffmpeg 源码里把 libavutil 缺的头补齐（源码之间互相补，不用任何二进制）
+python3 - "$SRC/contrib/src/postproc/rules.mak" <<'PYPATCH'
+import sys
+f = sys.argv[1]
+s = open(f).read()
+line = "\tcd $< && for h in ../ffmpeg/libavutil/*.h; do b=$$(basename $$h); [ -f libavutil/$$b ] || cp $$h libavutil/; done\n"
+if "for h in ../ffmpeg/libavutil" not in s:
+    key = "\tcd $< && $(HOSTVARS) ./configure \\\n"
+    if key in s:
+        s = s.replace(key, line + key, 1)
+        open(f, "w").write(s)
+        print("已给 .postproc 注入头文件补齐步骤")
+    else:
+        print("锚点没找到，未注入")
+else:
+    print("已存在，跳过")
+PYPATCH
 # 用 -k 尽量把能编的包都编完，缺一个不影响其它模块
 # ffmpeg 的包经常下不全（截断的 xz 会解出缺文件，导致 libavutil/mathops.h 找不到）
 TB="$SRC/contrib/tarballs/ffmpeg-4.4.4.tar.xz"

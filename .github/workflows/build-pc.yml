@@ -4,6 +4,10 @@ name: build-pc
 on:
   push:
     branches: [ psych-base ]
+    paths-ignore:
+      - ".github/vlc/**"
+      - ".github/workflows/build-vlc.yml"
+      - "refs/vlc*"
   workflow_dispatch:
 
 jobs:
