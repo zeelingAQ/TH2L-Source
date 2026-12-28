@@ -24,7 +24,9 @@ def main(build_xml, rc="res/version.rc"):
     changed = False
 
     if RCEXE_ATTR not in s:
-        s2 = re.sub(r'<compiler(\s+)id="exe"', r'<compiler ' + RCEXE_ATTR + r'\1id="exe"', s, count=1)
+        # 兼容 <compiler id="exe"> / <compiler id='exe'> / 属性顺序不同 / 自闭合
+        pat = re.compile(r'<compiler(?=[^>]*\bid\s*=\s*[\'"]exe[\'"])', re.S)
+        s2 = pat.sub('<compiler ' + RCEXE_ATTR, s, count=1)
         if s2 == s:
             print("WARN: <compiler id=\"exe\"> 没找到，rc 不会参与链接")
         else:

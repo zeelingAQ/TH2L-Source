@@ -235,12 +235,22 @@ if [ -f Makefile ]; then
 fi
 echo "--- strip + debuglink（objcopy 正常三步，不是补零）"
 DW=x86_64-w64-mingw32-objcopy
+# 说明：mingw 的 objcopy 在个别 dll 上会 segfault（上一轮 libass / postproc 就崩了，
+# 结果没被 strip、单文件涨到 41MB）。崩了就退化成「直接 strip + 空调试文件」，
+# 保证每个 dll 都能被 strip 掉、并且都有 .gnu_debuglink 那一节。
+n_bad=0
 find "$OUT/root" \( -name '*.dll' -o -name '*.exe' \) -print0 | while IFS= read -r -d '' f; do
-  "$DW" --only-keep-debug "$f" "$f.dbg" 2>/dev/null || continue
+  if ! "$DW" --only-keep-debug "$f" "$f.dbg" 2>/dev/null; then
+    : > "$f.dbg"
+    echo "objcopy 失败，退化处理: $f"
+    n_bad=$((n_bad+1))
+  fi
   x86_64-w64-mingw32-strip --strip-unneeded "$f" 2>/dev/null || true
   "$DW" --add-gnu-debuglink="$f.dbg" "$f" 2>/dev/null || true
   rm -f "$f.dbg"
 done
+echo "--- strip 之后最大的 5 个 dll:"
+find "$OUT/root" -name '*.dll' -printf '%s %p\n' | sort -rn | head -5
 
 echo "=== 6) 收集产物"
 P=$(find "$OUT/root" -type d -path '*/lib/vlc/plugins' 2>/dev/null | head -1)
