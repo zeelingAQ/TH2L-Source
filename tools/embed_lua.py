@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""把 0.5 的主菜单 Lua 脚本编成 Haxe 字符串常量（app/EmbeddedLua.hx）。
+"""把 0.5 exe 复原出的 Lua 脚本编成 Haxe 字符串常量。
 
-Android 上 psych 读不到包内的 .lua 文件，只能内嵌成字符串交给 FunkinLua。
-Haxe 双引号字符串里要转义 \\ " $，换行写成 \\n，其它字节原样保留。
+产出两个文件：
+  app/EmbeddedLua.hx    —— MENU_SCRIPT（主菜单 script_15 + 存档补丁），MenuPlayState 用
+  app/EmbeddedLuaAll.hx —— SONG_SCRIPTS（其余 58 段），PlayState 里按歌曲名分派
 """
+import glob
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, '0.5-lua', 'scripts', 'script_15.lua')
 OUT = os.path.join(ROOT, 'app', 'EmbeddedLua.hx')
+OUT_ALL = os.path.join(ROOT, 'app', 'EmbeddedLuaAll.hx')
+# script_01 是 GLSL shader 文本，不是 Lua 逻辑
+SKIP = {1, 15}
 
 
 def escape(text: str) -> str:
@@ -42,7 +47,6 @@ if getDataFromSave('TH2L', 'gamepad-rumble') == nil then setDataFromSave('TH2L',
 """
 
 
-
 def main() -> None:
     with open(SRC, 'r', encoding='utf-8') as f:
         code = f.read()
@@ -54,6 +58,27 @@ def main() -> None:
         f.write('\tpublic static var MENU_SCRIPT:String = "%s";\n' % body)
         f.write('}\n')
     print('wrote %s (%d -> %d chars)' % (OUT, len(full), len(body)))
+
+    names, parts = [], []
+    for path in sorted(glob.glob(os.path.join(ROOT, '0.5-lua', 'scripts', 'script_*.lua'))):
+        base = os.path.basename(path)
+        num = int(base.split('_')[1].split('.')[0])
+        if num in SKIP:
+            continue
+        text = open(path, encoding='utf-8', errors='replace').read()
+        if len(text.strip()) < 64:
+            continue
+        key = base[:-4]
+        names.append(key)
+        parts.append('\t\t' + key + ' => "' + escape(text) + '"')
+    with open(OUT_ALL, 'w', encoding='utf-8') as f:
+        f.write('// 由 tools/embed_lua.py 自动生成，勿手改。来源 0.5-lua/scripts（官方 0.5 exe 复原）\n')
+        f.write('class EmbeddedLuaAll {\n')
+        f.write('\tpublic static var SONG_NAMES:Array<String> = [' + ', '.join('"%s"' % n for n in names) + '];\n')
+        f.write('\tpublic static var SONG_SCRIPTS:Map<String, String> = [\n')
+        f.write(',\n'.join(parts))
+        f.write('\n\t];\n}\n')
+    print('wrote %s (%d 段, %d 字节)' % (OUT_ALL, len(names), os.path.getsize(OUT_ALL)))
 
 
 if __name__ == '__main__':
