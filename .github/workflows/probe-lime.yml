@@ -36,18 +36,15 @@ jobs:
 
       - name: 逐版本量 lime.ndll
         run: |
+          set +e
           mkdir -p "$HOME/haxelib"
           haxelib setup "$(cygpath -w "$HOME/haxelib")"
           echo "target 7668736"
-          set +e
-          for v in 7.9.0 7.8.0 7.7.1 7.7.0 7.6.3 7.6.2 7.5.2 7.5.0 7.4.3 7.3.0 7.2.1 7.1.2 7.0.0 6.8.1 6.7.1 6.6.2 6.5.0 6.4.1; do
-            haxelib install lime "$v" --quiet </dev/null >/dev/null 2>&1
-            rc=$?
-            d=$(ls -1d "$HOME"/haxelib/lime,* 2>/dev/null | grep -F "$v" | head -1)
-            echo "   repos: $(ls -1 "$HOME/haxelib" | grep -c . ) rc=$rc dir=[$d]"
-            if [ -z "$d" ]; then echo "$v INSTALL_FAIL(rc=$rc)"; continue; fi
-            n64="$d/ndll/Windows64/lime.ndll"; n32="$d/ndll/Windows/lime.ndll"
-            if [ -f "$n64" ]; then echo "$v Windows64 $(stat -c %s "$n64")"; 
-            elif [ -f "$n32" ]; then echo "$v Windows32 $(stat -c %s "$n32")"; 
-            else echo "$v NO_NDLL"; fi
+          echo "repo=$(haxelib config)"
+          for v in 7.9.0 7.8.0 7.7.1 7.6.3 7.5.2 7.4.3 7.3.0 7.2.1 7.1.2 7.0.0 6.8.1 6.7.1 6.6.2 6.5.0 6.4.1; do
+            haxelib install lime "$v" --quiet </dev/null >/dev/null 2>&1; rc=$?
+            out=$(haxelib list lime 2>&1 | tr -d '\r' | grep -i '^lime' | head -1)
+            echo "$v rc=$rc list=[$out]"
           done
+          echo "---- 全盘 lime.ndll ----"
+          find "$(cygpath -u "$(haxelib config)")" -name lime.ndll 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
