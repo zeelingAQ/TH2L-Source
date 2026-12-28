@@ -1,0 +1,68 @@
+name: build-vlc-source
+
+# 用 VLC 3.0.21 官方源码 + VideoLAN 自家 win64 构建镜像（同一套 mingw 工具链）自行编译插件。
+# 产物只作为「我们自己编译出来的运行库」，绝不使用官方发布的二进制文件。
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "编译完是否发布到 release vlc-src（供 build-pc 使用）"
+        default: "true"
+  push:
+    branches: [ psych-base ]
+    paths:
+      - ".github/workflows/build-vlc.yml"
+
+jobs:
+  vlc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+
+      - name: 拉镜像并确认工具链（镜像只提供编译器，不含任何 VLC 产物）
+        run: |
+          docker pull registry.videolan.org/jenkins-vlc-win64:latest
+          docker run --rm registry.videolan.org/jenkins-vlc-win64:latest \
+            bash -c 'which x86_64-w64-mingw32-gcc; x86_64-w64-mingw32-gcc --version | head -1; gcc --version | head -1; nproc; ls /opt 2>/dev/null | head'
+
+      - name: 容器内从源码编译 contrib + VLC 3.0.21
+        run: |
+          mkdir -p "$PWD/out"
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" \
+            registry.videolan.org/jenkins-vlc-win64:latest \
+            bash -c 'cp /src/build_vlc.sh /tmp/build_vlc.sh 2>/dev/null; bash /tmp/build_vlc.sh'
+        env:
+          DOCKER_BUILDKIT: "0"
+
+      - name: 生成模块清单并打包
+        run: |
+          set -euo pipefail
+          ls -l out/dist 2>/dev/null || true
+          if [ ! -d out/dist/plugins ]; then echo "== 没有 plugins 目录 =="; tail -60 out/configure.log 2>/dev/null; tail -60 out/make.log 2>/dev/null; exit 1; fi
+          python3 .github/vlc/modlist.py out/dist
+          cd out/dist && zip -q -r ../vlc-src-3.0.21.zip . && cd ..
+          ls -l vlc-src-3.0.21.zip
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vlc-source-build
+          path: |
+            out/vlc-src-3.0.21.zip
+            out/dist/modules_built.txt
+            out/configure.log
+            out/make.log
+            out/install.log
+
+      - name: 发布到 release vlc-src
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          [ -s out/vlc-src-3.0.21.zip ] || { echo "无产物，跳过发布"; exit 0; }
+          gh release view vlc-src >/dev/null 2>&1 || gh release create vlc-src -t "self-built VLC 3.0.21 win64" -n "由 VLC 3.0.21 源码 + VideoLAN mingw 工具链自编（非官方二进制）"
+          gh release upload vlc-src out/vlc-src-3.0.21.zip --clobber

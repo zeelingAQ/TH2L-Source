@@ -107,6 +107,30 @@ jobs:
           echo "--- bin/windows 顶层:"
           ls -la bin/windows | head -60
 
+      - name: 换上我们自己编译的 VLC 3.0.21 运行库（非官方二进制）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          OUT=bin/windows/bin
+          [ -d "$OUT" ] || { echo "无产物目录，跳过"; exit 0; }
+          rm -rf vlc-src _vlc.zip
+          gh release download vlc-src -p vlc-src-3.0.21.zip -O _vlc.zip 2>/dev/null
+          if [ ! -s _vlc.zip ]; then echo "还没有自编 VLC（release vlc-src 未就绪），保持 hxvlc 现状"; exit 0; fi
+          unzip -q -o _vlc.zip -d vlc-src
+          D=$(dirname "$(find vlc-src -maxdepth 3 -type d -name plugins | head -1)")
+          echo "自编 VLC 目录: $D"; ls -l "$D" | head
+          rm -rf "$OUT/plugins"
+          cp -r "$D/plugins" "$OUT/plugins"
+          cp -f "$D/libvlc.dll" "$D/libvlccore.dll" "$OUT/" 2>/dev/null
+          if [ -f "$D/vlc-cache-gen.exe" ]; then
+            cp -f "$D/vlc-cache-gen.exe" "$OUT/"
+            (cd "$OUT" && ./vlc-cache-gen.exe -f plugins plugins/plugins.dat) && echo "plugins.dat 自生成 OK"
+            rm -f "$OUT/vlc-cache-gen.exe"
+          fi
+          echo "换完 plugins 文件数: $(find "$OUT/plugins" -type f | wc -l)"
+          exit 0
+
       - name: 对齐官方：去掉 icon.ico、补 do NOT readme.txt
         run: |
           set +e
