@@ -70,20 +70,7 @@ jobs:
           ls lime_src/project | head
           haxelib dev lime "$(cygpath -w "$PWD/lime_src")"
           cd lime_src/project
-          # 官方 ndll 导出了 1072 个 SDL_* 符号（静态链 SDL 且带 dllexport），
-          # lime 默认只静态链接不导出；加 SDL_BUILD_LIBRARY 让 SDL 头把 API 标成 dllexport
-          python -c "
-import io
-p='Build.xml'
-s=io.open(p,encoding='utf-8').read()
-a='<compilerflag value=\"-I\${NATIVE_TOOLKIT_PATH}/sdl/include/\" />'
-if 'SDL_BUILD_LIBRARY' not in s:
-    s=s.replace(a, a+'\n\t\t\t\t<compilerflag value=\"-DSDL_BUILD_LIBRARY\" />',1)
-    io.open(p,'w',encoding='utf-8').write(s)
-    print('patched SDL_BUILD_LIBRARY')
-else:
-    print('already patched')
-"
+          python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" Build.xml
           ( haxelib run lime rebuild windows 2>&1 | tee rebuild.log | tail -60 ) || true
           echo "=== 结果 ==="
           find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
