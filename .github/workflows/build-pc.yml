@@ -111,7 +111,7 @@ jobs:
           python -c "import zipfile;zipfile.ZipFile('assets05.zip').extractall('assets_pc')"
           echo "assets 条目: $(find assets_pc/assets -type f | wc -l)  字节: $(du -sb assets_pc/assets | cut -f1)"
           ls assets_pc/assets
-          python tools/pc_assets.py
+          PYTHONUTF8=1 python tools/pc_assets.py
 
       - name: Cache hxcpp obj
         uses: actions/cache@v4

@@ -5,10 +5,10 @@ import pathlib, re
 p = pathlib.Path('Project.xml')
 s = p.read_text(encoding='utf-8')
 if '<assets path="assets_pc"' in s:
-    print('已经是 assets_pc 配置，跳过')
+    print('assets_pc already configured, skip')
 else:
     s2 = re.sub(r'\s*<assets path="assets/shared"[^>]*/>', '', s)
     s2 = re.sub(r'\s*<assets path="assets/fonts"[^>]*/>', '', s2)
     s2 = s2.replace('<config:android', '<assets path="assets_pc" rename="assets" />\n\t<config:android', 1)
     p.write_text(s2, encoding='utf-8')
-    print('已改：', [l.strip() for l in s2.splitlines() if '<assets' in l])
+    print('assets lines:', [l.strip() for l in s2.splitlines() if '<assets' in l])
