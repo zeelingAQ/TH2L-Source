@@ -3,6 +3,10 @@ name: probe-lime
 # 找官方 TH2L 0.5 那个 lime.ndll（7,668,736 B）到底出自哪个 lime 版本：
 # 只装 haxelib 里自带的预编译 ndll/Windows64/lime.ndll，量大小，不编译。
 on:
+  push:
+    branches: [ psych-base ]
+    paths:
+      - ".github/workflows/probe-lime.yml"
   workflow_dispatch:
 
 jobs:
