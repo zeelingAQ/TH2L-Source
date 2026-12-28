@@ -76,6 +76,12 @@ jobs:
           grep -E "make.*\*\*\*|^configure: error" out/contrib.log 2>/dev/null | head -40
           echo "== contrib 已装 pkgconfig 数量:"
           ls out/work/vlc-3.0.21/contrib/x86_64-w64-mingw32/lib/pkgconfig 2>/dev/null | wc -l
+          echo "== postproc 段落:"
+          grep -nE "postproc" out/contrib.log 2>/dev/null | tail -30
+          echo "== harfbuzz 段落:"
+          grep -nE "harfbuzz" out/contrib.log 2>/dev/null | tail -30
+          echo "== 通用错误行:"
+          grep -nE "ERROR:|error: |No such file|not found|meson.build|ninja: " out/contrib.log 2>/dev/null | tail -40
           exit 0
 
       - name: 生成模块清单并打包

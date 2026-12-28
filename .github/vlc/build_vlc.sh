@@ -19,6 +19,15 @@ for t in make curl tar patch autoconf automake libtool pkg-config nasm yasm cmak
   printf '%s: %s\n' "$t" "$(command -v $t || echo MISSING)"
 done
 
+echo "=== 0b) 补齐 meson/ninja（harfbuzz→libass 等 meson 包的前置）"
+if ! command -v meson >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1; then
+  if ! python3 -m pip --version >/dev/null 2>&1; then
+    curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && (python3 /tmp/get-pip.py --break-system-packages || python3 /tmp/get-pip.py) 2>/dev/null || true
+  fi
+  python3 -m pip install -q --break-system-packages meson ninja 2>/dev/null || python3 -m pip install -q meson ninja 2>/dev/null || true
+fi
+echo "meson: $(meson --version 2>/dev/null || echo 仍缺)  ninja: $(ninja --version 2>/dev/null || echo 仍缺)"
+
 echo "=== 1) 取 VLC 3.0.21 源码（官方发布 tarball，含 configure）"
 if [ -d vlc-3.0.21 ]; then
   echo "已有解包源码，复用"
@@ -93,8 +102,15 @@ export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
 export CPPFLAGS="-I$C/include"
 export LDFLAGS="-L$C/lib"
+# 选项照 VLC 源码自带的官方 win32 构建脚本 extras/package/win32/configure.sh 对齐
+# （该脚本就在我们编译的这份源码树里，不是任何已编译产物）
 ./configure --host=x86_64-w64-mingw32 --build=x86_64-pc-linux-gnu \
-  --with-contrib="$C" --disable-nls --disable-doc 2>&1 | tee "$OUT/configure.log" | tail -40
+  --with-contrib="$C" --disable-nls --disable-doc \
+  --enable-update-check --enable-lua --enable-faad --enable-flac --enable-theora \
+  --enable-avcodec --enable-merge-ffmpeg --enable-dca --enable-mpc \
+  --enable-libass --enable-schroedinger --enable-realrtsp --enable-live555 \
+  --enable-shout --enable-goom --enable-sse --enable-mmx --enable-libcddb \
+  --enable-zvbi --disable-telx 2>&1 | tee "$OUT/configure.log" | tail -40
 
 echo "=== 4) 编译 VLC"
 make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
