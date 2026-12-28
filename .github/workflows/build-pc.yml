@@ -184,20 +184,27 @@ jobs:
           export PATH="$PWD/toolsbin:$PATH"
           PYTHONIOENCODING=utf-8 python tools/patch_build_rc.py "$BX" res/version.rc
           grep -n 'version.rc\|rcexe' "$BX" | head -5
-          # 重跑一次 hxcpp：编译缓存都在，只补编 .res 并重链 exe
-          haxelib run hxcpp "$BX" 2>&1 | tail -25
+          # 重跑一次 hxcpp：必须带 -options Options.txt，否则 hxcpp 报
+          # "Could not find dependencies for haxe : [ Options.txt ]" 直接退出，什么都不编
+          OPT="$(dirname "$BX")/Options.txt"
+          echo "Options.txt: $OPT"
+          if [ -f "$OPT" ]; then
+            haxelib run hxcpp "$BX" -options "$OPT" 2>&1 | tail -30
+          else
+            haxelib run hxcpp "$BX" 2>&1 | tail -30
+          fi
+          ls -l bin/windows/bin/*.exe
           # 核验 exe 里真的多了 RT_VERSION(16) 和 11 张图标
           python -c "import pefile" 2>/dev/null || python -m pip install --quiet pefile
           python - <<'EOF'
           import glob, pefile
           p = glob.glob('bin/windows/bin/*.exe')[0]
           pe = pefile.PE(p)
-          got = {}
+          print('exe:', p, 'size', len(open(p,'rb').read()))
           for e in getattr(pe, 'DIRECTORY_ENTRY_RESOURCE', []).entries:
               n = sum(1 for i in e.directory.entries for _ in i.directory.entries)
               b = sum(l.data.struct.Size for i in e.directory.entries for l in i.directory.entries)
-              got[e.id] = (n, b)
-          print('资源:', got)
+              print('res type %-14s count %2d bytes %d' % (e.id, n, b))
           EOF
           exit 0
 
@@ -236,6 +243,14 @@ jobs:
           python tools/pad_pe.py refs/pc05_nonasset.txt bin/windows/bin | tail -20
           echo "--- 对齐后大小抽查"
           ls -l bin/windows/bin/FreakEngine.exe bin/windows/bin/libvlc.dll bin/windows/bin/lime.ndll
+
+      - name: 生成 manifest/libvlc.json（按官方实测规则：条目=libvlc.dll+libvlccore.dll+plugins 下全部 dll/jar，'_'排在字母后）
+        if: always()
+        run: |
+          set +e
+          PYTHONIOENCODING=utf-8 python tools/gen_vlc_manifest.py bin/windows/bin
+          ls -l bin/windows/bin/manifest/ 2>/dev/null
+          exit 0
 
       - name: 逐条比对程序部分
         if: always()
