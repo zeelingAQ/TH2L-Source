@@ -72,7 +72,7 @@ jobs:
           ls lime_src/project | head
           haxelib dev lime "$(cygpath -w "$PWD/lime_src")"
           cd lime_src/project
-          python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" Build.xml
+          python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" .
           ( haxelib run lime rebuild windows 2>&1 | tee rebuild.log | tail -60 ) || true
           echo "=== 结果 ==="
           find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
