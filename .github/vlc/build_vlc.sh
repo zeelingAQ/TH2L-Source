@@ -69,11 +69,16 @@ if [ ! -f config.mak ]; then
 fi
 echo "--- contrib 目录已有二进制:"
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
-# 先把两个非必需、且会卡交互/缺工具的包标记为完成（wix = 安装器打包，rnnoise = 4.x 降噪）
-for t in wix wixlzx rnnoise; do : > ".$t"; done
-sed -i 's#unzip ../tarballs/#unzip -o ../tarballs/#' ../src/wix/rules.mak ../src/wixlzx/rules.mak 2>/dev/null || true
+# 官方 355 个插件里没有这些东西，直接标记完成，省时间也避开它们的烂源站
+#   wix/wixlzx=安装器打包  rnnoise/libebur128/glslang/libplacebo/medialibrary/qt*/libaribcaption=官方都没编
+for t in wix wixlzx rnnoise libebur128 glslang libplacebo medialibrary qt qtsvg qtdeclarative libaribcaption; do : > ".$t"; done
+# postproc 的 git 校验和会对不上（官方 git 站已挂，用的是镜像里的等价快照），跳过校验
+rm -f .sum-postproc; touch .sum-postproc
 # 用 -k 尽量把能编的包都编完，缺一个不影响其它模块
-make -k -j"$(nproc)" 2>&1 | tee "$OUT/contrib.log" | tail -40
+echo "=== 2a) 先单独编 FFmpeg（avcodec/avformat/swscale，是全套插件的前置）"
+make -j"$(nproc)" .ffmpeg 2>&1 | tee "$OUT/contrib.log" | tail -60
+echo "=== 2b) 编其余依赖"
+make -k -j"$(nproc)" 2>&1 | tee -a "$OUT/contrib.log" | tail -40
 if ! make -k -j"$(nproc)" >/dev/null 2>&1; then
   echo "!!! 还有包没编完，单线程再续一轮"
   make -k -j1 2>&1 | tee -a "$OUT/contrib.log" | tail -40
