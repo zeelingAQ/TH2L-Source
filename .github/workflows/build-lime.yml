@@ -17,6 +17,9 @@ on:
       image:
         description: "runner 镜像(工具链): windows-latest / windows-2019"
         default: "windows-latest"
+      haxe_version:
+        description: "haxe 版本"
+        default: "4.3.6"
 
 jobs:
   build:
@@ -28,9 +31,12 @@ jobs:
     steps:
       - name: Setup Haxe + Neko
         shell: powershell
+        env:
+          IN_HAXE: ${{ github.event.inputs.haxe_version || '4.3.6' }}
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip' -OutFile haxe.zip
+          $HAXEV = if ($env:IN_HAXE) { $env:IN_HAXE } else { '4.3.6' }
+          Invoke-WebRequest -Uri "https://github.com/HaxeFoundation/haxe/releases/download/$HAXEV/haxe-$HAXEV-win64.zip" -OutFile haxe.zip
           Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-win64.zip' -OutFile neko.zip
           Expand-Archive haxe.zip -DestinationPath _h -Force
           Expand-Archive neko.zip -DestinationPath _n -Force
@@ -75,5 +81,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lime-ndll
-          path: out/*.ndll
+          name: lime-out
+          path: out/
