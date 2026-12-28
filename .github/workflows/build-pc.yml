@@ -118,8 +118,17 @@ jobs:
           else
             echo "::warning::assets05_patch.zip 取不到，manifest 会少 132 条"
           fi
-          echo "assets 条目: $(find assets_pc/assets -type f | wc -l)  字节: $(du -sb assets_pc/assets | cut -f1)"
-          ls assets_pc/assets
+          # 归一化：zip 的根是 assets/，但 Project.xml 里是 <assets path="assets_pc" rename="assets"/>，
+          # 也就是说 assets_pc 下面应该直接是 fonts/ language/ modpack/ ...
+          # 不抬这一层，lime 写出来的 manifest 路径会是 assets/assets/...（官方是 assets/...），
+          # 1700 多条每条多 7 个字符，manifest 就永远对不上
+          if [ -d assets_pc/assets ]; then
+            echo "assets_pc/assets 抬到 assets_pc/"
+            mv assets_pc/assets/* assets_pc/ 2>/dev/null || true
+            rmdir assets_pc/assets 2>/dev/null || true
+          fi
+          echo "assets 条目: $(find assets_pc -type f | wc -l)  字节: $(du -sb assets_pc | cut -f1)"
+          ls assets_pc
           PYTHONUTF8=1 python tools/pc_assets.py
 
       - name: Cache hxcpp obj
@@ -194,6 +203,8 @@ jobs:
           # hxcpp 的相对路径是按当前工作目录算的，所以 <file name=...> 要写成相对 obj 目录的路径
           RCREL=$(python -c "import os,sys;print(os.path.relpath('res/version.rc', sys.argv[1]).replace(chr(92),'/'))" "$BXD")
           echo "rc 相对 obj 的路径: $RCREL"
+          # version.rc 里写的是 res/app.ico，rc 按 cwd 解析相对路径，而 cwd 是 obj 目录
+          mkdir -p "$BXD/res" && cp -f res/app.ico "$BXD/res/" && ls -l "$BXD/res/app.ico"
           PYTHONIOENCODING=utf-8 python tools/patch_build_rc.py "$BX" "$RCREL"
           grep -n 'version.rc\|rcexe' "$BX" | head -5
           # 关键：hxcpp 必须在 obj 目录里跑（Options.txt 就在那儿），
