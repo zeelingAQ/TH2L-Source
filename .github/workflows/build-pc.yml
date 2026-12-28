@@ -143,6 +143,7 @@ jobs:
           [ -d "$OUT" ] || exit 0
           rm -f "$OUT/icon.ico" && echo "已删 icon.ico（官方电脑包无此项）"
           cp "official/do NOT readme.txt" "$OUT/" && echo "已补 do NOT readme.txt"
+          cp "official/alsoft.ini" "$OUT/plugins/alsoft.ini" && echo "已补 plugins/alsoft.ini ($(stat -c%s "$OUT/plugins/alsoft.ini") B)"
           exit 0
 
       - name: 证书表定长：让 exe/dll/ndll 的文件大小与官方逐条一致
