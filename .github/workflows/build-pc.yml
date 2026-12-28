@@ -107,7 +107,8 @@ jobs:
             curl -L --retry 3 --max-time 2400 -o assets05.zip https://aka.doubaocdn.com/s/dGS3F83o2k
           fi
           ls -l assets05.zip
-          unzip -q assets05.zip -d assets_pc
+          # windows runner 的 bash 里没有 unzip，用 python 解（zipfile 能处理 690MB 包）
+          python -c "import zipfile;zipfile.ZipFile('assets05.zip').extractall('assets_pc')"
           echo "assets 条目: $(find assets_pc/assets -type f | wc -l)  字节: $(du -sb assets_pc/assets | cut -f1)"
           ls assets_pc/assets
           python tools/pc_assets.py
