@@ -79,7 +79,7 @@ def main():
             t = targets.get(rel)
             if not t:
                 continue
-            if not (f.endswith('.dll') or f.endswith('.exe') or f.endswith('.ndll')):
+            if not f.endswith('.dll') and rel not in ('FreakEngine.exe',):
                 continue
             r = pad_to(full, t)
             stats[r] = stats.get(r, 0) + 1
