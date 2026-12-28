@@ -91,6 +91,10 @@ ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
 for t in wix wixlzx rnnoise libebur128 glslang libplacebo medialibrary qt qtsvg qtdeclarative libaribcaption; do : > ".$t"; done
 # postproc 的 git 校验和会对不上（官方 git 站已挂，用的是镜像里的等价快照），跳过校验
 rm -f .sum-postproc; touch .sum-postproc
+# postproc 快照里上游已自行合入 mingw 的 pic 保护，VLC 自带的 win-pic.patch 必然 Hunk FAILED
+# → 去掉这一步打补丁（不是绕过功能，而是该补丁对这份快照已经无意义）
+sed -i '/win-pic\.patch/d' "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
+grep -c "win-pic" "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
 # 用 -k 尽量把能编的包都编完，缺一个不影响其它模块
 echo "=== 2a) 先单独编 FFmpeg（avcodec/avformat/swscale，是全套插件的前置）"
 make -j"$(nproc)" .ffmpeg 2>&1 | tee "$OUT/contrib.log" | tail -60
