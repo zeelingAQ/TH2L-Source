@@ -51,15 +51,15 @@ jobs:
 
       - name: 拉镜像并确认工具链（镜像只提供编译器，不含任何 VLC 产物）
         run: |
-          docker pull registry.videolan.org/jenkins-vlc-win64:latest
-          docker run --rm registry.videolan.org/jenkins-vlc-win64:latest \
+          docker pull registry.videolan.org/vlc-debian-win64:20200514184748
+          docker run --rm registry.videolan.org/vlc-debian-win64:20200514184748 \
             bash -c 'which x86_64-w64-mingw32-gcc; x86_64-w64-mingw32-gcc --version | head -1; gcc --version | head -1; nproc; ls /opt 2>/dev/null | head'
 
       - name: 容器内从源码编译 contrib + VLC 3.0.21
         run: |
           mkdir -p "$PWD/out"
           docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" \
-            registry.videolan.org/jenkins-vlc-win64:latest \
+            registry.videolan.org/vlc-debian-win64:20200514184748 \
             bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh'
         env:
           DOCKER_BUILDKIT: "0"
