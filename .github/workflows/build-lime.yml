@@ -14,10 +14,13 @@ on:
       hxcpp_version:
         description: "hxcpp 版本"
         default: "4.3.2"
+      image:
+        description: "runner 镜像(工具链): windows-latest / windows-2019"
+        default: "windows-latest"
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ${{ github.event.inputs.image || 'windows-latest' }}
     timeout-minutes: 90
     defaults:
       run:
