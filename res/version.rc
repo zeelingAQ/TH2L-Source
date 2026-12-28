@@ -2,6 +2,9 @@
 // 目标：让 exe 的 RT_VERSION 资源与官方 708 B 那条对齐
 #include <winver.h>
 
+// 图标：官方 0.5 exe 里那 11 张（16/24/32/40/48/64/96/128 + 三张 PNG 大图），按用户要求直接用官方图标
+1 ICON "res/app.ico"
+
 1 VERSIONINFO
 FILEVERSION    0,5,0,0
 PRODUCTVERSION 0,5,0,0

@@ -2,36 +2,52 @@
 
 hxcpp 的链路（hxcpp 4.3.2 源码实证）：
   File.isResource()      -> 名字以 .rc 结尾就算资源文件
-  Compiler.mRcExe        -> Build.xml 的 <compiler rcexe="rc.exe">，msvc-toolchain.xml 里已默认给好
+  Compiler.mRcExe        -> Build.xml 的 <compiler rcexe="...">
   Compiler.mRcExt        -> .res（中间产物后缀）
-所以只需要把 .rc 塞进 Build.xml 的文件组即可，不需要动工具链。
+
+注意 hxcpp 4.3.2 的 tools/hxcpp/BuildTool.hx:895 有个 bug：
+    case "rcexe" : c.mRcExe = substitute((el.att.name));
+取的是属性**名**而不是值，所以 mRcExe 实际等于字符串 "rcexe"，
+最后执行的就是一个叫 rcexe 的命令。CI 里把 rc.exe 复制成 rcexe.exe 放进 PATH 当垫片绕过去。
 
 用法: python tools/patch_build_rc.py <Build.xml> [res/version.rc]
 """
 import io
+import re
 import sys
+
+RCEXE_ATTR = 'rcexe="rc.exe"'
 
 
 def main(build_xml, rc="res/version.rc"):
     s = io.open(build_xml, encoding="utf-8", errors="replace").read()
-    if "res/version.rc" in s:
-        print("Build.xml: already has %s" % rc)
-        return 0
-    if '<compiler id="exe"' not in s and "rcexe" not in s:
-        print("WARN: rcexe not found in Build.xml, rc may not be compiled")
+    changed = False
 
-    anchor = '<files id="haxe">'
-    if anchor not in s:
-        # 退一步：找任意 <files id=...> 组，插进第一个
-        i = s.find('<files id="')
-        if i < 0:
-            print("ERROR: no <files> group in Build.xml")
-            return 1
-        anchor = s[i:i + s[i:].find(">") + 1]
+    if RCEXE_ATTR not in s:
+        s2 = re.sub(r'<compiler(\s+)id="exe"', r'<compiler ' + RCEXE_ATTR + r'\1id="exe"', s, count=1)
+        if s2 == s:
+            print("WARN: <compiler id=\"exe\"> 没找到，rc 不会参与链接")
+        else:
+            s = s2
+            changed = True
+            print("Build.xml: attached %s" % RCEXE_ATTR)
 
-    s = s.replace(anchor, anchor + '\n   <file name="%s" />' % rc, 1)
-    io.open(build_xml, "w", encoding="utf-8").write(s)
-    print("Build.xml: attached %s" % rc)
+    if rc not in s:
+        anchor = '<files id="haxe">'
+        if anchor not in s:
+            i = s.find('<files id="')
+            if i < 0:
+                print("ERROR: Build.xml 里没有任何 <files> 组")
+                return 1
+            anchor = s[i:i + s[i:].find(">") + 1]
+        s = s.replace(anchor, anchor + '\n   <file name="%s" />' % rc, 1)
+        changed = True
+        print("Build.xml: attached %s" % rc)
+
+    if changed:
+        io.open(build_xml, "w", encoding="utf-8").write(s)
+    else:
+        print("Build.xml: already patched")
     return 0
 
 
