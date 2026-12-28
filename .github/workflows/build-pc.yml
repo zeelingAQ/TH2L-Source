@@ -110,43 +110,19 @@ jobs:
       - name: 换上我们自己编译的 VLC 3.0.21 运行库（非官方二进制）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONIOENCODING: utf-8
         run: |
           set +e
-          OUT=bin/windows/bin
-          [ -d "$OUT" ] || { echo "无产物目录，跳过"; exit 0; }
-          rm -rf vlc-src _vlc.zip
+          rm -f _vlc.zip
           gh release download vlc-src -p vlc-src-3.0.21.zip -O _vlc.zip 2>/dev/null
-          if [ ! -s _vlc.zip ]; then echo "还没有自编 VLC（release vlc-src 未就绪），保持 hxvlc 现状"; exit 0; fi
-          unzip -q -o _vlc.zip -d vlc-src
-          D=$(dirname "$(find vlc-src -maxdepth 3 -type d -name plugins | head -1)")
-          echo "自编 VLC 目录: $D"; ls -l "$D" | head
-          rm -rf "$OUT/plugins"
-          cp -r "$D/plugins" "$OUT/plugins"
-          cp -f "$D/libvlc.dll" "$D/libvlccore.dll" "$OUT/" 2>/dev/null
-          if [ -f "$D/vlc-cache-gen.exe" ]; then
-            cp -f "$D/vlc-cache-gen.exe" "$OUT/"
-            (cd "$OUT" && ./vlc-cache-gen.exe -f plugins plugins/plugins.dat) && echo "plugins.dat 自生成 OK"
+          ls -l _vlc.zip 2>/dev/null
+          python .github/vlc/apply_vlc.py || echo "apply 失败，继续"
+          OUT=bin/windows/bin
+          if [ -f "$OUT/vlc-cache-gen.exe" ]; then
+            (cd "$OUT" && ./vlc-cache-gen.exe -f plugins plugins/plugins.dat) && echo "plugins.dat generated"
             rm -f "$OUT/vlc-cache-gen.exe"
           fi
-          # 只保留官方也有的插件文件名（多出来的我们自己编的模块按官方口径剔除）
-          python - <<'PY'
-          import os, shutil
-          ref = 'refs/pc05_nonasset.txt'
-          allow = set()
-          for line in open(ref, encoding='utf-8', errors='ignore'):
-              p = line.split('\t')[0].strip().replace('\\', '/')
-              if p.startswith('plugins/') and p.count('/') >= 2:
-                  allow.add(os.path.basename(p))
-          print('官方 plugins 文件数(基线):', len(allow))
-          keep = drop = 0
-          for dp, dn, fn in os.walk('bin/windows/bin/plugins'):
-              for f in fn:
-                  if f in allow: keep += 1
-                  else:
-                      os.remove(os.path.join(dp, f)); drop += 1
-          print('保留:', keep, '剔除:', drop)
-          PY
-          echo "换完 plugins 文件数: $(find "$OUT/plugins" -type f | wc -l)"
+          echo "final plugins files: $(find "$OUT/plugins" -type f 2>/dev/null | wc -l)"
           exit 0
 
       - name: 对齐官方：去掉 icon.ico、补 do NOT readme.txt
