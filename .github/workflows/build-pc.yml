@@ -127,6 +127,11 @@ jobs:
             mv assets_pc/assets/* assets_pc/ 2>/dev/null || true
             rmdir assets_pc/assets 2>/dev/null || true
           fi
+          # 官方 manifest 里还有两条不在 assets05.zip 里的资产：根目录的 do NOT readme.txt
+          # 和 plugins/alsoft.ini。之前是构建完再拷进产物，manifest 里就永远少这两条；
+          # 放进 assets 输入让 lime 自己扫进去，条目数和字节数才对得上
+          cp -f "official/do NOT readme.txt" assets_pc/ 2>/dev/null || true
+          mkdir -p assets_pc/plugins && cp -f "official/alsoft.ini" assets_pc/plugins/ 2>/dev/null || true
           echo "assets 条目: $(find assets_pc -type f | wc -l)  字节: $(du -sb assets_pc | cut -f1)"
           ls assets_pc
           PYTHONUTF8=1 python tools/pc_assets.py
@@ -250,6 +255,16 @@ jobs:
           set +e
           PYTHONIOENCODING=utf-8 python tools/gen_vlc_manifest.py bin/windows/bin
           ls -l bin/windows/bin/manifest/ 2>/dev/null
+          exit 0
+
+      - name: 程序结构探针（节表/导入/导出/资源/manifest 条目）
+        if: always()
+        run: |
+          set +e
+          export PYTHONIOENCODING=utf-8
+          python tools/probe_program.py bin/windows/bin probe.txt
+          head -60 probe.txt
+          cp probe.txt pc-report/probe.txt 2>/dev/null || true
           exit 0
 
       - name: 逐条比对程序部分
