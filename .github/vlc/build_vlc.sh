@@ -156,7 +156,8 @@ PP=$(find "$SRC/contrib/win64/postproc" -maxdepth 1 -type d -name 'postproc-*' 2
 echo "postproc 源码目录: ${PP:-未解包}"
 if [ -n "$PP" ]; then
   mkdir -p "$PP/libavutil"
-  MH=$(find "$SRC/contrib/src" -name mathops.h 2>/dev/null | head -1)
+  MH=$(find "$SRC/contrib/win64/ffmpeg" -maxdepth 2 -name mathops.h 2>/dev/null | head -1)
+  [ -z "$MH" ] && MH=$(find "$SRC/contrib/src" -name mathops.h 2>/dev/null | head -1)
   if [ -z "$MH" ]; then
     TB=$(ls "$SRC"/contrib/tarballs/ffmpeg-*.tar.* 2>/dev/null | head -1)
     if [ -n "$TB" ]; then
@@ -175,7 +176,8 @@ cd "$SRC/contrib/win64" || exit 1
 ( make -k .postproc 2>&1 | tail -15 ) || true
 # postproc 自带一套旧 avutil 头，its install-headers 会覆盖 contrib/include/libavutil，
 # 导致 VLC 的 avcodec 模块找不到 av_get_default_channel_layout → 用 ffmpeg 4.4.4 的头盖回来
-FFH=$(find "$SRC/contrib/win64" -maxdepth 3 -type d -name libavutil 2>/dev/null | head -1)
+FFH="$SRC/contrib/win64/ffmpeg/libavutil"
+[ -d "$FFH" ] || FFH=$(find "$SRC/contrib/win64" -maxdepth 3 -type d -name libavutil 2>/dev/null | grep -v postproc | head -1)
 if [ -n "$FFH" ]; then
   for d in libavutil libavcodec libavformat libavfilter libswscale libswresample libpostproc; do
     [ -d "$(dirname "$FFH")/$d" ] && cp -f "$(dirname "$FFH")/$d"/*.h "$SRC/contrib/x86_64-w64-mingw32/include/$d/" 2>/dev/null
@@ -183,6 +185,24 @@ if [ -n "$FFH" ]; then
   echo "ffmpeg 头已从 $FFH 盖回"
 fi
 ( make -k .ass 2>&1 | tail -15 ) || true
+# contrib/lib 里有 libass.a/.la 但没有 libass.pc，pkg-config 判 MISSING 会让 VLC 的 codec/libass 模块整块跳过
+PCD="$SRC/contrib/x86_64-w64-mingw32/lib/pkgconfig"
+mkdir -p "$PCD"
+if [ -f "$SRC/contrib/x86_64-w64-mingw32/lib/libass.a" ] && [ ! -f "$PCD/libass.pc" ]; then
+  {
+    echo "prefix=$SRC/contrib/x86_64-w64-mingw32"
+    echo 'exec_prefix=${prefix}'
+    echo 'libdir=${prefix}/lib'
+    echo 'includedir=${prefix}/include'
+    echo "Name: libass"
+    echo "Description: LibASS is an SSA/ASS subtitles rendering library"
+    echo "Version: 0.17.1"
+    echo "Requires: freetype2 fribidi harfbuzz"
+    echo 'Libs: -L${libdir} -lass'
+    echo 'Cflags: -I${includedir}'
+  } > "$PCD/libass.pc"
+  echo "补写 libass.pc"
+fi
 echo "--- contrib pkg-config 检查:"
 for pc in libass libpostproc; do
   if pkg-config --exists "$pc"; then echo "$pc OK $(pkg-config --modversion "$pc")"; else echo "$pc MISSING"; fi
