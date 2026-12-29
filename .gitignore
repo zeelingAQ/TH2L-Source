@@ -7,3 +7,4 @@ dist/*.idsig
 debug.keystore
 haxe-4.3.6/
 *.log
+__pycache__/

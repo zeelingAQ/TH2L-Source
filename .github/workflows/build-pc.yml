@@ -141,6 +141,19 @@ jobs:
           echo "assets_extra: $(find assets_extra -type f | wc -l) 个" 
           echo "assets 条目: $(find assets_pc -type f | wc -l)  字节: $(du -sb assets_pc | cut -f1)"
           ls assets_pc
+          # 官方 manifest 把这 6 个目录是按 embed 挂牌的（条目只有 id/className/size，**没有 path**），
+          # 它们合计才 ~1.2MB，塞进 exe 放得下；之前 embed 会炸是因为把 13 个字体（jap.ttf 16.7MB 等）
+          # 一起 embed 了。这里把它们从 assets_pc 移到 assets_embed 并保持相对路径，
+          # 再用 <assets path="assets_embed" rename="assets" embed="true"/> 挂牌，key 仍是 assets/...
+          rm -rf assets_embed && mkdir -p assets_embed
+          for d in modpack/scripts modpack/stages modpack/souls modpack/custom_events modpack/custom_notetypes embed/images; do
+            if [ -d "assets_pc/$d" ]; then
+              mkdir -p "assets_embed/$(dirname $d)"
+              mv "assets_pc/$d" "assets_embed/$d"
+            fi
+          done
+          echo "assets_embed: $(find assets_embed -type f | wc -l) 个  字节: $(du -sb assets_embed | cut -f1)"
+          echo "assets_pc 剩: $(find assets_pc -type f | wc -l) 个"
           PYTHONUTF8=1 python tools/pc_assets.py
 
       - name: Cache hxcpp obj

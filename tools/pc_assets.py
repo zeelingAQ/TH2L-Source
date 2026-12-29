@@ -14,6 +14,9 @@ else:
     # assets_extra/do NOT readme.txt 抬成根级 key "do NOT readme.txt"，
     # assets_extra/plugins/alsoft.ini 抬成 "plugins/alsoft.ini"，与官方 manifest 逐字符一致。
     extra = '<assets path="assets_extra" rename="" />\n\t'
-    s2 = s2.replace('<config:android', extra + '<assets path="assets_pc" rename="assets" />\n\t<config:android', 1)
+    # 官方把这 6 个目录以 embed 形式挂牌（manifest 里只有 id/className/size，没有 path），
+    # 它们合计约 1.2MB；必须 embed 才能让条目形态与官方一致，字体不能 embed（16.7MB 会炸 exe）。
+    embed = '<assets path="assets_embed" rename="assets" embed="true" />\n\t'
+    s2 = s2.replace('<config:android', extra + embed + '<assets path="assets_pc" rename="assets" />\n\t<config:android', 1)
     p.write_text(s2, encoding='utf-8')
     print('assets lines:', [l.strip() for l in s2.splitlines() if '<assets' in l])
