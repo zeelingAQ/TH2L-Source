@@ -286,7 +286,8 @@ jobs:
 
       - name: 阶段B 容器内编 VLC + 插件（2019-04-08 镜像：msvcrt 与 _tls_used 布局与官方一致）
         run: |
-          docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" \
+          docker run --rm -u 0 -e SKIP_CONTRIB_MINGW64='${{ github.event.inputs.skip_mingw64 }}' \
+            -v "$PWD:/src:ro" -v "$PWD/out:/out" \
             registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20190408162422' }} \
             bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh vlc'
 
