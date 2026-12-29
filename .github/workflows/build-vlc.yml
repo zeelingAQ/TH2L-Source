@@ -49,6 +49,13 @@ jobs:
               printf "int main(void){return 0;}" > /tmp/t.c
               x86_64-w64-mingw32-gcc /tmp/t.c -o /tmp/t.exe 2>/dev/null
               x86_64-w64-mingw32-objdump -p /tmp/t.exe 2>/dev/null | grep -iE "mb_cur_max|onexit|_assert" | head -4
+              # TLS 模型判据：emutls（--enable-threads=posix 的 gcc）会导入 TlsAlloc/TlsSetValue，
+              # 原生 TLS（--enable-threads=win32）只导入 TlsGetValue。官方插件只有 TlsGetValue。
+              echo "-- TLS 模型:"
+              printf "__thread int gx; __thread int gy; int main(void){gx=1;gy=2;return gx+gy;}" > /tmp/tt.c
+              x86_64-w64-mingw32-gcc -O2 /tmp/tt.c -o /tmp/tt.exe 2>/dev/null
+              x86_64-w64-mingw32-objdump -p /tmp/tt.exe 2>/dev/null | grep -ioE "Tls(Alloc|GetValue|SetValue|Free)" | sort -u | tr '\n' ' '
+              echo
               echo "-- msvcrt dll 里的 CRT 版本串:"
               strings /usr/x86_64-w64-mingw32/lib/libmsvcrt.a 2>/dev/null | grep -m2 -iE "mingw-w64 runtime" 
             ' 2>&1 | tail -12
