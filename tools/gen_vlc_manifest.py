@@ -53,7 +53,9 @@ def main(root):
         url = path.replace('/', '%2F')
         ents.append({'path': url, 'size': size, 'type': 'BINARY', 'id': url})
     s = json.dumps({'name': None, 'assets': ser(ents)}, separators=(',', ':'), ensure_ascii=False)
-    s = s[:-2] + ',"rootPath":"../","version":2,"libraryArgs":[],"libraryType":null}'
+    # 只砍掉 json.dumps 末尾的 '}'，还要保留 assets 字符串自己的收尾引号；
+    # 原来写成 s[:-2] 会把那个引号也砍掉，产出 gh, 而不是 gh", —— JSON 直接非法
+    s = s[:-1] + ',"rootPath":"../","version":2,"libraryArgs":[],"libraryType":null}'
     out = os.path.join(root, 'manifest', 'libvlc.json')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8', newline='') as f: f.write(s)
