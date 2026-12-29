@@ -131,7 +131,16 @@ jobs:
           fi
           # 切了老 tag 之后清单里的新文件就没了，必须在切完之后裁
           python "$GITHUB_WORKSPACE/tools/prune_sdl_files.py" . | tee -a patch_export.log
-          ( haxelib run lime rebuild windows -D HXCPP_OPTIMIZE_LINK -D HXCPP_PDB_FILE=lime.pdb 2>&1 | tee rebuild.log | tail -60 ) || true
+          # 取证用：给 hxcpp 的 msvc 工具链注入链接 map，定位 .rdata 里那 1MB 零区来自哪个符号
+          # （-D HXCPP_PDB_FILE 经 lime rebuild 传不进去，实测 rebuild.log 里 0 次，故直接改工具链 xml）
+          HXLIB=$(haxelib config | tr -d '\r')
+          HXML="$HXLIB/hxcpp/git/toolchain/msvc-toolchain.xml"
+          echo "toolchain xml: $HXML"
+          ls -l "$HXML" || true
+          HXML="$HXML" PYTHONIOENCODING=utf-8 python "$GITHUB_WORKSPACE/tools/patch_map_flag.py" "$HXML" lime.map
+          ( haxelib run lime rebuild windows -D HXCPP_OPTIMIZE_LINK 2>&1 | tee rebuild.log | tail -60 ) || true
+          echo "=== map ==="
+          find .. -name 'lime.map' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "MAP $(stat -c %s "$f") $f"; cp "$f" "$GITHUB_WORKSPACE/out/lime.map" 2>/dev/null || true; done
           echo "=== 结果 ==="
           find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
           find .. -name 'lime.hdll' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
