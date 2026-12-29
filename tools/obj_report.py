@@ -22,12 +22,28 @@ def coff_sections(path):
         return []
     if len(d) < 20:
         return []
+    # hxcpp 用 cl.exe /bigobj，产物是 ANON_OBJECT_HEADER_BIGOBJ（56 字节头），
+    # 节表从 56 开始、节数在 offset 44；普通 COFF 才是 20+optsz。第一版没判断格式，
+    # 结果节表整体错位，读出来的段体积是几十 GB 的垃圾值。
+    is_big = False
     try:
-        nsec = struct.unpack_from("<H", d, 2)[0]
-        optsz = struct.unpack_from("<H", d, 16)[0]
+        sig1 = struct.unpack_from("<H", d, 0)[0]
+        sig2 = struct.unpack_from("<H", d, 2)[0]
+        is_big = (sig1 == 0 and sig2 == 0xFFFF)
+    except Exception:
+        pass
+    try:
+        if is_big:
+            nsec = struct.unpack_from("<I", d, 44)[0]
+            off = 56
+        else:
+            nsec = struct.unpack_from("<H", d, 2)[0]
+            optsz = struct.unpack_from("<H", d, 16)[0]
+            off = 20 + optsz
     except Exception:
         return []
-    off = 20 + optsz
+    if nsec <= 0 or nsec > 200:
+        return []
     out = []
     for i in range(nsec):
         o = off + 40 * i
