@@ -125,10 +125,11 @@ case "${SKIP_CONTRIB_MINGW64:-1}" in
 *) SKIP_M64=1 ;;
 esac
 if [ "$SKIP_M64" = "1" ]; then
-  : > .mingw64
-  # 真正把 v11 头装进 contrib/include 的是 mingw11-fixes（它 install mingw64/mingw-w64-headers/crt/process.h），
+  # 注意：不能用 `: > .mingw64`。contrib 的 make 会先现下载 tarball，tarball 的 mtime 比刚建的空标记新，
+  # make 就判定标记过期、照样重编（前几轮白跑就是栽在这）。标记时间必须**晚于**所有 tarball。
+  touch -d '2037-01-01 00:00:00' .mingw64 .mingw11-fixes
+  # 真正把 v11 头装进 contrib/include 的是 mingw11-fixes（install mingw64/mingw-w64-headers/crt/process.h），
   # 只跳 mingw64 不够，必须连它一起跳，否则 corecrt_startup.h 照样找不到
-  : > .mingw11-fixes
   rm -f "$SRC/contrib/x86_64-w64-mingw32/include/process.h" 2>/dev/null
   echo "已跳过 contrib 的 mingw64 + mingw11-fixes 包（改用工具链自带 mingw-w64 头）"
 fi
