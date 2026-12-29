@@ -36,6 +36,8 @@ class Main extends Sprite {
 		Boot.attach();
 		Boot.installCrashHandler();
 		Boot.log('TH2L 0.5 / psych 1.0.4 底座');
+		// 官方窗口是深色标题栏（exe 里导入了 DwmSetWindowAttribute），这里对齐
+		step('backend.Native.setDarkMode', function() backend.Native.setDarkMode(true));
 
 		var ok:Bool = true;
 		#if VIDEOS_ALLOWED

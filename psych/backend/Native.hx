@@ -83,6 +83,23 @@ class Native
 		#end
 	}
 
+	// 官方 exe 导入了 dwmapi.dll 的 DwmSetWindowAttribute（字符串里还有 Window.setDarkMode），
+	// 我们虽然 buildXml 挂了 dwmapi.lib，但 Native 这个类从没被引用过，整块被 DCE 掉，
+	// 所以导入表里一直没有 dwmapi。这里把 setDarkMode 真正实现出来并在 Main 里调用。
+	public static function setDarkMode(enabled:Bool = true):Void
+	{
+		#if (cpp && windows)
+		untyped __cpp__('
+			getHandle();
+			if (curHandle != (HWND)0) {
+				BOOL v = {0} ? TRUE : FALSE;
+				if (FAILED(DwmSetWindowAttribute(curHandle, attributeDarkMode, &v, sizeof(v))))
+					DwmSetWindowAttribute(curHandle, attributeDarkModeFallback, &v, sizeof(v));
+			}
+		', enabled);
+		#end
+	}
+
 	private static var fixedScaling:Bool = false;
 	public static function fixScaling():Void
 	{
