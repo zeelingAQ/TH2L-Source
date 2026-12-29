@@ -187,7 +187,7 @@ python3 - "$SRC/contrib/src/postproc/rules.mak" <<'PYPATCH'
 import sys
 f = sys.argv[1]
 s = open(f).read()
-line = "\tcd $< && cp -rn ../ffmpeg/libavutil/. libavutil/ 2>/dev/null || true\n"
+line = "\tcd $< && for d in ../ffmpeg ../../ffmpeg $(TOPDIR)/ffmpeg; do if [ -d \"$$d/libavutil\" ]; then cp -rn $$d/libavutil/. libavutil/ 2>/dev/null || true; echo \"mathops 头来源: $$d\"; break; fi; done\n"
 if "cp -rn ../ffmpeg/libavutil" not in s:
     key = "\tcd $< && $(HOSTVARS) ./configure \\\n"
     if key in s:
