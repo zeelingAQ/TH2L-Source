@@ -410,7 +410,16 @@ C="$SRC/contrib/x86_64-w64-mingw32"
 export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
 export CPPFLAGS="-I$C/include"
-export LIBS="-lm -lwinmm -lws2_32"
+# contrib 的 libgpg-error/gcrypt 在 stage A 镜像里编出来带 UCRT 的 `__imp___acrt_iob_func`，
+# 而 stage B 用 msvcrt 链接，libvlccore.la 会因这一个符号失败（make.log 里只有它一个未定义）。
+# 用垫片在内部满足它，保持 msvcrt ABI，不再改变 contrib。
+cat > "$OUT/ucrt_shim.c" <<'EOFC'
+#include <stdio.h>
+FILE *__cdecl __acrt_iob_func(unsigned i) { return i == 0 ? stdin : (i == 1 ? stdout : stderr); }
+void *__imp___acrt_iob_func = (void *)__acrt_iob_func;
+EOFC
+x86_64-w64-mingw32-gcc -c "$OUT/ucrt_shim.c" -o "$OUT/ucrt_shim.o" && echo "UCRT 垫片已编好"
+export LIBS="-lm -lwinmm -lws2_32 $OUT/ucrt_shim.o"
 # configure 的 AC_CHECK_LIB(faad, NeAACDecOpen) 在镜像里判否，但同一条命令我们手工链接是 0 退出（见 2d）。
 # 原因是 VLC configure 会重置 LIBS。直接给 autoconf 缓存变量，跳过这个不可靠的探测。
 export ac_cv_lib_faad_NeAACDecOpen=yes   # 静态 libfaad/libass 依赖 libm/winmm；configure 的 AC_CHECK_LIB 只带 -lfaad
