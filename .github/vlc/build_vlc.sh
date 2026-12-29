@@ -491,7 +491,8 @@ export PROTOC="$(command -v protoc 2>/dev/null || true)"   # 官方插件都带 
   --enable-libass --enable-schroedinger --enable-realrtsp --enable-live555 \
   --enable-shout --enable-goom --enable-sse --enable-mmx --enable-libcddb \
   --enable-postproc --enable-zvbi --disable-telx \
-  --disable-qt --disable-skins2 --disable-spatialaudio --enable-wasapi $CCAST 2>&1 | tee "$OUT/configure.log" | tail -40
+  --disable-qt --disable-skins2 --disable-spatialaudio --enable-wasapi \
+  --disable-directsound --disable-waveout --disable-mmdevice --disable-freetype --disable-sapi $CCAST 2>&1 | tee "$OUT/configure.log" | tail -40
 
 if [ ! -f Makefile ]; then
   echo "!!! configure 没通过，config.log 尾部："
