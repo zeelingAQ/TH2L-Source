@@ -80,13 +80,11 @@ fi
 if [ -s "contrib/tarballs/$PT" ]; then
   sed -i 's#^POSTPROC_URL := .*#POSTPROC_URL := https://downloads.videolan.org/pub/contrib/postproc/#' contrib/src/postproc/rules.mak
   sed -i 's#^POSTPROC_HASH := .*#POSTPROC_HASH := e4982b227779f24f7c54d699d2e247652f69c475#' contrib/src/postproc/rules.mak
-  # 官方 postproc 的 .text 只有 103KB / 222 个函数，我们 300KB / 480 个。
-  # 已排除"未引用函数没被丢"这条路：加 -ffunction-sections + 链接期 --gc-sections
-  # 只掉了 1,536 B，说明那 480 个函数确实都被引用。
-  # 真正的差别是 SIMD 模板：libpostproc 的 postprocess_template.c 用 GCC 内联汇编
-  # 实例化 MMX/MMXEXT/3DNOW/SSE2 五份，MSVC 不支持内联汇编 -> 官方只编了纯 C 一份。
-  # 所以这里对 postproc 关掉 asm，只留 C 路径。
-  sed -i 's#^\t--enable-postproc#\t--enable-postproc \\\n\t--disable-asm#' contrib/src/postproc/rules.mak
+  # 官方 postproc 的 .text 只有 103KB / 222 个函数，我们 300KB / 480 个，判断是
+  # SIMD 模板份数不同（MSVC 不支持内联汇编，官方疑似只编了纯 C 一份）。
+  # 但 --disable-asm 会让 postproc 快照去编 fixed_dsp.c，撞上该快照被裁掉的
+  # libavutil/x86/mathops.h（fatal error: mathops.h: No such file or directory），
+  # 连带 libswscale_plugin 链接失败。先退回已知能出包的配置，这条另找安全的切法。
   grep -E '^POSTPROC_(URL|HASH)' contrib/src/postproc/rules.mak
 fi
 # lua 5.1.4：lua.org 明文 http 偶发被拦，镜像兜底
