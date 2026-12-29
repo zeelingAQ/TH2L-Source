@@ -105,6 +105,30 @@ ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
 for t in wix wixlzx rnnoise libebur128 glslang libplacebo medialibrary qt qtsvg qtdeclarative libaribcaption; do : > ".$t"; done
 # postproc 的 git 校验和会对不上（官方 git 站已挂，用的是镜像里的等价快照），跳过校验
 rm -f .sum-postproc; touch .sum-postproc
+
+# libavcodec_plugin 差异（我们 17,333,247 B / 官方 17,273,224 B，+60,023）：
+# 字符串差分显示我们多出 ffmpeg 的 CUVID/NVDEC/CUDA 硬件解码路径
+#   "CUVID capabilities for %s:" "Could not dynamically load CUDA" "CUDA reinit on flush failed"
+#   "AVHWFramesContext is already initialized with incompatible parameters"
+# 官方插件里没有这些串，说明官方构建的镜像里没有 ffnvcodec 头，ffmpeg configure 自动关掉了。
+# VLC contrib 只写了 --disable-nvenc（编码器），解码侧 cuvid/nvdec/cuda 没关，这里显式关掉。
+# 另外官方 avcodec 导入 msvcrt 的 __mb_cur_max/__dllonexit/_onexit（老 mingw-w64），
+# 我们导入 ___mb_cur_max_func/_assert（新 mingw-w64），mingw-w64 runtime 版本另行用 probe 对齐。
+python3 - "$SRC/contrib/src/ffmpeg/rules.mak" <<'PYFF'
+import sys
+f = sys.argv[1]
+s = open(f).read()
+old = "\t--disable-nvenc \\\n"
+if "--disable-cuvid" in s:
+    print("cuvid 相关开关已存在")
+elif old in s:
+    s = s.replace(old, old + "\t--disable-cuda \\\n\t--disable-cuvid \\\n\t--disable-nvdec \\\n", 1)
+    open(f, "w").write(s)
+    print("已给 FFMPEGCONF 关掉 cuda/cuvid/nvdec")
+else:
+    print("FFMPEGCONF 锚点未找到")
+PYFF
+grep -n "disable-cuvid\|disable-cuda\|disable-nvdec" "$SRC/contrib/src/ffmpeg/rules.mak" 2>/dev/null || true
 # postproc 快照里上游已自行合入 mingw 的 pic 保护，VLC 自带的 win-pic.patch 必然 Hunk FAILED
 # → 去掉这一步打补丁（不是绕过功能，而是该补丁对这份快照已经无意义）
 sed -i '/win-pic\.patch/d' "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
