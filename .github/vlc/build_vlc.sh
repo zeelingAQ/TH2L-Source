@@ -310,7 +310,10 @@ cd "$SRC" || exit 1
 #   所有包含 process.h 的包（libarchive/libmfx/libshout...）全部 fatal error，日志里 600+ 处。
 # 只跳过包还不够（900 行处仍被 touch），这里在 configure 前无条件再清一次，让编译器回落到 sysroot 自带的 process.h。
 CC_INC="$SRC/contrib/x86_64-w64-mingw32/include"
-rm -f "$CC_INC/process.h" "$CC_INC"/corecrt*.h "$CC_INC"/crt*.h 2>/dev/null
+# 只有跳过 mingw64 包时才清 v11 头；若不禁用该包，头与库必须成套，清了反而把 FAAD 链接测挂
+if [ "${SKIP_M64:-1}" = "1" ]; then
+  rm -f "$CC_INC/process.h" "$CC_INC"/corecrt*.h "$CC_INC"/crt*.h 2>/dev/null
+fi
 echo "--- contrib/include 里残留的 v11 CRT 头:"; ls "$CC_INC" | grep -cE '^(process|corecrt|crt)' || true
 
 # === 3b) shout.pc 兜底 ===
