@@ -67,10 +67,18 @@ jobs:
           HV="${{ github.event.inputs.hxcpp_version || '4.3.2' }}"
           mkdir -p "$HOME/haxelib"
           haxelib setup "$(cygpath -w "$HOME/haxelib")"
-          haxelib install hxcpp "$HV" --quiet
+          # 官方 lime.ndll 的 hxcpp 来自 git 主分支（二进制里是
+          # C:\\hostedtoolcache\\windows\\haxe\\4.3.7\\x64\\lib\\hxcpp\\git\\...），
+          # 所以 HV=git 时走 haxelib git，而不是装发布版 4.3.2
+          if [ "$HV" = "git" ]; then
+            haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git --quiet
+            haxelib set hxcpp git || true
+          else
+            haxelib install hxcpp "$HV" --quiet
+            haxelib set hxcpp "$HV"
+          fi
           haxelib install format --quiet
           haxelib install hxp --quiet
-          haxelib set hxcpp "$HV"
           echo "lime=$LV hxcpp=$HV"
           git clone --quiet --depth 1 --recurse-submodules --shallow-submodules --branch "$LV" https://github.com/openfl/lime.git lime_src
           ls lime_src/project | head

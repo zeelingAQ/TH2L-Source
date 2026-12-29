@@ -25,7 +25,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/haxe/releases/download/4.3.6/haxe-4.3.6-win64.zip' -OutFile haxe.zip
+          Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/haxe/releases/download/4.3.7/haxe-4.3.7-win64.zip' -OutFile haxe.zip
           Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-win64.zip' -OutFile neko.zip
           Expand-Archive haxe.zip -DestinationPath _h -Force
           Expand-Archive neko.zip -DestinationPath _n -Force
@@ -61,7 +61,11 @@ jobs:
           haxelib install linc_luajit --quiet
           haxelib install flxanimate --quiet
           haxelib install hxvlc --quiet
-          haxelib install hxcpp 4.3.2 --quiet
+          # 官方 exe 里能看到 D:/Eugene/.../.haxelib/hxcpp/git/src/hx/Lib.cpp，说明作者用的是
+          # hxcpp 的 git 主分支（不是 haxelib 发布版 4.3.2）。exe 与自编 lime.ndll 必须同源，
+          # 所以这里也切到 git。
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git --quiet
+          haxelib set hxcpp git || true
           (yes | haxelib run hxcpp) || true
           haxelib run lime setup || true
           # hxvlc / flxanimate 会顺手拉新版 lime(8.4.0)/openfl(9.6.0)，必须钉回和安卓一样的栈
