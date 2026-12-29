@@ -55,24 +55,24 @@ jobs:
           exit 0
 
       - name: 选 MSVC 工具集（官方 lime.ndll 链接器 14.44 = VS2022 17.14）
-        shell: powershell
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          function Scan { $d=@(); foreach ($r in @("$env:ProgramFiles\Microsoft Visual Studio","${env:ProgramFiles(x86)}\Microsoft Visual Studio")) { if (Test-Path $r) { $d += Get-ChildItem "$r\*\*\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue } }; $d }
-          Scan | ForEach-Object { Write-Host ("TOOLSET " + $_.Name) }
-          $pick = Scan | Where-Object { $_.Name -like "14.44.*" } | Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $pick) {
-            Write-Host "未预装 14.44，安装 VS2022 BuildTools 的 v143-14.44 组件"
-            $exe = "$env:TEMP\vs_BuildTools.exe"
-            Invoke-WebRequest -Uri 'https://aka.ms/vs/17/release/vs_BuildTools.exe' -OutFile $exe
-            $args = @('--quiet','--wait','--norestart','--nocache','--installPath','C:\BT2022','--add','Microsoft.VisualStudio.Component.VC.14.44.x86.x64','--add','Microsoft.VisualStudio.Component.VC.Tools.x86.x64')
-            $pr = Start-Process -FilePath $exe -ArgumentList $args -Wait -PassThru
-            Write-Host "vs_BuildTools exit=$($pr.ExitCode)"
-            $pick = Scan | Where-Object { $_.Name -like "14.44.*" } | Sort-Object Name -Descending | Select-Object -First 1
+          set -uo pipefail
+          scan() {
+            ls -d "/c/Program Files/Microsoft Visual Studio/"*/*/VC/Tools/MSVC/* \
+                  "/c/Program Files (x86)/Microsoft Visual Studio/"*/*/VC/Tools/MSVC/* 2>/dev/null || true
           }
-          if (-not $pick) { throw "找不到 14.44 工具集" }
-          Write-Host "USE TOOLSET $($pick.Name)"
-          "VCTOOLSET=$($pick.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          scan | sed 's|.*/MSVC/|TOOLSET |'
+          pick=$(scan | grep -o '14.44\.[0-9]*' | sort -V | tail -1 || true)
+          if [ -z "$pick" ]; then
+            echo "未预装 14.44，安装 VS2022 BuildTools 对应组件"
+            curl -sSL -o "$RUNNER_TEMP/vs_BuildTools.exe" https://aka.ms/vs/17/release/vs_BuildTools.exe
+            cmd //c "$(cygpath -w "$RUNNER_TEMP/vs_BuildTools.exe") --quiet --wait --norestart --nocache --installPath C:\BT2022 --add Microsoft.VisualStudio.Component.VC.14.44.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64" || true
+            pick=$(scan | grep -o '14.44\.[0-9]*' | sort -V | tail -1 || true)
+          fi
+          if [ -z "$pick" ]; then echo "找不到 14.44 工具集"; exit 1; fi
+          echo "USE TOOLSET $pick"
+          echo "VCTOOLSET=$pick" >> "$GITHUB_ENV"
 
       - name: Setup MSVC x64（钉到 14.44）
         uses: ilammy/msvc-dev-cmd@v1
