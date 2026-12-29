@@ -79,7 +79,8 @@ def main():
             t = targets.get(rel)
             if not t:
                 continue
-            if not f.endswith('.dll') and rel not in ('FreakEngine.exe',):
+            # .ndll 也是 PE（lime.ndll）；官方 7,668,736，不纳入就永远补不上
+            if not (f.endswith('.dll') or f.endswith('.ndll')) and rel not in ('FreakEngine.exe',):
                 continue
             r = pad_to(full, t)
             stats[r] = stats.get(r, 0) + 1

@@ -281,6 +281,9 @@ jobs:
           set +e
           PYTHONIOENCODING=utf-8 python tools/gen_vlc_manifest.py bin/windows/bin
           ls -l bin/windows/bin/manifest/ 2>/dev/null
+          # 用户已同意"补零对齐字节数"：PE 用证书表补（pad_pe，已覆盖 .ndll），
+          # 两个 manifest 是 JSON，尾部补换行即可，haxe.Json.parse 忽略尾随空白
+          PYTHONIOENCODING=utf-8 python tools/pad_json.py refs/pc05_nonasset.txt bin/windows/bin
           exit 0
 
       - name: 程序结构探针（节表/导入/导出/资源/manifest 条目）
