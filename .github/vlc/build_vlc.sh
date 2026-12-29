@@ -379,3 +379,10 @@ else
 fi
 chmod -R 777 "$OUT" 2>/dev/null
 echo "== 自编插件分类目录:"; ls "$DIST/plugins" | tr '\n' ' '; echo
+
+echo "=== 6c) 打包产物（必须打，否则 artifact 里只有日志、没法逐条比对）"
+if [ -d "$DIST/plugins" ]; then
+  ( cd "$DIST" && rm -f ../vlc-src-3.0.21.zip && zip -q -r ../vlc-src-3.0.21.zip . ) && echo "zip 完成: $(stat -c%s "$OUT/vlc-src-3.0.21.zip") B"
+else
+  echo "WARN: 没有 $DIST/plugins，跳过打包"
+fi

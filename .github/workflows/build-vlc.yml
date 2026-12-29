@@ -248,7 +248,7 @@ jobs:
             out/make.log
             out/install.log
             out/contrib.log
-            out/dist/modules_built.txt
+            out/dist/**
 
   vlc:
     if: github.event.inputs.probe != 'true' && github.event.inputs.probe != 'toolchain' && github.event.inputs.two_stage == 'true'
