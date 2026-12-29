@@ -17,6 +17,9 @@ on:
       image_tag_contrib:
         description: "contrib 阶段镜像 tag（仅 two_stage=true 的两阶段 job 用）"
         default: "20200514184748"
+      hybrid:
+        description: "是否跑 hybrid job（2020 镜像环境 + 2019 镜像 mingw 工具链）"
+        default: "false"
       two_stage:
         description: "是否跑两阶段 job（2020 编 contrib + 2019 编 VLC）。默认 false：只跑单镜像 2019 全流程"
         default: "false"
@@ -93,7 +96,6 @@ jobs:
               echo "-- libmsvcrt.a 里的 CRT 符号:"; nm -A /usr/x86_64-w64-mingw32/lib/libmsvcrt.a 2>/dev/null | grep -oE "___?_?_?mb_cur_max[a-z_]*|__dllonexit|_onexit" | sort -u
               echo "-- 实测 dll 的 msvcrt 导入:"
               printf "__thread int g; __declspec(dllexport) int f(void){return g;}\n" > /tmp/a.c
-              x86_64-w64-mingw32-gcc -shared -O2 /tmp/a.c -o /tmp/a.dll 2>&1 | head -3
               x86_64-w64-mingw32-objdump -p /tmp/a.dll 2>/dev/null | grep -iE "mb_cur_max|onexit" 
               echo "-- 实测 dll 的 .tls:"
               x86_64-w64-mingw32-objdump -h /tmp/a.dll 2>/dev/null | grep -E "\.tls"
@@ -116,6 +118,80 @@ jobs:
           du -sh /tmp/optall/* 2>/dev/null
           docker rm -f $CID >/dev/null 2>&1
           exit 0
+
+  # 混合工具链：2020 镜像的构建环境（cmake/meson/autoconf 都能干活）+ 2019-04-08 镜像的 mingw 工具链
+  # （老 mingw-w64 runtime：msvcrt 导入 __dllonexit/_onexit、_tls_used 落 .tls、win32 线程模型无 emutls）。
+  # 两条纯镜像路线都已实测失败：2019 单镜像 contrib 编不动；2020 编 contrib + 2019 编 VLC 链接不了 libfaad。
+  hybrid:
+    if: github.event.inputs.hybrid == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            tools
+            refs
+
+      - name: 从 2019 镜像里取出 mingw 工具链
+        run: |
+          set -euo pipefail
+          docker pull -q registry.videolan.org/vlc-debian-win64:20190408162422
+          CID=$(docker create registry.videolan.org/vlc-debian-win64:20190408162422)
+          mkdir -p tc
+          for p in /opt/gcc-x86_64-w64-mingw32 /usr/x86_64-w64-mingw32 /usr/lib/gcc/x86_64-w64-mingw32 /usr/bin/x86_64-w64-mingw32-gcc; do
+            docker cp "$CID:$p" tc/ 2>/dev/null && echo "取到 $p" || echo "无 $p"
+          done
+          docker rm -f $CID >/dev/null 2>&1 || true
+          du -sh tc/* 2>/dev/null
+          echo "-- 工具链里带的 gcc 版本:"
+          find tc -maxdepth 3 -name 'x86_64-w64-mingw32-gcc*' | head
+          chmod -R a+rX tc || true
+
+      - name: 容器内全流程（2020 环境 + 2019 工具链）
+        run: |
+          set -euo pipefail
+          mkdir -p "$PWD/out" && chmod -R 777 "$PWD/out"
+          docker pull -q registry.videolan.org/vlc-debian-win64:20200514184748
+          docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" -v "$PWD/tc:/tc:ro" \
+            registry.videolan.org/vlc-debian-win64:20200514184748 \
+            bash -c '
+              cp -a /tc/. / 2>/dev/null || true
+              export PATH=/opt/gcc-x86_64-w64-mingw32/bin:/usr/bin:$PATH
+              hash -r
+              echo "== 实际用的 gcc:"; which x86_64-w64-mingw32-gcc; x86_64-w64-mingw32-gcc --version | head -1
+              x86_64-w64-mingw32-gcc -v 2>&1 | grep -E "enable-threads|Configured with" | head -2
+              echo "== 实测 dll 的 TLS 模型与 msvcrt 导入:"
+              printf '__thread int g; __declspec(dllexport) int f(void){return g;}\n' > /tmp/a.c
+              x86_64-w64-mingw32-gcc -shared -O2 /tmp/a.c -o /tmp/a.dll
+              x86_64-w64-mingw32-objdump -p /tmp/a.dll | grep -iE "TlsAlloc|TlsGetValue|mb_cur_max|onexit"
+              x86_64-w64-mingw32-objdump -h /tmp/a.dll | grep -E "\.tls"
+              cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh
+              bash /tmp/build_vlc.sh
+            '
+
+      - name: 摘要（失败也打印）
+        if: always()
+        run: |
+          set +e
+          echo "== configure 结论:"; grep -E "^configure: (error|warning)" out/configure.log 2>/dev/null | head -20
+          echo "== contrib 失败点:"; grep -E "make.*\*\*\*|^configure: error" out/contrib.log 2>/dev/null | head -40
+          echo "== contrib pkgconfig 数:"; ls out/work/vlc-3.0.21/contrib/x86_64-w64-mingw32/lib/pkgconfig 2>/dev/null | wc -l
+          echo "== plugins 数:"; ls out/dist/plugins 2>/dev/null | wc -l
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vlc-source-hybrid
+          path: |
+            out/vlc-src-3.0.21.zip
+            out/configure.log
+            out/make.log
+            out/install.log
+            out/contrib.log
+            out/dist/modules_built.txt
 
   # 单镜像全流程（contrib + VLC 都在 20190408162422 里编）。
   # 官方就是这么编的：contrib 与插件同一套 mingw-w64 runtime，插件的 .tls / msvcrt 导入才可能一致。
