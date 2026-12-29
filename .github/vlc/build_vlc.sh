@@ -137,23 +137,23 @@ grep -c "win-pic" "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
 # postproc 体积差：官方插件 .text 102,944 B / 232 个函数，我们 300,448 B / 622 个函数
 # （.pdata 2784 vs 7464 字节，x64 每条 12 字节）。差的 390 个函数全是 x86 asm 例程。
 # VideoLAN 官方 win64 构建机没装 yasm，configure 检测失败后静默关掉 x86asm —— 这就是来源。
-# 显式 --disable-x86asm 与官方对齐（C/intrinsics 路径仍在，功能不缺，只是没有手写汇编）。
+# 显式 --disable-yasm 与官方对齐（C/intrinsics 路径仍在，功能不缺，只是没有手写汇编）。
 python3 - "$SRC/contrib/src/postproc/rules.mak" <<'PYPATCH2'
 import sys
 f = sys.argv[1]
 s = open(f).read()
-if "--disable-x86asm" in s:
-    print("--disable-x86asm 已存在")
+if "--disable-yasm" in s:
+    print("--disable-yasm 已存在")
 else:
     old = "\t--enable-postproc"
     if old in s:
-        s = s.replace(old, "\t--enable-postproc \\\n\t--disable-x86asm", 1)
+        s = s.replace(old, "\t--enable-postproc \\\n\t--disable-yasm", 1)
         open(f, "w").write(s)
-        print("已给 POSTPROCCONF 加 --disable-x86asm")
+        print("已给 POSTPROCCONF 加 --disable-yasm")
     else:
         print("POSTPROCCONF 锚点未找到")
 PYPATCH2
-grep -n "disable-x86asm" "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
+grep -n "disable-yasm" "$SRC/contrib/src/postproc/rules.mak" 2>/dev/null || true
 
 # postproc 的 git 快照裁掉了 libavutil/mathops.h，而 fixed_dsp.h 会 include 它 →
 # 从同版本的 ffmpeg 源码里把 libavutil 缺的头补齐（源码之间互相补，不用任何二进制）
