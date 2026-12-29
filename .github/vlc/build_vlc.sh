@@ -302,6 +302,38 @@ x86_64-w64-mingw32-nm "$C0/lib/libfaad.a" 2>/dev/null | grep -c " T NeAACDecOpen
 
 echo "=== 3) configure VLC"
 cd "$SRC" || exit 1
+
+# === 3a) 清掉 contrib 装进来的 v11 CRT 头 ===
+# contrib 的 mingw64 / mingw11-fixes 包会把 mingw-w64 v11 的头装到 contrib/include：
+#   process.h 第 10 行 #include <corecrt_startup.h>，而官方用的老工具链没有这个头 →
+#   所有包含 process.h 的包（libarchive/libmfx/libshout...）全部 fatal error，日志里 600+ 处。
+# 只跳过包还不够（900 行处仍被 touch），这里在 configure 前无条件再清一次，让编译器回落到 sysroot 自带的 process.h。
+CC_INC="$SRC/contrib/x86_64-w64-mingw32/include"
+rm -f "$CC_INC/process.h" "$CC_INC"/corecrt*.h "$CC_INC"/crt*.h 2>/dev/null
+echo "--- contrib/include 里残留的 v11 CRT 头:"; ls "$CC_INC" | grep -cE '^(process|corecrt|crt)' || true
+
+# === 3b) shout.pc 兜底 ===
+# 2019 镜像里 libshout 能编出来（libshout.a 存在）但 shout.pc 没被 install 到 pkgconfig 目录，
+# configure 于是报 "Library shout >= 2.1 needed for shout was not found"。缺就自己写一个。
+PCD="$SRC/contrib/x86_64-w64-mingw32/lib/pkgconfig"
+echo "--- pkgconfig 里 shout/ogg/theora:"; ls "$PCD" 2>/dev/null | grep -iE 'shout|ogg|theora' || echo "(无)"
+if [ ! -f "$PCD/shout.pc" ] && [ -f "$SRC/contrib/x86_64-w64-mingw32/lib/libshout.a" ]; then
+  cat > "$PCD/shout.pc" <<EOF
+prefix=$SRC/contrib/x86_64-w64-mingw32
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+
+Name: Shout
+Description: Icecast streaming library
+Version: 2.4.1
+Requires: ogg
+Libs: -L\${libdir} -lshout
+Libs.private: -lws2_32 -lwinmm
+Cflags: -I\${includedir}/shout
+EOF
+  echo "已补写 shout.pc"
+fi
 C="$SRC/contrib/x86_64-w64-mingw32"
 export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
