@@ -13,6 +13,15 @@ set -uo pipefail
 #       build_vlc.sh vlc      跳过 contrib，直接编译 VLC
 #       build_vlc.sh          全部（默认，单镜像模式）
 STAGE="${1:-all}"
+# curl 包装：镜像里的 curl 走 http2 时偶发 "Error in the HTTP2 framing layer" 导致源码包下载失败
+mkdir -p /usr/local/bin
+if [ ! -f /usr/local/bin/curl.real ] && [ -x /usr/bin/curl ]; then
+  mv /usr/bin/curl /usr/local/bin/curl.real 2>/dev/null || cp /usr/bin/curl /usr/local/bin/curl.real
+  printf '#!/bin/sh\nexec /usr/local/bin/curl.real --http1.1 "$@"\n' > /usr/bin/curl
+  chmod +x /usr/bin/curl
+  echo "已装 curl --http1.1 包装"
+fi
+
 
 OUT=/out
 WORK=$OUT/work
@@ -300,6 +309,8 @@ fi
 # 2c) postproc 头/pc 补齐：postproc 的 install 把 postprocess.h 装到了 win64 前缀，
 # 而 VLC configure 按 contrib/x86_64-w64-mingw32/include/postproc 找 → 报 postproc/postprocess.h no。
 CROOT="$SRC/contrib/x86_64-w64-mingw32"
+export PKG_CONFIG_LIBDIR="$CROOT/lib/pkgconfig"
+export PKG_CONFIG_PATH="$CROOT/lib/pkgconfig"
 FFSRC="$SRC/contrib/win64/ffmpeg"
 if [ -f "$FFSRC/libpostproc/postprocess.h" ]; then
   mkdir -p "$CROOT/include/postproc"
@@ -403,7 +414,40 @@ export LIBS="-lm -lwinmm -lws2_32"
 # configure 的 AC_CHECK_LIB(faad, NeAACDecOpen) 在镜像里判否，但同一条命令我们手工链接是 0 退出（见 2d）。
 # 原因是 VLC configure 会重置 LIBS。直接给 autoconf 缓存变量，跳过这个不可靠的探测。
 export ac_cv_lib_faad_NeAACDecOpen=yes   # 静态 libfaad/libass 依赖 libm/winmm；configure 的 AC_CHECK_LIB 只带 -lfaad
-export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
+export LDFLAGS="-L$C/lib -Wl,--build-id"
+# ---- chromecast 需要 protoc（官方包里确实有 stream_out/libstream_out_chromecast_plugin.dll，
+# 所以不能 --disable-chromecast）。镜像 PATH 里挂着 /opt/protobuf/bin 但没有 protoc 二进制；
+# contrib 编出来的是 Windows 版 protoc.exe，configure 用不了。这里补一个本机可用的 protoc。
+CCAST=""
+ensure_protoc() {
+  command -v protoc >/dev/null 2>&1 && return 0
+  for d in /opt/protobuf/bin /opt/protobuf/protobuf*/bin /usr/local/protobuf/bin /usr/bin; do
+    if [ -x "$d/protoc" ]; then PATH="$d:$PATH"; export PATH; return 0; fi
+  done
+  # 用 contrib 的 protobuf 源码包，本机编译 protoc（只编 protoc，几分钟）
+  local tb
+  tb=$(ls "$SRC"/contrib/tarballs/protobuf-*.tar.* 2>/dev/null | head -1)
+  if [ -n "$tb" ]; then
+    local d; d=$(mktemp -d)
+    tar xf "$tb" -C "$d" >/dev/null 2>&1 || true
+    local pd; pd=$(find "$d" -maxdepth 1 -mindepth 1 -type d | head -1)
+    if [ -n "$pd" ] && [ -x "$pd/configure" ]; then
+      ( cd "$pd" && ./configure --prefix=/usr/local --disable-shared >/dev/null 2>&1         && make -j"$(nproc)" protoc >/dev/null 2>&1         && cp -f src/protoc /usr/local/bin/protoc ) || true
+    fi
+    rm -rf "$d"
+    command -v protoc >/dev/null 2>&1 && return 0
+  fi
+  ( apt-get update -qq && apt-get install -y -qq protobuf-compiler ) >/dev/null 2>&1 || true
+  command -v protoc >/dev/null 2>&1
+}
+if ensure_protoc; then
+  echo "protoc: $(command -v protoc) $(protoc --version 2>/dev/null)"
+  CCAST="--enable-chromecast"
+else
+  echo "!!! protoc 仍不可用，临时 --disable-chromecast（会少 stream_out/libstream_out_chromecast_plugin.dll）"
+  CCAST="--disable-chromecast"
+fi
+export PROTOC="$(command -v protoc 2>/dev/null || true)"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
 # 注意：不能加 --disable-freetype。官方包里确实没有 text_renderer/libfreetype_plugin.dll，
 # 但 libass_plugin 链接 libfontconfig.a 时需要 freetype 的 FT_Get_MM_Var / FT_Get_BDF_Property，
 # 关掉会直接链接失败（上一轮 637b5fd 就是这么挂的）。多余的那个 freetype 插件交给
@@ -419,7 +463,7 @@ export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（l
   --enable-libass --enable-schroedinger --enable-realrtsp --enable-live555 \
   --enable-shout --enable-goom --enable-sse --enable-mmx --enable-libcddb \
   --enable-postproc --enable-zvbi --disable-telx \
-  --disable-qt --disable-skins2 --disable-spatialaudio --enable-wasapi 2>&1 | tee "$OUT/configure.log" | tail -40
+  --disable-qt --disable-skins2 --disable-spatialaudio --enable-wasapi $CCAST 2>&1 | tee "$OUT/configure.log" | tail -40
 
 if [ ! -f Makefile ]; then
   echo "!!! configure 没通过，config.log 尾部："
