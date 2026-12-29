@@ -276,7 +276,8 @@ export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（l
   --enable-avcodec --enable-merge-ffmpeg --enable-dca --enable-mpc \
   --enable-libass --enable-schroedinger --enable-realrtsp --enable-live555 \
   --enable-shout --enable-goom --enable-sse --enable-mmx --enable-libcddb \
-  --enable-postproc --enable-zvbi --disable-telx 2>&1 | tee "$OUT/configure.log" | tail -40
+  --enable-postproc --enable-zvbi --disable-telx \
+  --disable-qt --disable-skins2 --disable-freetype --disable-spatialaudio --disable-wasapi 2>&1 | tee "$OUT/configure.log" | tail -40
 
 echo "=== 4) 编译 VLC"
 make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
@@ -326,5 +327,11 @@ INI=$(find "$SRC/contrib" "$OUT/root" -name 'alsoft.ini' 2>/dev/null | head -1)
 if [ -n "$INI" ]; then cp -f "$INI" "$DIST/plugins/alsoft.ini"; echo "alsoft.ini <- $INI"; else echo "WARN: 没找到 alsoft.ini"; fi
 echo "dll 总数: $(find "$DIST/plugins" -name '*.dll' | wc -l)"
 ls -l "$DIST/plugins" | head -5
+echo "=== 6b) 插件归一化：去 COFF 符号表 → 补零到官方字节数 → 剔除非官方模块"
+if [ -f /src/tools/normalize_plugins.py ] && [ -f /src/refs/pc05_nonasset.txt ]; then
+  python3 /src/tools/normalize_plugins.py "$DIST/plugins" /src/refs/pc05_nonasset.txt 2>&1 | tail -30
+else
+  echo "WARN: 归一化脚本或官方清单不在 /src 下，跳过"
+fi
 chmod -R 777 "$OUT" 2>/dev/null
 echo "== 自编插件分类目录:"; ls "$DIST/plugins" | tr '\n' ' '; echo
