@@ -7,6 +7,10 @@ import io, os, re, sys
 
 def main(d):
     p = d + '/lib/sdl-files.xml'
+    if not os.path.exists(p):
+        # lime 8.x 起没有这个清单文件（文件列表内联进 Build.xml），无需裁剪
+        print('lib/sdl-files.xml: 不存在，跳过裁剪')
+        return 0
     s = io.open(p, encoding='utf-8').read()
     root = d + '/lib/sdl'
     dropped, kept = [], 0

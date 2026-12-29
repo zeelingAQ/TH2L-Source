@@ -118,8 +118,8 @@ python3 - "$SRC/contrib/src/postproc/rules.mak" <<'PYPATCH'
 import sys
 f = sys.argv[1]
 s = open(f).read()
-line = "\tcd $< && for h in ../ffmpeg/libavutil/*.h; do b=$$(basename $$h); [ -f libavutil/$$b ] || cp $$h libavutil/; done\n"
-if "for h in ../ffmpeg/libavutil" not in s:
+line = "\tcd $< && cp -rn ../ffmpeg/libavutil/. libavutil/ 2>/dev/null || true\n"
+if "cp -rn ../ffmpeg/libavutil" not in s:
     key = "\tcd $< && $(HOSTVARS) ./configure \\\n"
     if key in s:
         s = s.replace(key, line + key, 1)

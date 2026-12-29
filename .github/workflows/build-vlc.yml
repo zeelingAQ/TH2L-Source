@@ -107,7 +107,7 @@ jobs:
             out/fetch.log
 
       - name: 发布到 release vlc-src
-        if: always()
+        if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
