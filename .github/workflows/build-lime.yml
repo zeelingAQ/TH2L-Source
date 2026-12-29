@@ -77,7 +77,8 @@ jobs:
             # 会直接报 "Can't continue without hxcpp.n"（第一次这么挂掉了，artifact 只有 360 B）
             HC=$(haxelib path hxcpp | head -1 | sed 's/[\\/]$//')
             echo "hxcpp src: $HC"
-            ( cd "$HC" && neko run.n ) || ( cd "$HC" && neko tools/hxcpp/run.n )
+            # 官方给的自举指令就是 tools/hxcpp 下 haxe compile.hxml（run.n 只会提示这句话）
+          ( cd "$HC/tools/hxcpp" && haxe compile.hxml )
             ls -l "$HC/hxcpp.n" || true
           else
             haxelib install hxcpp "$HV" --quiet

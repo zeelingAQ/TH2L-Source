@@ -70,7 +70,8 @@ jobs:
           # "Can't continue without hxcpp.n" 然后退出，必须显式 neko run.n 自举
           HC=$(haxelib path hxcpp | head -1 | sed 's/[\\/]$//')
           echo "hxcpp src: $HC"
-          ( cd "$HC" && neko run.n ) || ( cd "$HC" && neko tools/hxcpp/run.n )
+          # 官方给的自举指令就是 tools/hxcpp 下 haxe compile.hxml（run.n 只会提示这句话）
+          ( cd "$HC/tools/hxcpp" && haxe compile.hxml )
           ls -l "$HC/hxcpp.n" || true
           haxelib run lime setup || true
           # hxvlc / flxanimate 会顺手拉新版 lime(8.4.0)/openfl(9.6.0)，必须钉回和安卓一样的栈
