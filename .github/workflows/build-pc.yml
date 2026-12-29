@@ -197,13 +197,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: bin/windows/obj
-          key: hxcpp-obj-${{ hashFiles('Project.xml','app/**/*.hx','psych/**/*.hx') }}
+          key: hxcpp-obj-ltcg-${{ hashFiles('Project.xml','app/**/*.hx','psych/**/*.hx') }}
           restore-keys: hxcpp-obj-
 
       - name: lime build windows
         run: |
           set -euo pipefail
-          haxelib run lime build windows -release 2>&1 | tee build_pc.log
+          haxelib run lime build windows -release -D HXCPP_OPTIMIZE_LINK 2>&1 | tee build_pc.log
           tail -20 build_pc.log
           echo "--- bin/windows 顶层:"
           ls -la bin/windows | head -60

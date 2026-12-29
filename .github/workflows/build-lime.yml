@@ -87,9 +87,10 @@ jobs:
           # 官方 lime.ndll 的 .rdata 只有 2.23 MB，我们 3.34 MB；.text 却小 0.52 MB。
           # 典型差异是官方开了全程序优化（/GL + /LTCG）把重复的字符串/COMDAT 合并掉了。
           # 先试给 hxcpp 传编译/链接开关，日志里会用 cl/link 命令行验证是否生效。
-          export HXCPP_EXTRA_CXXFLAGS="/GL"
-          export HXCPP_EXTRA_LINKFLAGS="/LTCG"
-          export HXCPP_EXTRA_CFLAGS="/GL"
+          # HXCPP_EXTRA_* 这一套 hxcpp 不认（rebuild.log 里 /GL 出现 0 次），
+          # 真正的开关是 hxcpp 内建 define：msvc-toolchain.xml 里
+          #   <flag value="-GL" if="HXCPP_OPTIMIZE_LINK" ...>   <flag value="-LTCG" if="HXCPP_OPTIMIZE_LINK">
+          # 所以用 lime rebuild 的 -D 透传给它
           LV="${{ github.event.inputs.lime_version || '8.1.2' }}"
           HV="${{ github.event.inputs.hxcpp_version || 'git' }}"
           mkdir -p "$HOME/haxelib"
@@ -130,7 +131,7 @@ jobs:
           fi
           # 切了老 tag 之后清单里的新文件就没了，必须在切完之后裁
           python "$GITHUB_WORKSPACE/tools/prune_sdl_files.py" . | tee -a patch_export.log
-          ( haxelib run lime rebuild windows 2>&1 | tee rebuild.log | tail -60 ) || true
+          ( haxelib run lime rebuild windows -D HXCPP_OPTIMIZE_LINK 2>&1 | tee rebuild.log | tail -60 ) || true
           echo "=== 结果 ==="
           find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
           find .. -name 'lime.hdll' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
