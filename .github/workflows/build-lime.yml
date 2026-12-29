@@ -73,6 +73,12 @@ jobs:
           if [ "$HV" = "git" ]; then
             haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git --quiet
             haxelib set hxcpp git || true
+            # haxelib git 装的是源码树，没有预编译的 hxcpp.n；不先自举
+            # 会直接报 "Can't continue without hxcpp.n"（第一次这么挂掉了，artifact 只有 360 B）
+            HC=$(haxelib path hxcpp | head -1 | sed 's/[\\/]$//')
+            echo "hxcpp src: $HC"
+            ( cd "$HC" && neko run.n ) || ( cd "$HC" && neko tools/hxcpp/run.n )
+            ls -l "$HC/hxcpp.n" || true
           else
             haxelib install hxcpp "$HV" --quiet
             haxelib set hxcpp "$HV"
