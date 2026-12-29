@@ -306,6 +306,8 @@ export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（l
 # 但 libass_plugin 链接 libfontconfig.a 时需要 freetype 的 FT_Get_MM_Var / FT_Get_BDF_Property，
 # 关掉会直接链接失败（上一轮 637b5fd 就是这么挂的）。多余的那个 freetype 插件交给
 # tools/normalize_plugins.py 按官方清单剔掉即可。
+# 官方包里 access/libaccess_wasapi_plugin.dll 是有的（我们之前 --disable-wasapi 把它关了），
+# 所以这里改成 --enable-wasapi；directsound/waveout/mmdevice 官方都没有，交给 normalize_plugins 按清单剔。
 # 选项照 VLC 源码自带的官方 win32 构建脚本 extras/package/win32/configure.sh 对齐
 # （该脚本就在我们编译的这份源码树里，不是任何已编译产物）
 ./configure --host=x86_64-w64-mingw32 --build=x86_64-pc-linux-gnu \
@@ -315,7 +317,7 @@ export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（l
   --enable-libass --enable-schroedinger --enable-realrtsp --enable-live555 \
   --enable-shout --enable-goom --enable-sse --enable-mmx --enable-libcddb \
   --enable-postproc --enable-zvbi --disable-telx \
-  --disable-qt --disable-skins2 --disable-spatialaudio --disable-wasapi 2>&1 | tee "$OUT/configure.log" | tail -40
+  --disable-qt --disable-skins2 --disable-spatialaudio --enable-wasapi 2>&1 | tee "$OUT/configure.log" | tail -40
 
 if [ ! -f Makefile ]; then
   echo "!!! configure 没通过，config.log 尾部："
