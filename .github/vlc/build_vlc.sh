@@ -112,6 +112,17 @@ ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | wc -l
 # 官方 355 个插件里没有这些东西，直接标记完成，省时间也避开它们的烂源站
 #   wix/wixlzx=安装器打包  rnnoise/libebur128/glslang/libplacebo/medialibrary/qt*/libaribcaption=官方都没编
 for t in wix wixlzx rnnoise libebur128 glslang libplacebo medialibrary qt qtsvg qtdeclarative libaribcaption; do : > ".$t"; done
+
+# contrib 的 mingw64 包会把 mingw-w64 **v11** 的 CRT 头装进 contrib/include（含 v11 的 process.h），
+# 于是所有插件编译时 -I 先命中 v11 头，产物就变成「v11 头 + 老 CRT 库」的混合体：
+#   msvcrt 导入 ___mb_cur_max_func（官方是 __mb_cur_max/__dllonexit/_onexit）、
+#   .tls 只剩 16 字节（官方 104）、每个插件多导入 realloc 且 .text +32。
+# 官方插件是按工具链自带那套 mingw-w64 头编的，所以这里直接跳过该包，让头文件回落到工具链自带的。
+if [ "${SKIP_CONTRIB_MINGW64:-0}" = "1" ]; then
+  : > .mingw64
+  rm -f "$SRC/contrib/x86_64-w64-mingw32/include/process.h" 2>/dev/null
+  echo "已跳过 contrib 的 mingw64 包（改用工具链自带 mingw-w64 头）"
+fi
 # postproc 的 git 校验和会对不上（官方 git 站已挂，用的是镜像里的等价快照），跳过校验
 rm -f .sum-postproc; touch .sum-postproc
 

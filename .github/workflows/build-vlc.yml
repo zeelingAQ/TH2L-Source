@@ -17,6 +17,9 @@ on:
       image_tag_contrib:
         description: "contrib 阶段镜像 tag（仅 two_stage=true 的两阶段 job 用）"
         default: "20200514184748"
+      skip_mingw64:
+        description: "跳过 contrib 的 mingw64 包（v11 头会盖掉工具链自带 CRT 头，导致 msvcrt 符号/.tls 与官方不符）"
+        default: "true"
       hybrid:
         description: "是否跑 hybrid job（2020 镜像环境 + 2019 镜像 mingw 工具链）"
         default: "false"
@@ -155,6 +158,7 @@ jobs:
           mkdir -p "$PWD/out" && chmod -R 777 "$PWD/out"
           docker pull -q registry.videolan.org/vlc-debian-win64:20200514184748
           docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" -v "$PWD/tc:/tc:ro" \
+            -e SKIP_CONTRIB_MINGW64="${{ github.event.inputs.skip_mingw64 || 'true' }}" \
             registry.videolan.org/vlc-debian-win64:20200514184748 \
             bash -c '
               cp -a /tc/. / 2>/dev/null || true
@@ -219,6 +223,7 @@ jobs:
         run: |
           mkdir -p "$PWD/out" && chmod -R 777 "$PWD/out"
           docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" \
+            -e SKIP_CONTRIB_MINGW64="${{ github.event.inputs.skip_mingw64 || 'true' }}" \
             registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20190408162422' }} \
             bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh'
 
