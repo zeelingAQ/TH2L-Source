@@ -69,12 +69,60 @@ jobs:
           done
           exit 0
 
+  # 只探两版镜像的 mingw 工具链分布与 runtime 指纹，不编译。
+  # 目的：确认能否把 2019-04-08 镜像的 mingw-w64 runtime（msvcrt 导入 __dllonexit/_onexit、_tls_used 落 .tls）
+  # 搬进 2020 镜像里用——2019 镜像自己编不动 contrib，2020 镜像的 runtime 又跟官方不一致。
+  toolchain_probe:
+    if: github.event.inputs.probe == 'toolchain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 两版镜像的 gcc 位置、runtime 宏、libmsvcrt 符号、实测 dll 的 .tls 与 msvcrt 导入
+        run: |
+          set +e
+          for t in 20190408162422 20200514184748 ; do
+            echo "############################## tag=$t"
+            docker pull -q registry.videolan.org/vlc-debian-win64:$t 2>&1 | tail -1
+            docker run --rm registry.videolan.org/vlc-debian-win64:$t bash -c '
+              echo "-- which gcc:"; which x86_64-w64-mingw32-gcc; readlink -f $(which x86_64-w64-mingw32-gcc)
+              echo "-- /opt 内容:"; ls -1 /opt 2>/dev/null
+              echo "-- /opt 各目录大小:"; du -sh /opt/* 2>/dev/null
+              echo "-- gcc -v 尾部:"; x86_64-w64-mingw32-gcc -v 2>&1 | tail -2
+              echo "-- mingw-w64 版本宏:"; x86_64-w64-mingw32-gcc -dM -E -x c /dev/null 2>/dev/null | grep -E "MINGW64_VERSION_(MAJOR|MINOR)"
+              echo "-- sysroot:"; x86_64-w64-mingw32-gcc -print-sysroot
+              echo "-- libmsvcrt.a 里的 CRT 符号:"; nm -A /usr/x86_64-w64-mingw32/lib/libmsvcrt.a 2>/dev/null | grep -oE "___?_?_?mb_cur_max[a-z_]*|__dllonexit|_onexit" | sort -u
+              echo "-- 实测 dll 的 msvcrt 导入:"
+              printf "__thread int g; __declspec(dllexport) int f(void){return g;}\n" > /tmp/a.c
+              x86_64-w64-mingw32-gcc -shared -O2 /tmp/a.c -o /tmp/a.dll 2>&1 | head -3
+              x86_64-w64-mingw32-objdump -p /tmp/a.dll 2>/dev/null | grep -iE "mb_cur_max|onexit" 
+              echo "-- 实测 dll 的 .tls:"
+              x86_64-w64-mingw32-objdump -h /tmp/a.dll 2>/dev/null | grep -E "\.tls"
+            ' 2>&1 | sed "s/\r$//"
+            docker rmi -f registry.videolan.org/vlc-debian-win64:$t >/dev/null 2>&1
+          done
+          exit 0
+
+      - name: 2019 镜像的 /opt 工具链能否整包搬出
+        run: |
+          set +e
+          docker pull -q registry.videolan.org/vlc-debian-win64:20190408162422 >/dev/null
+          CID=$(docker create registry.videolan.org/vlc-debian-win64:20190408162422)
+          mkdir -p /tmp/tc
+          docker cp $CID:/opt/gcc-x86_64-w64-mingw32 /tmp/tc/ 2>&1 | tail -2 || echo "无 /opt/gcc-x86_64-w64-mingw32"
+          du -sh /tmp/tc/* 2>/dev/null
+          ls /tmp/tc/gcc-x86_64-w64-mingw32/bin 2>/dev/null | head -12
+          echo "-- /opt 下全部目录:"
+          docker cp $CID:/opt /tmp/optall 2>&1 | tail -2 || true
+          du -sh /tmp/optall/* 2>/dev/null
+          docker rm -f $CID >/dev/null 2>&1
+          exit 0
+
   # 单镜像全流程（contrib + VLC 都在 20190408162422 里编）。
   # 官方就是这么编的：contrib 与插件同一套 mingw-w64 runtime，插件的 .tls / msvcrt 导入才可能一致。
   # 两阶段（2020 编 contrib、2019 编 VLC）已实测在 configure 阶段挂掉：2019 镜像链接 2020 编出的 libfaad.a 报
   # cannot find FAAD library，说明跨镜像混用 contrib 不可行。
   vlc_single:
-    if: github.event.inputs.probe != 'true'
+    if: github.event.inputs.probe != 'true' && github.event.inputs.probe != 'toolchain'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -122,7 +170,7 @@ jobs:
             out/dist/modules_built.txt
 
   vlc:
-    if: github.event.inputs.probe != 'true' && github.event.inputs.two_stage == 'true'
+    if: github.event.inputs.probe != 'true' && github.event.inputs.probe != 'toolchain' && github.event.inputs.two_stage == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
