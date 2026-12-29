@@ -513,17 +513,9 @@ DW=x86_64-w64-mingw32-objcopy
 # 说明：mingw 的 objcopy 在个别 dll 上会 segfault（上一轮 libass / postproc 就崩了，
 # 结果没被 strip、单文件涨到 41MB）。崩了就退化成「直接 strip + 空调试文件」，
 # 保证每个 dll 都能被 strip 掉、并且都有 .gnu_debuglink 那一节。
-n_bad=0
-find "$OUT/root" \( -name '*.dll' -o -name '*.exe' \) -print0 | while IFS= read -r -d '' f; do
-  if ! "$DW" --only-keep-debug "$f" "$f.dbg" 2>/dev/null; then
-    : > "$f.dbg"
-    echo "objcopy 失败，退化处理: $f"
-    n_bad=$((n_bad+1))
-  fi
-  x86_64-w64-mingw32-strip --strip-unneeded "$f" 2>/dev/null || true
-  "$DW" --add-gnu-debuglink="$f.dbg" "$f" 2>/dev/null || true
-  rm -f "$f.dbg"
-done
+# 官方插件**没有 strip**：文件尾还有 COFF 符号表 + 字符串表（`.gnu_debuglink` 这类长节名就在里面），
+# 这就是小插件普遍比我们大 ~21.5KB 的原因。所以这里不做 strip/only-keep-debug，保持链接器原样输出。
+echo "--- 跳过 strip（官方 dll 保留 COFF 符号表）"
 echo "--- strip 之后最大的 5 个 dll:"
 find "$OUT/root" -name '*.dll' -printf '%s %p\n' | sort -rn | head -5
 
