@@ -161,7 +161,12 @@ jobs:
             -e SKIP_CONTRIB_MINGW64="${{ github.event.inputs.skip_mingw64 || 'true' }}" \
             registry.videolan.org/vlc-debian-win64:20200514184748 \
             bash -c '
-              cp -a /tc/. / 2>/dev/null || true
+              # 工具链与 sysroot 整体用 2019 版替换（混着放会残留 2020 的新 CRT 头/库，.tls 就回去了）
+              for d in /opt/gcc-x86_64-w64-mingw32 /usr/x86_64-w64-mingw32 /usr/lib/gcc/x86_64-w64-mingw32; do
+                b=$(basename "$d")
+                if [ -e "/tc/$b" ]; then rm -rf "$d"; cp -a "/tc/$b" "$(dirname "$d")/"; echo "替换 $d"; fi
+              done
+              [ -e /tc/x86_64-w64-mingw32-gcc ] && cp -a /tc/x86_64-w64-mingw32-gcc /usr/bin/ || true
               export PATH=/opt/gcc-x86_64-w64-mingw32/bin:/usr/bin:$PATH
               hash -r
               echo "== 实际用的 gcc:"; which x86_64-w64-mingw32-gcc; x86_64-w64-mingw32-gcc --version | head -1

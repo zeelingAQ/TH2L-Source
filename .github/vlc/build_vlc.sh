@@ -32,7 +32,9 @@ need_meson=1
 if command -v meson >/dev/null 2>&1; then
   MV=$(meson --version 2>/dev/null | head -1)
   echo "现装 meson=$MV"
-  if [ -n "$MV" ] && [ "$MV" != "0.54.1" ] && [ "$(printf '%s\n0.55.0\n' "$MV" | sort -V | head -1)" != "0.55.0" ]; then need_meson=0; fi
+  # 只要低于 0.55 就必须升级（2019 镜像自带 0.49.2，microdns/mysofa/libplacebo 都要 >=0.50；
+  # 旧判断写反了，导致 0.49.2 被当成"够用"，一连串 meson 包全挂）
+  if [ -n "$MV" ] && [ "$(printf '%s\n0.55.0\n' "$MV" | sort -V | head -1)" = "0.55.0" ]; then need_meson=0; fi
 fi
 if [ "$need_meson" = 1 ]; then
   # 镜像的 python3 缺 distutils，get-pip/pip 全废；meson 是纯 python，直接解 wheel 跑
@@ -124,8 +126,11 @@ case "${SKIP_CONTRIB_MINGW64:-1}" in
 esac
 if [ "$SKIP_M64" = "1" ]; then
   : > .mingw64
+  # 真正把 v11 头装进 contrib/include 的是 mingw11-fixes（它 install mingw64/mingw-w64-headers/crt/process.h），
+  # 只跳 mingw64 不够，必须连它一起跳，否则 corecrt_startup.h 照样找不到
+  : > .mingw11-fixes
   rm -f "$SRC/contrib/x86_64-w64-mingw32/include/process.h" 2>/dev/null
-  echo "已跳过 contrib 的 mingw64 包（改用工具链自带 mingw-w64 头）"
+  echo "已跳过 contrib 的 mingw64 + mingw11-fixes 包（改用工具链自带 mingw-w64 头）"
 fi
 # postproc 的 git 校验和会对不上（官方 git 站已挂，用的是镜像里的等价快照），跳过校验
 rm -f .sum-postproc; touch .sum-postproc
