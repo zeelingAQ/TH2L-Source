@@ -35,7 +35,18 @@ workflow：`build-vlc-source`（id 470952639，入口 `two_stage=true`）、`bui
 
 剩余 TODO 全是作者自研（公开库无等价物），集中在 `EventEditorState` 115 / `EditorGrid` 46 / `ChartEditorState` 45 / `PlayStateBase` 45 / `ChartEditorAPI` 41 / `llua.Convert` 41 / `GridNoteObject` 37 / `PlayState` 36 / `Video` 29 / `FunkinLua` 24。
 
-正在打通的锚点：`.rdata/.data` 里「连续指向 `.text` 的 8 字节指针数组」——4,007 个数组、136,703 个函数指针，长度 32 占 86%（3,457 个）。若判定为 hxcpp 虚表，即可把「类名 → 方法名 → 函数地址」打通，作者类的方法体从"猜"变成"按反汇编调用序列还原"。
+**已打通**（不再是猜测）：`.rdata/.data` 里那 4,007 个「连续指向 `.text` 的指针数组」是 **MSVC C++ 虚表**，前面的 8 字节是 RTTI 的 Complete Object Locator，首 dword=1，COL+12 指向类型描述符，能直接解出 mangled 类名（第一条就是 `.?AVObject@hx@@` → `hx::Object`）。
+
+由此得到的证据链：
+
+| 环节 | 结果 |
+|---|---|
+| 虚表 → 类名 | 1,624 个虚表 → **1,619 个官方类名** |
+| `_hx_isInstanceOf` 的 `cmp edx,imm` 序列 → 类型号 | **1,203 个类型号 → 类名**；`anc(c) ⊇ anc(p)∪{p}` 推出 **124 条父类边**（已写入源码 86 条） |
+| `__SetField`/`__FindChild` 结构：`movabs` 名字内联比较 → `lea r9,[rip+函数]` → `lea rdx,[rip+名字]` → `call CreateMemberFunction` | **12,970 条「类 · 成员 · 函数地址」**，覆盖 823 个类 |
+| 与 1,566 个 TODO 方法对名 | **669 个（42.7%）拿到官方函数地址**，共 74,655 字节真实代码，已逐函数反汇编落盘 |
+
+类覆盖：官方作者自有类 798 个，我们已有 797（99.9%）。反编译解析 **990 / 990 通过**。
 
 ## 对齐全表现状（368 项）
 
