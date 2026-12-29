@@ -424,7 +424,12 @@ double __cdecl _difftime64(long long a, long long b) { return (double)(a - b); }
 void *__imp__difftime64 = (void *)_difftime64;
 EOFC
 x86_64-w64-mingw32-gcc -c "$OUT/ucrt_shim.c" -o "$OUT/ucrt_shim.o" && echo "UCRT 垫片已编好"
-export LIBS="-lm -lwinmm -lws2_32 $OUT/ucrt_shim.o"
+# 垫片必须做成静态库再 -l：直接给 .o 会让**每个插件**都把 128 字节垫片带进 .text
+# （实测 353 个插件里 304 个 .text 恰好比官方多 128 字节，就是它）。做成 .a 后只有真正引用
+# 这些 UCRT 符号的模块（libvlccore、gnutls 相关插件）才会把成员拉进来。
+mkdir -p "$OUT/ucrel"
+x86_64-w64-mingw32-ar rcs "$OUT/ucrel/libucrt_shim.a" "$OUT/ucrt_shim.o"
+export LIBS="-lm -lwinmm -lws2_32 -L$OUT/ucrel -lucrt_shim"
 # configure 的 AC_CHECK_LIB(faad, NeAACDecOpen) 在镜像里判否，但同一条命令我们手工链接是 0 退出（见 2d）。
 # 原因是 VLC configure 会重置 LIBS。直接给 autoconf 缓存变量，跳过这个不可靠的探测。
 export ac_cv_lib_faad_NeAACDecOpen=yes   # 静态 libfaad/libass 依赖 libm/winmm；configure 的 AC_CHECK_LIB 只带 -lfaad
