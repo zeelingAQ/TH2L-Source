@@ -66,7 +66,12 @@ jobs:
           # 所以这里也切到 git。
           haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git --quiet
           haxelib set hxcpp git || true
-          (yes | haxelib run hxcpp) || true
+          # haxelib git 只是源码树，没有 hxcpp.n；`haxelib run hxcpp` 只会打印
+          # "Can't continue without hxcpp.n" 然后退出，必须显式 neko run.n 自举
+          HC=$(haxelib path hxcpp | head -1 | sed 's/[\\/]$//')
+          echo "hxcpp src: $HC"
+          ( cd "$HC" && neko run.n ) || ( cd "$HC" && neko tools/hxcpp/run.n )
+          ls -l "$HC/hxcpp.n" || true
           haxelib run lime setup || true
           # hxvlc / flxanimate 会顺手拉新版 lime(8.4.0)/openfl(9.6.0)，必须钉回和安卓一样的栈
           haxelib set lime 8.1.2
