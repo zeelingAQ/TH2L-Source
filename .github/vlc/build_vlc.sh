@@ -415,8 +415,13 @@ export CPPFLAGS="-I$C/include"
 # 用垫片在内部满足它，保持 msvcrt ABI，不再改变 contrib。
 cat > "$OUT/ucrt_shim.c" <<'EOFC'
 #include <stdio.h>
+#include <wchar.h>
 FILE *__cdecl __acrt_iob_func(unsigned i) { return i == 0 ? stdin : (i == 1 ? stdout : stderr); }
 void *__imp___acrt_iob_func = (void *)__acrt_iob_func;
+void __cdecl _wassert(const wchar_t *expr, const wchar_t *file, unsigned line) { (void)expr; (void)file; (void)line; }
+void *__imp__wassert = (void *)_wassert;
+double __cdecl _difftime64(long long a, long long b) { return (double)(a - b); }
+void *__imp__difftime64 = (void *)_difftime64;
 EOFC
 x86_64-w64-mingw32-gcc -c "$OUT/ucrt_shim.c" -o "$OUT/ucrt_shim.o" && echo "UCRT 垫片已编好"
 export LIBS="-lm -lwinmm -lws2_32 $OUT/ucrt_shim.o"
