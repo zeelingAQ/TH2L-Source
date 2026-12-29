@@ -43,10 +43,31 @@ jobs:
           & "$h/haxelib.exe" version   # 未初始化时会返回 1，下一步 setup 即可
           exit 0
 
-      - name: Setup MSVC x64
+      - name: 选 MSVC 工具集（官方 exe 链接器 14.29 = VS2019 16.11）
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Scan { $d=@(); foreach ($r in @("$env:ProgramFiles\Microsoft Visual Studio","${env:ProgramFiles(x86)}\Microsoft Visual Studio")) { if (Test-Path $r) { $d += Get-ChildItem "$r\*\*\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue } }; $d }
+          Scan | ForEach-Object { Write-Host ("TOOLSET " + $_.Name) }
+          $pick = Scan | Where-Object { $_.Name -like "14.29.*" } | Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $pick) {
+            Write-Host "未预装 14.29，安装 VS2022 BuildTools 的 v142 (14.29) 组件"
+            $exe = "$env:TEMP\vs_BuildTools.exe"
+            Invoke-WebRequest -Uri 'https://aka.ms/vs/17/release/vs_BuildTools.exe' -OutFile $exe
+            $args = @('--quiet','--wait','--norestart','--nocache','--installPath','C:\BT2022','--add','Microsoft.VisualStudio.Component.VC.14.29.x86.x64','--add','Microsoft.VisualStudio.Component.VC.Tools.x86.x64')
+            $pr = Start-Process -FilePath $exe -ArgumentList $args -Wait -PassThru
+            Write-Host "vs_BuildTools exit=$($pr.ExitCode)"
+            $pick = Scan | Where-Object { $_.Name -like "14.29.*" } | Sort-Object Name -Descending | Select-Object -First 1
+          }
+          if (-not $pick) { throw "找不到 14.29 工具集" }
+          Write-Host "USE TOOLSET $($pick.Name)"
+          "VCTOOLSET=$($pick.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Setup MSVC x64（钉到 14.29）
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+          toolset: ${{ env.VCTOOLSET }}
 
       - name: Install haxelibs
         run: |
