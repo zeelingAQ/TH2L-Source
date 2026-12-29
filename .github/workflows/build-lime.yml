@@ -78,6 +78,7 @@ jobs:
           cd lime_src/project
           python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" . | tee patch_export.log
           python "$GITHUB_WORKSPACE/tools/lime_export_stubs.py" . | tee -a patch_export.log
+          python "$GITHUB_WORKSPACE/tools/patch_openal_msvc.py" . | tee -a patch_export.log
           if [ -n "${{ github.event.inputs.sdl_tag }}" ]; then
             echo "=== 把 lib/sdl 切到 ${{ github.event.inputs.sdl_tag }}"
             ( cd lib/sdl && git fetch --depth 1 origin "refs/tags/${{ github.event.inputs.sdl_tag }}" \
