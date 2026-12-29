@@ -207,7 +207,7 @@ jobs:
   # 两阶段（2020 编 contrib、2019 编 VLC）已实测在 configure 阶段挂掉：2019 镜像链接 2020 编出的 libfaad.a 报
   # cannot find FAAD library，说明跨镜像混用 contrib 不可行。
   vlc_single:
-    if: github.event.inputs.probe != 'true' && github.event.inputs.probe != 'toolchain'
+    if: github.event.inputs.probe != 'true' && github.event.inputs.two_stage != 'true' && github.event.inputs.probe != 'toolchain'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
