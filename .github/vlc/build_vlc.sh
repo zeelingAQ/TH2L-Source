@@ -305,6 +305,7 @@ if [ -f "$FFSRC/libpostproc/postprocess.h" ]; then
   mkdir -p "$CROOT/include/postproc"
   cp -f "$FFSRC/libpostproc/postprocess.h" "$CROOT/include/postproc/" 2>/dev/null && echo "postproc 头已补 -> include/postproc/"
 fi
+mkdir -p "$CROOT/lib/pkgconfig"
 if [ -f "$CROOT/lib/libpostproc.a" ] && [ ! -f "$CROOT/lib/pkgconfig/libpostproc.pc" ]; then
   cat > "$CROOT/lib/pkgconfig/libpostproc.pc" <<PCEOF
 prefix=$CROOT
@@ -398,7 +399,10 @@ C="$SRC/contrib/x86_64-w64-mingw32"
 export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
 export CPPFLAGS="-I$C/include"
-export LIBS="-lm -lwinmm -lws2_32"   # 静态 libfaad/libass 依赖 libm/winmm；configure 的 AC_CHECK_LIB 只带 -lfaad
+export LIBS="-lm -lwinmm -lws2_32"
+# configure 的 AC_CHECK_LIB(faad, NeAACDecOpen) 在镜像里判否，但同一条命令我们手工链接是 0 退出（见 2d）。
+# 原因是 VLC configure 会重置 LIBS。直接给 autoconf 缓存变量，跳过这个不可靠的探测。
+export ac_cv_lib_faad_NeAACDecOpen=yes   # 静态 libfaad/libass 依赖 libm/winmm；configure 的 AC_CHECK_LIB 只带 -lfaad
 export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
 # 注意：不能加 --disable-freetype。官方包里确实没有 text_renderer/libfreetype_plugin.dll，
 # 但 libass_plugin 链接 libfontconfig.a 时需要 freetype 的 FT_Get_MM_Var / FT_Get_BDF_Property，
