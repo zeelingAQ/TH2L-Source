@@ -20,6 +20,20 @@ DIST=$OUT/dist
 mkdir -p "$WORK" "$DIST"
 cd "$WORK" || exit 1
 
+# === 0a) contrib 前缀统一 ===
+# 2020 镜像的 contrib 默认前缀是 contrib/win64，2019 镜像与历史历史脚本里写死的是
+# contrib/x86_64-w64-mingw32。两阶段跨镜像时目录名不一致 → 后面所有
+# pkg-config/头文件路径全部落空（表现为 FAAD/libpostproc/libass 全 missing）。
+# 这里做双向软链，两个名字永远指向同一份 contrib。
+CROOT="$WORK/vlc-3.0.21/contrib"
+mkdir -p "$CROOT"
+if [ -d "$CROOT/win64" ] && [ ! -e "$CROOT/x86_64-w64-mingw32" ]; then
+  ln -s win64 "$CROOT/x86_64-w64-mingw32"; echo "contrib 软链: x86_64-w64-mingw32 -> win64"
+elif [ -d "$CROOT/x86_64-w64-mingw32" ] && [ ! -e "$CROOT/win64" ]; then
+  ln -s x86_64-w64-mingw32 "$CROOT/win64"; echo "contrib 软链: win64 -> x86_64-w64-mingw32"
+fi
+ls -d "$CROOT"/* 2>/dev/null | head
+
 echo "=== 0) 工具链自检"
 x86_64-w64-mingw32-gcc --version | head -1
 x86_64-w64-mingw32-ld --version | head -1
