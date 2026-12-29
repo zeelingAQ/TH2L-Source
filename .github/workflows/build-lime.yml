@@ -92,14 +92,9 @@ jobs:
           haxelib dev lime "$(cygpath -w "$PWD/lime_src")"
           cd lime_src/project
           python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" . | tee patch_export.log
-          if [ "$HV" = "git" ]; then
-            # hxcpp git 的 ExternalInterface 会自己把带 __declspec(dllexport) 的函数
-            # 全导出来（连 __1/__2/__prime 变体一起），ExportCompat 再定义一遍就
-            # LNK2005 multiply defined（上一轮就是这么挂的）。所以 git 下不再生成桩。
-            echo "hxcpp git: 跳过 lime_export_stubs.py，导出交给 ExternalInterface"
-          else
-            python "$GITHUB_WORKSPACE/tools/lime_export_stubs.py" . | tee -a patch_export.log
-          fi
+          # 桩照旧生成，但脚本里有 SKIP 名单：hxcpp git 下 ExternalInterface 自己已经
+          # 定义了那几个符号，重复定义会 LNK2005。整步删掉反而会让 Haxe 侧编不过，先别删。
+          python "$GITHUB_WORKSPACE/tools/lime_export_stubs.py" . | tee -a patch_export.log
           python "$GITHUB_WORKSPACE/tools/patch_openal_msvc.py" . | tee -a patch_export.log
           if [ -n "${{ github.event.inputs.sdl_tag }}" ]; then
             echo "=== 把 lib/sdl 切到 ${{ github.event.inputs.sdl_tag }}"

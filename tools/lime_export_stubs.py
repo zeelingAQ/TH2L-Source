@@ -50,6 +50,18 @@ FUNCS = [
     ('alAuxiliaryEffectSlotStopvSOFT', 'int n, void* slots', ''),
 ]
 
+# 这些符号在 hxcpp git 下已经由 ExternalInterface.cpp / alSource.c 自己定义了，
+# 再补桩就 LNK2005 multiply defined（2026-12-29 那轮就是这么挂的）。
+# 只跳过确认冲突的，其余照旧补。
+SKIP = frozenset([
+    'lime_font_set_size__2',
+    'lime_joystick_get_num_trackballs__1',
+    'lime_joystick_get_num_trackballs__prime',
+    'lime_hl_joystick_get_num_trackballs',
+    'hlp_hl_joystick_get_num_trackballs',
+    'alSourceQueueBufferLayersSOFT',
+])
+
 MARK = '// >>> lime-export-compat stubs'
 
 
@@ -57,6 +69,8 @@ def gen():
     out = ['', '', MARK, '// 由 tools/lime_export_stubs.py 生成：只为补齐导出名，与官方 lime.ndll 的导出表对齐。', '']
     out.append('#ifdef HX_WINDOWS')
     for name, args, body in FUNCS:
+        if name in SKIP:
+            continue
         ret = 'double' if 'performance_counter' in name or 'performance_frequency' in name or 'font_set_size' in name else ('int' if ('display_orientation' in name or 'trackballs' in name) else 'void')
         out.append('extern "C" __declspec(dllexport) %s %s (%s) { %s }' % (ret, name, args, body))
     out.append('#endif')
