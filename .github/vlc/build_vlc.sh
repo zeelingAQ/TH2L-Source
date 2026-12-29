@@ -194,7 +194,7 @@ if [ ! -f "$TB" ]; then
            https://downloads.videolan.org/pub/contrib/ffmpeg-4.4.4.tar.xz \
            https://mirrors.tuna.tsinghua.edu.cn/ffmpeg/releases/ffmpeg-4.4.4.tar.xz; do
     echo "ffmpeg 下载: $u"
-    curl -fL --retry 6 --retry-all-errors -C - -o "$TB" "$u" 2>&1 | tail -2 || true
+    curl -fL --retry 6 --retry-connrefused -C - -o "$TB" "$u" 2>&1 | tail -2 || true
     if xz -t "$TB" >/dev/null 2>&1; then echo "ffmpeg 包校验通过 ($(stat -c%s "$TB") B)"; break; fi
     echo "  这源不完整，换下一个"
     rm -f "$TB"
@@ -272,6 +272,14 @@ ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | grep -iE 'ass|postproc' |
 
 fi
 if [ "$STAGE" = "contrib" ]; then echo "=== contrib 阶段完成，退出"; exit 0; fi
+echo "=== 2d) libfaad 手动链接试验（定位 configure 报 cannot find FAAD 的真实原因）"
+C0="$SRC/contrib/x86_64-w64-mingw32"
+echo "libfaad.a: $(ls -l "$C0/lib/libfaad.a" 2>/dev/null || echo 不存在)"
+printf 'int main(void){return 0;}\n' > /tmp/faadtest.c
+x86_64-w64-mingw32-gcc /tmp/faadtest.c -o /tmp/faadtest.exe -L"$C0/lib" -lfaad 2>&1 | head -20
+echo "--- 链接试验退出码: $?"
+x86_64-w64-mingw32-nm "$C0/lib/libfaad.a" 2>/dev/null | grep -c " T NeAACDecOpen"
+
 echo "=== 3) configure VLC"
 cd "$SRC" || exit 1
 C="$SRC/contrib/x86_64-w64-mingw32"
@@ -294,6 +302,10 @@ export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（l
   --enable-postproc --enable-zvbi --disable-telx \
   --disable-qt --disable-skins2 --disable-spatialaudio --disable-wasapi 2>&1 | tee "$OUT/configure.log" | tail -40
 
+if [ ! -f Makefile ]; then
+  echo "!!! configure 没通过，config.log 尾部："
+  tail -60 config.log 2>/dev/null
+fi
 echo "=== 4) 编译 VLC"
 make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
 

@@ -15,8 +15,11 @@ on:
         description: "VLC 阶段镜像 tag（win64 mingw 工具链）。probe 实测只有 20190408162422 的 msvcrt 导入（__dllonexit/_onexit）与官方插件一致，故默认它"
         default: "20190408162422"
       image_tag_contrib:
-        description: "contrib 阶段镜像 tag（2019 镜像编不动 fontconfig/protobuf，故 contrib 仍用 2020）"
+        description: "contrib 阶段镜像 tag（仅 two_stage=true 的两阶段 job 用）"
         default: "20200514184748"
+      two_stage:
+        description: "是否跑两阶段 job（2020 编 contrib + 2019 编 VLC）。默认 false：只跑单镜像 2019 全流程"
+        default: "false"
   push:
     branches: [ psych-base ]
     paths:
@@ -66,8 +69,60 @@ jobs:
           done
           exit 0
 
-  vlc:
+  # 单镜像全流程（contrib + VLC 都在 20190408162422 里编）。
+  # 官方就是这么编的：contrib 与插件同一套 mingw-w64 runtime，插件的 .tls / msvcrt 导入才可能一致。
+  # 两阶段（2020 编 contrib、2019 编 VLC）已实测在 configure 阶段挂掉：2019 镜像链接 2020 编出的 libfaad.a 报
+  # cannot find FAAD library，说明跨镜像混用 contrib 不可行。
+  vlc_single:
     if: github.event.inputs.probe != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            tools
+            refs
+
+      - name: 拉 2019-04-08 镜像并确认工具链
+        run: |
+          IMG=registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20190408162422' }}
+          docker pull $IMG
+          docker run --rm $IMG bash -c 'x86_64-w64-mingw32-gcc --version|head -1; x86_64-w64-mingw32-ld --version|head -1; cat /etc/debian_version; nproc'
+
+      - name: 容器内全流程（contrib + VLC + 插件，同一镜像）
+        run: |
+          mkdir -p "$PWD/out" && chmod -R 777 "$PWD/out"
+          docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" \
+            registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20190408162422' }} \
+            bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh'
+
+      - name: 摘要（失败也打印）
+        if: always()
+        run: |
+          set +e
+          echo "== configure 结论:"; grep -E "^configure: (error|warning)" out/configure.log 2>/dev/null | head -20
+          echo "== contrib 失败点:"; grep -E "make.*\*\*\*|^configure: error" out/contrib.log 2>/dev/null | head -40
+          echo "== contrib pkgconfig 数:"; ls out/work/vlc-3.0.21/contrib/x86_64-w64-mingw32/lib/pkgconfig 2>/dev/null | wc -l
+          echo "== plugins 数:"; ls out/dist/plugins 2>/dev/null | wc -l
+          echo "== 通用错误行:"; grep -nE "ERROR:|error: |mathops|No such file" out/contrib.log 2>/dev/null | tail -30
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vlc-source-single2019
+          path: |
+            out/vlc-src-3.0.21.zip
+            out/configure.log
+            out/make.log
+            out/install.log
+            out/contrib.log
+            out/dist/modules_built.txt
+
+  vlc:
+    if: github.event.inputs.probe != 'true' && github.event.inputs.two_stage == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
