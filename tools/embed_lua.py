@@ -47,6 +47,26 @@ if getDataFromSave('TH2L', 'gamepad-rumble') == nil then setDataFromSave('TH2L',
 """
 
 
+CHUNK = 6000
+
+
+def chunks(text, size=CHUNK):
+    return [text[i:i + size] for i in range(0, len(text), size)]
+
+
+def haxe_multiline(text, indent='\t'):
+    """把长文本编成 StringBuf 分段追加：MSVC 14.29 对单个字符串字面量有 16380 字符上限
+    （error C2026: string too big），必须拆成多段 add()，不能拼成一个字面量。"""
+    parts = chunks(text)
+    lines = ['{', indent + '\tvar b = new StringBuf();']
+    for p in parts:
+        lines.append(indent + '\tb.add("' + escape(p) + '");')
+    lines.append(indent + '\tb.toString();')
+    lines.append(indent + '}')
+    return ('\n').join(lines)
+
+
+
 def main() -> None:
     with open(SRC, 'r', encoding='utf-8') as f:
         code = f.read()
@@ -55,7 +75,7 @@ def main() -> None:
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('// 由 tools/embed_lua.py 自动生成，勿手改。源文件 0.5-lua/scripts/script_15.lua\n')
         f.write('class EmbeddedLua {\n')
-        f.write('\tpublic static var MENU_SCRIPT:String = "%s";\n' % body)
+        f.write('\tpublic static var MENU_SCRIPT:String = %s;\n' % haxe_multiline(full))
         f.write('}\n')
     print('wrote %s (%d -> %d chars)' % (OUT, len(full), len(body)))
 
@@ -70,14 +90,15 @@ def main() -> None:
             continue
         key = base[:-4]
         names.append(key)
-        parts.append('\t\t"' + key + '" => "' + escape(text) + '"')
+        parts.append('\t\tm.set("' + key + '", ' + haxe_multiline(text) + ');')
     with open(OUT_ALL, 'w', encoding='utf-8') as f:
         f.write('// 由 tools/embed_lua.py 自动生成，勿手改。来源 0.5-lua/scripts（官方 0.5 exe 复原）\n')
         f.write('class EmbeddedLuaAll {\n')
         f.write('\tpublic static var SONG_NAMES:Array<String> = [' + ', '.join('"%s"' % n for n in names) + '];\n')
-        f.write('\tpublic static var SONG_SCRIPTS:Map<String, String> = [\n')
-        f.write(',\n'.join(parts))
-        f.write('\n\t];\n}\n')
+        f.write('\tpublic static var SONG_SCRIPTS:Map<String, String> = {\n')
+        f.write('\t\tvar m = new Map<String, String>();\n')
+        f.write('\n'.join(parts))
+        f.write('\n\t\tm;\n\t};\n}\n')
     print('wrote %s (%d scripts, %d bytes)' % (OUT_ALL, len(names), os.path.getsize(OUT_ALL)))
 
 
