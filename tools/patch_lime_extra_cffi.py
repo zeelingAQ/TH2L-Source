@@ -151,6 +151,39 @@ def patch(root, rel, anchor, add, before=True, once=True, tag=""):
     return True
 
 
+def drop_vorbis_encoder(root):
+    """lime 自带的 libvorbis 把编码端 vorbisenc.c 也编进了 ndll，而官方 ndll 没有。
+
+    obj_report 显示 lib/vorbis/lib/vorbisenc.c 单个 obj 的 .rdata 就有 1,494,536 B、
+    且我们 ndll 的 .rdata 比官方多 1,099,082 B、零字节占比 49.4% vs 官方 30.6%，
+    13 个约 19.7KB 的全零块正是 vorbisenc 的 codebook 表 —— 这就是那近 1MB 空洞的来源。
+    解码端（block/registry/info/mapping0/floor0/floor1/mdct/synthesis/smallft/lpc/codebook/res0）保留不动。
+    """
+    import os
+    hits = 0
+    cands = [
+        os.path.join(root, "lib", "vorbis", "files.xml"),
+        os.path.join(root, "project", "Build.xml"),
+    ]
+    for path in cands:
+        if not os.path.exists(path):
+            continue
+        s = io.open(path, encoding="utf-8", errors="surrogateescape").read()
+        if "vorbisenc" not in s:
+            continue
+        out = []
+        for line in s.splitlines(True):
+            if "vorbisenc" in line and ("<file" in line or "vorbisenc.c" in line):
+                print("DROP %s : %s" % (os.path.relpath(path, root), line.strip()))
+                hits += 1
+                continue
+            out.append(line)
+        io.open(path, "w", encoding="utf-8", errors="surrogateescape").write("".join(out))
+    if not hits:
+        print("WARN: 没找到 vorbisenc 的编译条目（lib/vorbis 可能是 submodule 未拉取）")
+    return hits > 0
+
+
 def main():
     if len(sys.argv) < 2:
         print("usage: patch_lime_extra_cffi.py <lime_src>")
@@ -164,6 +197,7 @@ def main():
         patch(root, EXT, EXT_ANCHOR, EXT_ADD, before=True),
         patch(root, EXT, EXT_PRIM_ANCHOR, EXT_PRIM_ADD, before=False),
         patch(root, EXT, EXT_HL_ANCHOR, EXT_HL_ADD, before=False),
+        drop_vorbis_encoder(root),
     ]
     print("done: %d/%d ok" % (sum(1 for r in results if r), len(results)))
     return 0
