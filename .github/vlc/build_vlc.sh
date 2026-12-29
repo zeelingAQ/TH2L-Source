@@ -424,9 +424,15 @@ ensure_protoc() {
   for d in /opt/protobuf/bin /opt/protobuf/protobuf*/bin /usr/local/protobuf/bin /usr/bin; do
     if [ -x "$d/protoc" ]; then PATH="$d:$PATH"; export PATH; return 0; fi
   done
+  echo "protoc 缺失，开始补救：/opt/protobuf=$(ls -d /opt/protobuf 2>/dev/null || echo 无)"
   # 用 contrib 的 protobuf 源码包，本机编译 protoc（只编 protoc，几分钟）
   local tb
-  tb=$(ls "$SRC"/contrib/tarballs/protobuf-*.tar.* 2>/dev/null | head -1)
+  tb=$(ls "$SRC"/contrib/tarballs/protobuf-*.tar.* "$SRC"/contrib/src/protobuf-*.tar.* 2>/dev/null | head -1)
+  if [ -z "$tb" ] && [ -d "$SRC/contrib/src/protobuf" ]; then
+    echo "用已解包的 contrib/src/protobuf 编 protoc"
+    ( cd "$SRC/contrib/src/protobuf" && ./configure --prefix=/usr/local --disable-shared >/dev/null 2>&1       && make -j"$(nproc)" protoc >/dev/null 2>&1 && cp -f src/protoc /usr/local/bin/protoc ) || true
+    command -v protoc >/dev/null 2>&1 && return 0
+  fi
   if [ -n "$tb" ]; then
     local d; d=$(mktemp -d)
     tar xf "$tb" -C "$d" >/dev/null 2>&1 || true
@@ -470,11 +476,14 @@ if [ ! -f Makefile ]; then
   tail -60 config.log 2>/dev/null
 fi
 echo "=== 4) 编译 VLC"
-make -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
+# stage A(20200514 镜像, glibc 较新) 编出来的 x86_64-w64-mingw32-luac 在 stage B(2019 镜像, glibc 较旧) 里跑不起来：
+#   .../x86_64-w64-mingw32-luac: /lib/x86_64-linux-gnu/libm.so.6: version `GLIBC_2.29' not found
+# share/ 里那一堆 .luac 只是给运行时脚本用的，不影响 dll 产物。所以把 LUAC 置空（用 /bin/true 顶掉）并 -k 继续。
+make -k LUAC=/bin/true -j"$(nproc)" 2>&1 | tee "$OUT/make.log" | tail -40
 
 echo "=== 5) 安装（先 install，再自己 strip + 写 .gnu_debuglink；官方插件同时带 .buildid 和 .gnu_debuglink 两节）"
 if [ -f Makefile ]; then
-  make install DESTDIR=$OUT/root 2>&1 | tee "$OUT/install.log" | tail -15
+  make -k install LUAC=/bin/true DESTDIR=$OUT/root 2>&1 | tee "$OUT/install.log" | tail -15
 fi
 echo "--- strip + debuglink（objcopy 正常三步，不是补零）"
 DW=x86_64-w64-mingw32-objcopy
@@ -496,6 +505,11 @@ echo "--- strip 之后最大的 5 个 dll:"
 find "$OUT/root" -name '*.dll' -printf '%s %p\n' | sort -rn | head -5
 
 echo "=== 6) 收集产物"
+NDLL=$(find "$OUT/root" -name '*.dll' 2>/dev/null | wc -l)
+echo "install 后 dll 数量: $NDLL"
+if [ "$NDLL" -lt 100 ]; then
+  echo "!!! 产物不足（$NDLL 个 dll），说明 make/install 早退了，本次判定失败"
+fi
 P=$(find "$OUT/root" -type d -path '*/lib/vlc/plugins' 2>/dev/null | head -1)
 [ -n "$P" ] || P=$(find "$OUT/root" -type d -name plugins 2>/dev/null | grep -v '/include/' | head -1)
 echo "plugins=$P"
