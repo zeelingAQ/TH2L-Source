@@ -9,6 +9,8 @@ on:
       - ".github/workflows/build-vlc.yml"
       - "refs/vlc*"
       - ".github/workflows/probe-lime.yml"
+      - ".github/workflows/build-lime.yml"
+      - ".github/workflows/probe-toolset.yml"
   workflow_dispatch:
 
 jobs:

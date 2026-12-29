@@ -37,10 +37,10 @@ jobs:
       - name: Setup Haxe + Neko
         shell: powershell
         env:
-          IN_HAXE: ${{ github.event.inputs.haxe_version || '4.3.6' }}
+          IN_HAXE: ${{ github.event.inputs.haxe_version || '4.3.7' }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $HAXEV = if ($env:IN_HAXE) { $env:IN_HAXE } else { '4.3.6' }
+          $HAXEV = if ($env:IN_HAXE) { $env:IN_HAXE } else { '4.3.7' }
           Invoke-WebRequest -Uri "https://github.com/HaxeFoundation/haxe/releases/download/$HAXEV/haxe-$HAXEV-win64.zip" -OutFile haxe.zip
           Invoke-WebRequest -Uri 'https://github.com/HaxeFoundation/neko/releases/download/v2-4-1/neko-2.4.1-win64.zip' -OutFile neko.zip
           Expand-Archive haxe.zip -DestinationPath _h -Force
@@ -90,8 +90,8 @@ jobs:
           export HXCPP_EXTRA_CXXFLAGS="/GL"
           export HXCPP_EXTRA_LINKFLAGS="/LTCG"
           export HXCPP_EXTRA_CFLAGS="/GL"
-          LV="${{ github.event.inputs.lime_version || '7.1.1' }}"
-          HV="${{ github.event.inputs.hxcpp_version || '4.3.2' }}"
+          LV="${{ github.event.inputs.lime_version || '8.1.2' }}"
+          HV="${{ github.event.inputs.hxcpp_version || 'git' }}"
           mkdir -p "$HOME/haxelib"
           haxelib setup "$(cygpath -w "$HOME/haxelib")"
           # 官方 lime.ndll 的 hxcpp 来自 git 主分支（二进制里是
