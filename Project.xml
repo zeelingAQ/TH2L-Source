@@ -21,6 +21,11 @@
 	<define name="flxanimate" />
 	<!-- 官方 0.5 安卓包带 libvlc.so(42MB)+kotlin/androidx 运行时，即开启了视频；为对齐同样开启 -->
 	<define name="VIDEOS_ALLOWED" />
+	<!-- 官方 exe 里有 456 条 hscript 串、330 条 crowplexus 串，我们只有 2/1 条：
+	     psych/psychlua/HScript.hx 整段包在 #if HSCRIPT_ALLOWED 里，而 Project.xml 从没定义过它，
+	     也没加 hscript-iris（它提供 crowplexus.hscript / crowplexus.iris 两个包）。
+	     官方 0.5 的 HSCRIPT 脚本支持就是因为这个被我们整块漏掉的。 -->
+	<define name="HSCRIPT_ALLOWED" />
 	<haxedef name="LINC_LUA_RELATIVE_DYNAMIC_LIB" />
 
 	<haxelib name="flixel" version="5.6.1" />
@@ -31,6 +36,7 @@
 	<haxelib name="linc_luajit" />
 	<haxelib name="flxanimate" />
 	<haxelib name="hxvlc" />
+	<haxelib name="hscript-iris" />
 
 	<!-- 真机定位：让 hxcpp 异常栈里带文件名+行号（Boot 诊断层靠这个出可读堆栈） -->
 	<haxedef name="HXCPP_STACK_TRACE" />
