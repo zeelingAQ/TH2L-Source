@@ -70,7 +70,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github
+          # 必须带 tools 和 refs：build_vlc.sh 第 6b 步的插件归一化要读
+          # /src/tools/normalize_plugins.py 和 /src/refs/pc05_nonasset.txt，
+          # 只稀疏检出 .github 会让它一直走 "WARN ... 跳过" 分支
+          sparse-checkout: |
+            .github
+            tools
+            refs
 
       - name: 拉镜像并确认工具链（镜像只提供编译器，不含任何 VLC 产物）
         run: |
