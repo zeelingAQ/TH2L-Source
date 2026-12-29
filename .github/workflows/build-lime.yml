@@ -149,6 +149,11 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp ../ndll/Windows64/lime.ndll "$GITHUB_WORKSPACE/out/lime-$LV-hxcpp$HV.ndll" 2>/dev/null || true
           cp rebuild.log "$GITHUB_WORKSPACE/out/" 2>/dev/null || true
+          # 取证：obj 级段体积排行（链接后 PE 无符号，只能回 obj 看谁往 .rdata 塞了近 1MB 零）
+          for d in $(find .. -maxdepth 3 -type d -name 'obj' 2>/dev/null); do
+            echo "=== obj_report $d ==="
+            PYTHONIOENCODING=utf-8 python "$GITHUB_WORKSPACE/tools/obj_report.py" "$d" 25 2>&1 | tee -a "$GITHUB_WORKSPACE/out/obj_report.txt" || true
+          done
           echo "TARGET 7668736"
 
       - uses: actions/upload-artifact@v4
