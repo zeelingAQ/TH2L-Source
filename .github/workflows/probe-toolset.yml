@@ -1,0 +1,28 @@
+name: probe-toolset
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2019, windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: 列出可用 MSVC 工具集
+        shell: powershell
+        run: |
+          Write-Host "RUNNER_OS=$env:RUNNER_OS  IMAGE=$env:ImageOS"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            & $vswhere -products * -property installationPath
+            & $vswhere -products * -property installationVersion
+          } else { Write-Host "no vswhere" }
+          foreach ($root in @("C:\Program Files\Microsoft Visual Studio", "C:\Program Files (x86)\Microsoft Visual Studio")) {
+            if (Test-Path $root) {
+              Get-ChildItem "$root\*\*\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("TOOLSET " + $_.Name + "  <- " + $_.FullName) }
+            }
+          }
+          Write-Host "---- 找 14.29 ----"
+          Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "14.29*" } | ForEach-Object { Write-Host ("HAS1429 " + $_.FullName) }
+          Get-ChildItem "C:\Program Files (x86)\Microsoft Visual Studio\*\*\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "14.29*" } | ForEach-Object { Write-Host ("HAS1429x86 " + $_.FullName) }
