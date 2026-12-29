@@ -10,16 +10,16 @@ on:
     inputs:
       lime_version:
         description: "lime 版本"
-        default: "7.1.1"
+        default: "8.1.2"
       hxcpp_version:
         description: "hxcpp 版本"
-        default: "4.3.2"
+        default: "git"
       image:
         description: "runner 镜像(工具链): windows-latest / windows-2019"
         default: "windows-latest"
       haxe_version:
         description: "haxe 版本"
-        default: "4.3.6"
+        default: "4.3.7"
       sdl_tag:
         description: "把 lib/sdl 子模块切到指定 tag（空=用 lime 自己钉的那个；官方导出表实测≈SDL 2.0.12）"
         default: ""
