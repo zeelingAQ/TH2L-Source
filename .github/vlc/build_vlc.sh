@@ -118,7 +118,11 @@ for t in wix wixlzx rnnoise libebur128 glslang libplacebo medialibrary qt qtsvg 
 #   msvcrt 导入 ___mb_cur_max_func（官方是 __mb_cur_max/__dllonexit/_onexit）、
 #   .tls 只剩 16 字节（官方 104）、每个插件多导入 realloc 且 .text +32。
 # 官方插件是按工具链自带那套 mingw-w64 头编的，所以这里直接跳过该包，让头文件回落到工具链自带的。
-if [ "${SKIP_CONTRIB_MINGW64:-0}" = "1" ]; then
+case "${SKIP_CONTRIB_MINGW64:-1}" in
+0|false|no|False) SKIP_M64=0 ;;
+*) SKIP_M64=1 ;;
+esac
+if [ "$SKIP_M64" = "1" ]; then
   : > .mingw64
   rm -f "$SRC/contrib/x86_64-w64-mingw32/include/process.h" 2>/dev/null
   echo "已跳过 contrib 的 mingw64 包（改用工具链自带 mingw-w64 头）"
