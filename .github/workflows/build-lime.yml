@@ -118,6 +118,8 @@ jobs:
           git clone --quiet --depth 1 --recurse-submodules --shallow-submodules --branch "$LV" https://github.com/openfl/lime.git lime_src
           ls lime_src/project | head
           haxelib dev lime "$(cygpath -w "$PWD/lime_src")"
+          # 补三个 CFFI 入口（官方导出 4651 vs 8.1.2 的 4639，缺的正是这三处在 cpp/hl 的四种符号形态）
+          PYTHONIOENCODING=utf-8 python "$GITHUB_WORKSPACE/tools/patch_lime_extra_cffi.py" "$GITHUB_WORKSPACE/lime_src"
           cd lime_src/project
           python "$GITHUB_WORKSPACE/tools/patch_sdl_export.py" . | tee patch_export.log
           # 桩照旧生成，但脚本里有 SKIP 名单：hxcpp git 下 ExternalInterface 自己已经
