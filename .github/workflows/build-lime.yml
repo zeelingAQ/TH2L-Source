@@ -131,7 +131,7 @@ jobs:
           fi
           # 切了老 tag 之后清单里的新文件就没了，必须在切完之后裁
           python "$GITHUB_WORKSPACE/tools/prune_sdl_files.py" . | tee -a patch_export.log
-          ( haxelib run lime rebuild windows -D HXCPP_OPTIMIZE_LINK 2>&1 | tee rebuild.log | tail -60 ) || true
+          ( haxelib run lime rebuild windows -D HXCPP_OPTIMIZE_LINK -D HXCPP_PDB_FILE=lime.pdb 2>&1 | tee rebuild.log | tail -60 ) || true
           echo "=== 结果 ==="
           find .. -name 'lime.ndll' -newermt '-2 hours' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
           find .. -name 'lime.hdll' 2>/dev/null | while read -r f; do echo "$(stat -c %s "$f") $f"; done
