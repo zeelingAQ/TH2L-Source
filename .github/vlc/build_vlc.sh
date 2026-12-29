@@ -296,6 +296,32 @@ if [ -n "$FFH" ]; then
   echo "ffmpeg 头已从 $FFH 盖回"
 fi
 ( make -k .ass 2>&1 | tail -15 ) || true
+
+# 2c) postproc 头/pc 补齐：postproc 的 install 把 postprocess.h 装到了 win64 前缀，
+# 而 VLC configure 按 contrib/x86_64-w64-mingw32/include/postproc 找 → 报 postproc/postprocess.h no。
+CROOT="$SRC/contrib/x86_64-w64-mingw32"
+FFSRC="$SRC/contrib/win64/ffmpeg"
+if [ -f "$FFSRC/libpostproc/postprocess.h" ]; then
+  mkdir -p "$CROOT/include/postproc"
+  cp -f "$FFSRC/libpostproc/postprocess.h" "$CROOT/include/postproc/" 2>/dev/null && echo "postproc 头已补 -> include/postproc/"
+fi
+if [ -f "$CROOT/lib/libpostproc.a" ] && [ ! -f "$CROOT/lib/pkgconfig/libpostproc.pc" ]; then
+  cat > "$CROOT/lib/pkgconfig/libpostproc.pc" <<PCEOF
+prefix=$CROOT
+exec_prefix=${prefix}
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: libpostproc
+Description: FFmpeg postprocessing library
+Version: 55.7.100
+Requires: libavutil
+Libs: -L${libdir} -lpostproc
+Libs.private: -lm
+Cflags: -I${includedir}
+PCEOF
+  echo "已补写 libpostproc.pc"
+fi
 # contrib/lib 里有 libass.a/.la 但没有 libass.pc，pkg-config 判 MISSING 会让 VLC 的 codec/libass 模块整块跳过
 PCD="$SRC/contrib/x86_64-w64-mingw32/lib/pkgconfig"
 mkdir -p "$PCD"
@@ -327,6 +353,8 @@ C0="$SRC/contrib/x86_64-w64-mingw32"
 echo "libfaad.a: $(ls -l "$C0/lib/libfaad.a" 2>/dev/null || echo 不存在)"
 printf 'int main(void){return 0;}\n' > /tmp/faadtest.c
 x86_64-w64-mingw32-gcc /tmp/faadtest.c -o /tmp/faadtest.exe -L"$C0/lib" -lfaad 2>&1 | head -20
+x86_64-w64-mingw32-gcc /tmp/faadtest.c -o /tmp/faadtest2.exe -L"$C0/lib" -lfaad -lm -lwinmm 2>&1 | head -20
+echo "--- 带 -lm 链接试验退出码: ${PIPESTATUS[0]}"
 echo "--- 链接试验退出码: $?"
 x86_64-w64-mingw32-nm "$C0/lib/libfaad.a" 2>/dev/null | grep -c " T NeAACDecOpen"
 
@@ -370,6 +398,7 @@ C="$SRC/contrib/x86_64-w64-mingw32"
 export PKG_CONFIG_LIBDIR="$C/lib/pkgconfig"
 export PKG_CONFIG_PATH="$C/lib/pkgconfig"
 export CPPFLAGS="-I$C/include"
+export LIBS="-lm -lwinmm -lws2_32"   # 静态 libfaad/libass 依赖 libm/winmm；configure 的 AC_CHECK_LIB 只带 -lfaad
 export LDFLAGS="-L$C/lib -Wl,--build-id"   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节   # 官方插件都带 .buildid 节（ld 生成的 debug directory），缺它节表就少一节
 # 注意：不能加 --disable-freetype。官方包里确实没有 text_renderer/libfreetype_plugin.dll，
 # 但 libass_plugin 链接 libfontconfig.a 时需要 freetype 的 FT_Get_MM_Var / FT_Get_BDF_Property，
