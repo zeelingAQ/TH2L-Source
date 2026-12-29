@@ -84,6 +84,12 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONIOENCODING=utf-8   # Windows runner 默认 cp1252，脚本里任何中文 print 都会直接崩
+          # 官方 lime.ndll 的 .rdata 只有 2.23 MB，我们 3.34 MB；.text 却小 0.52 MB。
+          # 典型差异是官方开了全程序优化（/GL + /LTCG）把重复的字符串/COMDAT 合并掉了。
+          # 先试给 hxcpp 传编译/链接开关，日志里会用 cl/link 命令行验证是否生效。
+          export HXCPP_EXTRA_CXXFLAGS="/GL"
+          export HXCPP_EXTRA_LINKFLAGS="/LTCG"
+          export HXCPP_EXTRA_CFLAGS="/GL"
           LV="${{ github.event.inputs.lime_version || '7.1.1' }}"
           HV="${{ github.event.inputs.hxcpp_version || '4.3.2' }}"
           mkdir -p "$HOME/haxelib"
