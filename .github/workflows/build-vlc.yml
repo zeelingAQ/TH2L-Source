@@ -39,7 +39,16 @@ jobs:
               x86_64-w64-mingw32-gcc --version 2>/dev/null | head -1
               x86_64-w64-mingw32-ld --version 2>/dev/null | head -1
               cat /etc/debian_version 2>/dev/null
-            ' 2>&1 | tail -4
+              echo "-- mingw-w64 runtime 版本:"
+              x86_64-w64-mingw32-gcc -dM -E -x c /dev/null 2>/dev/null | grep -iE "__MINGW64_VERSION|MINGW_HAS" | head -3
+              # 判据：官方插件的 msvcrt 导入是 __mb_cur_max / __dllonexit / _onexit（老 mingw-w64），
+              # 我们的产物导入 ___mb_cur_max_func / _assert（新 mingw-w64）。用最小程序直接看导入符号。
+              printf "int main(void){return 0;}" > /tmp/t.c
+              x86_64-w64-mingw32-gcc /tmp/t.c -o /tmp/t.exe 2>/dev/null
+              x86_64-w64-mingw32-objdump -p /tmp/t.exe 2>/dev/null | grep -iE "mb_cur_max|onexit|_assert" | head -4
+              echo "-- msvcrt dll 里的 CRT 版本串:"
+              strings /usr/x86_64-w64-mingw32/lib/libmsvcrt.a 2>/dev/null | grep -m2 -iE "mingw-w64 runtime" 
+            ' 2>&1 | tail -12
             docker rmi -f registry.videolan.org/vlc-debian-win64:$t >/dev/null 2>&1
           done
           exit 0
