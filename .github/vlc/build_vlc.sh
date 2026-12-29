@@ -70,8 +70,18 @@ fi
 echo "meson: $(meson --version 2>/dev/null || echo 仍缺)  ninja: $(ninja --version 2>/dev/null || echo 仍缺)"
 
 echo "=== 1) 取 VLC 3.0.21 源码（官方发布 tarball，含 configure）"
+# 复用前必须校验完整性：曾经出现过 /out 里只留下一个空壳 vlc-3.0.21（没有 configure、没有 contrib/src），
+# 于是后面所有 make/configure 全落空（"No rule to make target .ffmpeg"）。宁可从零解包。
+if [ -d vlc-3.0.21 ] && [ ! -f vlc-3.0.21/configure ]; then
+  echo "!! 源码目录不完整（缺 configure），删除重解"
+  rm -rf vlc-3.0.21
+fi
+if [ -d vlc-3.0.21 ] && [ ! -f vlc-3.0.21/contrib/src/main.mak ]; then
+  echo "!! 源码目录不完整（缺 contrib/src/main.mak），删除重解"
+  rm -rf vlc-3.0.21
+fi
 if [ -d vlc-3.0.21 ]; then
-  echo "已有解包源码，复用"
+  echo "已有解包源码，复用（configure 与 contrib/src 均在）"
 else
   ok=0
   for u in \
@@ -86,6 +96,11 @@ else
 fi
 SRC=$WORK/vlc-3.0.21
 cd "$SRC" || exit 1
+# 硬校验：没有 configure 或 contrib/src 就直接退出，别让后面 40 分钟白跑
+for f in configure contrib/src/main.mak Makefile.am; do
+  if [ ! -e "$f" ]; then echo "!! 源码树缺 $f，解包不完整，退出"; ls -la | head; exit 9; fi
+done
+echo "源码树校验通过: $(ls -1 | wc -l) 个顶层条目"
 
 echo "=== 1b) 源站替换（旧源站已 404）"
 sed -i 's#^SF := https://netcologne.dl.sourceforge.net/#SF := https://master.dl.sourceforge.net/project/#' contrib/src/main.mak
