@@ -1,4 +1,91 @@
-# TH2L Core Rewrite —— 核心链路重写（PlayState / FreakConductor / FreakCamera / ChartLoader）
+# TH2L — 0.5《GLACIER OF BLOOD》Windows x64 移植 + 源码重建
+
+目标：把 TH2L（Friday Night Funkin' 模组，0.5 GLACIER OF BLOOD）的 **Windows x64 移植件**的程序部分，与官方发行包做到逐项一致。
+
+对齐全表 **368 项**：`FreakEngine.exe`、`libvlc.dll`、`libvlccore.dll`、`plugins/**/*.dll`（355）、`lime.ndll`、`manifest/{default.json,libvlc.json}`。
+
+口径（已定）：**内容一致即可**（文件名 + 字节数 + PE 结构：节表 / 导出表 / 导入表 / 资源表 RT_ICON·RT_GROUP_ICON·RT_VERSION），接受**补零对齐字节数**；签名（Authenticode PKCS#7）不参与比对，比较时去掉。不追求逐字节——hxcpp 产物原理上不可达。
+
+## 两条线
+
+**A. VLC 相关 361 项：自编重建 + 确定性构建对齐**（GitHub Actions，两阶段）
+
+| 组件 | 官方判据 | 我们的钉法 |
+|---|---|---|
+| 355 个插件 | `.comment` = GCC 6.4.0 + ld 2.27 | VideoLAN win64 镜像（一致） |
+| `libvlc.dll` / `libvlccore.dll` / 插件 | VLC 3.0.21 源码自编 | `build_vlc.sh`：阶段 A 编 contrib（镜像 `20200514184748`），阶段 B 编 VLC（镜像 `20190408162422`，VS2019 侧） |
+| `FreakEngine.exe` | 链接器 14.29（VS2019 16.11） | `build-pc` 钉 toolset 14.29 |
+| `lime.ndll` | 链接器 14.44（VS2022 17.14） | `build-lime` 钉 toolset 14.44 |
+| `manifest/libvlc.json` | 25,125 B | `tools/gen_vlc_manifest.py` 生成 |
+
+workflow：`build-vlc-source`（id 470952639，入口 `two_stage=true`）、`build-pc`（470293097）、`build-lime`（471419318）、`probe-lime`（471386602）。
+
+**B. `FreakEngine.exe` → Haxe 源码重建（反编译线）**
+
+从官方 exe 的字符串/成员表/反汇编取证，重建作者自有 Haxe 源码（hxcpp 产物无法逐字节复现，故走「源码级重建 + 成员集合对齐」）。
+
+| 指标 | 数值 |
+|---|---|
+| 重建文件 | 989 个 .hx，Haxe 4.3.6 解析 **989/989 通过** |
+| 恢复的类 | 900（去重） |
+| 恢复的方法名 | 9,332 |
+| 真实方法体 | **7,767（83.2%）** |
+| TODO 占位 | 1,565（其中 996 带语义参考注释） |
+| 全库方法体索引 | 5,245 个 .hx → 18,468 个（类,方法）→ 方法体 |
+
+剩余 TODO 全是作者自研（公开库无等价物），集中在 `EventEditorState` 115 / `EditorGrid` 46 / `ChartEditorState` 45 / `PlayStateBase` 45 / `ChartEditorAPI` 41 / `llua.Convert` 41 / `GridNoteObject` 37 / `PlayState` 36 / `Video` 29 / `FunkinLua` 24。
+
+正在打通的锚点：`.rdata/.data` 里「连续指向 `.text` 的 8 字节指针数组」——4,007 个数组、136,703 个函数指针，长度 32 占 86%（3,457 个）。若判定为 hxcpp 虚表，即可把「类名 → 方法名 → 函数地址」打通，作者类的方法体从"猜"变成"按反汇编调用序列还原"。
+
+## 对齐全表现状（368 项）
+
+| 指标 | 现状 |
+|---|---|
+| 文件名 + 字节数一致 | **366 / 368** |
+| 仍差字节数 | 2：`plugins/video_filter/libpostproc_plugin.dll`（411,310 vs 152,968）、`plugins/codec/libavcodec_plugin.dll`（17,273,855 vs 17,273,224） |
+| 插件导出表 / 资源表 / 节名序列 | 354 / 354 一致 |
+| 插件导入表 | 0 / 354 一致（差 `__dllonexit`/`_onexit`/`__mb_cur_max`/`GetModuleHandleW`/`malloc`） |
+| 仅官方有的插件 | 1（`access/libaccess_wasapi_plugin.dll`） |
+| 仅我们有的插件 | 5（`libdirectsound_plugin`、`libwaveout_plugin`、`text_renderer/libfreetype_plugin`、`libsapi_plugin`、`libtdummy_plugin`） |
+| 去签名后逐字节一致 | 0 / 354（长度相同 171 / 354） |
+
+## 约束（硬规则）
+
+1. 官方**程序二进制**不得进入产物、源码树或 CI 构建输入；资源文件（assets、exe 内嵌图标、embed 素材）允许用官方。
+2. 不许用构建缓存或中间产物糊弄比对。
+3. 单次构建失败必须读日志定位到根因再改，不在同一处反复重试。
+4. commit message 带 `[skip ci]`，构建通过 `workflow_dispatch` 显式触发。
+
+## 参照物（构建机上的官方基线）
+
+```
+official_exe/FreakEngine.exe            34,852,864 B（无签名）
+official_pc/{lime.ndll,libvlc.dll,libvlccore.dll}
+pcofficial/plugins/                     355 个 dll
+offman/manifest/{default.json,libvlc.json}   163,275 B / 25,125 B
+refs/pc05_nonasset.txt                  368 行（名字 + 字节数）
+refs/lime_exports_official.txt          4,651 条导出名
+o05assets/                              1,832 个资产文件
+oembed/                                 17 个 embed 文件 + thwl-mobile (2).txt
+```
+
+## 仓库目录
+
+```
+.github/workflows/   build-vlc.yml、build-pc.yml、build-lime.yml 等
+tools/               构建与比对脚本（build_vlc.sh、gen_vlc_manifest.py、verify_* 等）
+refs/                官方基线清单（名字/字节数/导出名）
+res/                 version.rc、app.ico（资源挂载点）
+src/                 重建与重写源码
+psych/               作为底座的 psych 1.0.4 代码
+assets/ data/        运行期资源
+```
+
+---
+
+# 附：核心链路重写（PlayState / FreakConductor / FreakCamera / ChartLoader）
+
+> 以下是早期的核心链路重写说明，保留作为子系统文档。
 
 从 0.6（网页版 wasm）反编译伪码 + 真实谱面数据反推语义，把引擎最核心的四个系统用 Haxe 重写成**能编译、能用真实数据跑通**的实现。
 
