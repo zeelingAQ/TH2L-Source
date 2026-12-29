@@ -457,8 +457,16 @@ ensure_protoc() {
     rm -rf "$d"
     command -v protoc >/dev/null 2>&1 && return 0
   fi
-  ( apt-get update -qq && apt-get install -y -qq protobuf-compiler ) >/dev/null 2>&1 || true
-  command -v protoc >/dev/null 2>&1
+  echo "开始 apt 装 protobuf-compiler（输出保留最后 15 行）"
+  { apt-get update 2>&1 | tail -5; apt-get install -y protobuf-compiler 2>&1 | tail -15; } || true
+  command -v protoc >/dev/null 2>&1 && return 0
+  # 最后一招：全盘找 protoc（contrib 里可能已经解包或装过）
+  local hit
+  hit=$(find / -maxdepth 6 -type f -name protoc -perm -u+x 2>/dev/null | head -1)
+  if [ -n "$hit" ]; then echo "全盘找到 $hit"; PATH="$(dirname "$hit"):$PATH"; export PATH; return 0; fi
+  echo "contrib 里有没有 protobuf 源码：$(ls -d "$SRC"/contrib/src/protobuf* 2>/dev/null || echo 无)"
+  echo "contrib tarballs 里的 protobuf：$(ls "$SRC"/contrib/tarballs/*protobuf* 2>/dev/null || echo 无)"
+  return 1
 }
 if ensure_protoc; then
   echo "protoc: $(command -v protoc) $(protoc --version 2>/dev/null)"
