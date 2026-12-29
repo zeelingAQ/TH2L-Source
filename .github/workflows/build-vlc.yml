@@ -12,7 +12,10 @@ on:
         description: "只探测各镜像 tag 的 mingw 版本，不编译"
         default: "false"
       image_tag:
-        description: "构建镜像 tag（win64 mingw 工具链）；probe 实测 2019 镜像的 mingw-w64 才与官方插件的 msvcrt 导入一致，但换了之后 fontconfig/protobuf 在容器里编不过，暂留 2020"
+        description: "VLC 阶段镜像 tag（win64 mingw 工具链）。probe 实测只有 20190408162422 的 msvcrt 导入（__dllonexit/_onexit）与官方插件一致，故默认它"
+        default: "20190408162422"
+      image_tag_contrib:
+        description: "contrib 阶段镜像 tag（2019 镜像编不动 fontconfig/protobuf，故 contrib 仍用 2020）"
         default: "20200514184748"
   push:
     branches: [ psych-base ]
@@ -84,12 +87,19 @@ jobs:
           docker run --rm registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20200514184748' }} \
             bash -c 'which x86_64-w64-mingw32-gcc; x86_64-w64-mingw32-gcc --version | head -1; gcc --version | head -1; nproc; ls /opt 2>/dev/null | head'
 
-      - name: 容器内从源码编译 contrib + VLC 3.0.21
+      - name: 阶段A 容器内编 contrib（2020 镜像：2019 镜像编不动 fontconfig/protobuf）
         run: |
           mkdir -p "$PWD/out" && chmod -R 777 "$PWD/out"
+          docker pull registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag_contrib || '20200514184748' }}
           docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" \
-            registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20200514184748' }} \
-            bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh' 
+            registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag_contrib || '20200514184748' }} \
+            bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh contrib'
+
+      - name: 阶段B 容器内编 VLC + 插件（2019-04-08 镜像：msvcrt 与 _tls_used 布局与官方一致）
+        run: |
+          docker run --rm -u 0 -v "$PWD:/src:ro" -v "$PWD/out:/out" \
+            registry.videolan.org/vlc-debian-win64:${{ github.event.inputs.image_tag || '20190408162422' }} \
+            bash -c 'cp /src/.github/vlc/build_vlc.sh /tmp/build_vlc.sh; bash /tmp/build_vlc.sh vlc'
 
       - name: 编译结果摘要（失败也打印，便于定位）
         if: always()

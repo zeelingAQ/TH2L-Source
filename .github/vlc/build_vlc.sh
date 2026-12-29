@@ -6,6 +6,14 @@
 # 工作目录放在 /out/work 以便 actions/cache 复用。
 set -uo pipefail
 
+# 两阶段构建：contrib 用 2020 镜像编（2019 镜像编不动 fontconfig/protobuf），
+# VLC 本体与插件用 2019-04-08 镜像编（那版 mingw-w64 的 msvcrt 导入是 __dllonexit/_onexit、
+# 且把 _tls_used 放在 .tls 段，与官方插件的 PE 结构一致）。
+# 用法：build_vlc.sh contrib  只编 contrib 后退出
+#       build_vlc.sh vlc      跳过 contrib，直接编译 VLC
+#       build_vlc.sh          全部（默认，单镜像模式）
+STAGE="${1:-all}"
+
 OUT=/out
 WORK=$OUT/work
 DIST=$OUT/dist
@@ -93,6 +101,7 @@ if [ ! -s "contrib/tarballs/$LT" ]; then
   curl -fL --retry 3 -o "contrib/tarballs/$LT" "https://downloads.videolan.org/pub/contrib/lua/$LT" && echo "lua 源码已取到（镜像）"
 fi
 
+if [ "$STAGE" != "vlc" ]; then
 echo "=== 2) 交叉编译 contrib（win64）"
 mkdir -p contrib/win64 && cd contrib/win64 || exit 1
 if [ ! -f config.mak ]; then
@@ -261,6 +270,8 @@ for pc in libass libpostproc; do
 done
 ls "$SRC/contrib/x86_64-w64-mingw32/lib" 2>/dev/null | grep -iE 'ass|postproc' || echo "WARN: contrib/lib 里没有 ass/postproc"
 
+fi
+if [ "$STAGE" = "contrib" ]; then echo "=== contrib 阶段完成，退出"; exit 0; fi
 echo "=== 3) configure VLC"
 cd "$SRC" || exit 1
 C="$SRC/contrib/x86_64-w64-mingw32"
