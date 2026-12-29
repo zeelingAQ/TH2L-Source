@@ -161,10 +161,13 @@ def drop_vorbis_encoder(root):
     """
     import os
     hits = 0
-    cands = [
-        os.path.join(root, "lib", "vorbis", "files.xml"),
-        os.path.join(root, "project", "Build.xml"),
-    ]
+    # 上一轮写死 lib/vorbis/files.xml 直接落空（Build.xml 里的 <include name="lib/vorbis/files.xml" />
+    # 是相对 project/ 解析的，实际在 project/lib/vorbis/files.xml），改成全树递归找。
+    cands = []
+    for dp, _, fs in os.walk(root):
+        for f in fs:
+            if f in ("files.xml", "Build.xml"):
+                cands.append(os.path.join(dp, f))
     for path in cands:
         if not os.path.exists(path):
             continue
