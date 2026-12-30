@@ -19,9 +19,7 @@ class CutsceneManager {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function nextDialogue():Dynamic {
         return null;

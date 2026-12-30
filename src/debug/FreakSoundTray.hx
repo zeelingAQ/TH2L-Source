@@ -19,9 +19,7 @@ class FreakSoundTray {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function refreshLayout():Dynamic {
         return null;

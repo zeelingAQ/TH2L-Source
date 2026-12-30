@@ -15,9 +15,7 @@ class NoteHandler {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function noteOpponent():Dynamic {
         return null;

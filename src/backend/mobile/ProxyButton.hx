@@ -23,8 +23,6 @@ class ProxyButton {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
 }

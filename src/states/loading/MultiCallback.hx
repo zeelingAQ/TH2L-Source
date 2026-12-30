@@ -11,9 +11,7 @@ class MultiCallback {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function update():Dynamic {
         return null;

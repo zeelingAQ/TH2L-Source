@@ -59,9 +59,7 @@ class AudioController {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function pause():Dynamic {
         return null;

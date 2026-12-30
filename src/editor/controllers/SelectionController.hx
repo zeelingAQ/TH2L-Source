@@ -23,9 +23,7 @@ class SelectionController {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function pruneInvalidSelections():Dynamic {
         return null;

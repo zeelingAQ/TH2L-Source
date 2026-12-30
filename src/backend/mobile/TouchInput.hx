@@ -67,9 +67,7 @@ class TouchInput {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function registerButton():Dynamic {
         return null;

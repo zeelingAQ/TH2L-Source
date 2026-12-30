@@ -11,9 +11,7 @@ class MenuButton {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function setButtonVisibility():Dynamic {
         return null;

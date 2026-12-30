@@ -11,9 +11,7 @@ class ConductorGridTiming {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function stepToBeat():Dynamic {
         return null;

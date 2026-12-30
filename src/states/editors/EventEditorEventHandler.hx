@@ -23,9 +23,7 @@ class EventEditorEventHandler {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function previewEvent():Dynamic {
         return null;

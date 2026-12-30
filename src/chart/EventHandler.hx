@@ -35,9 +35,7 @@ class EventHandler {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function parseScreenShakePair():Dynamic {
         return null;

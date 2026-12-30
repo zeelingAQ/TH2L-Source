@@ -7,8 +7,6 @@ package states;
 
 @:keep
 class ModItem {
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
 }

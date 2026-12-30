@@ -15,9 +15,7 @@ class ZLoaderState {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function startVideo():Dynamic {
         return null;

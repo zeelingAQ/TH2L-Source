@@ -31,9 +31,7 @@ class Camera {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function removeShaderFromCameras():Dynamic {
         return null;

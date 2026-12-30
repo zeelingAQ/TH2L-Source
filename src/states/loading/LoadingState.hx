@@ -119,9 +119,7 @@ class LoadingState {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function onLoad():Dynamic {
         return null;

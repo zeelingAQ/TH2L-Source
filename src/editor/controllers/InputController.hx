@@ -63,9 +63,7 @@ class InputController {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function snapStep():Dynamic {
         return null;

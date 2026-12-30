@@ -47,9 +47,7 @@ class FlxButton {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function setNormalGraphic():Dynamic {
         return null;

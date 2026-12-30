@@ -271,9 +271,7 @@ class EventEditorState {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function onLoadCancel():Dynamic {
         return null;

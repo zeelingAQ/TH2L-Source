@@ -159,9 +159,7 @@ class PlayState {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function noteMiss():Dynamic {
         return null;

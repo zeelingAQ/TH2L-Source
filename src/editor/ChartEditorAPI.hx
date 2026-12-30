@@ -131,9 +131,7 @@ class ChartEditorAPI {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function newChart():Dynamic {
         return null;

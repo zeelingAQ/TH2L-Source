@@ -107,9 +107,7 @@ class EditorGrid {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function originScreenY():Dynamic {
         return null;

@@ -31,9 +31,7 @@ class ChartSession {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function saveToPsychJson():Dynamic {
         return null;

@@ -23,9 +23,7 @@ class ClipboardController {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function paste():Dynamic {
         return null;

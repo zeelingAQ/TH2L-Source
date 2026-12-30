@@ -27,9 +27,7 @@ class TimingMap {
         return null;
     }
 
-    public function new():Dynamic {
-        return null;
-    }
+    public function new() {}
 
     public function rebuildFromBpmList():Dynamic {
         return null;
