@@ -221,11 +221,16 @@ jobs:
         run: |
           set -uo pipefail
           echo "=== 哪个 .lib 带 .fptable（14.4x 工具集编出来的静态库会带这个节）"
-          find "$HOME/haxelib" -name '*.lib' 2>/dev/null | while read -r l; do
+          echo "搜索根: $HOME/haxelib 与 $GITHUB_WORKSPACE"
+          N=0
+          while read -r l; do
+            [ -z "$l" ] && continue
+            N=$((N+1))
             if dumpbin //headers "$(cygpath -w "$l")" 2>/dev/null | grep -qi fptable; then
               echo "FPTABLE  $l"
             fi
-          done
+          done < <(find "$HOME/haxelib" "$GITHUB_WORKSPACE" -name '*.lib' -o -name '*.a' 2>/dev/null | grep -viE '/(obj|out)/')
+          echo "扫描库文件数: $N"
           echo "=== 我们刚编出来的 exe 的导入表（看 PSAPI / WS2_32）"
           dumpbin //imports bin/windows/bin/FreakEngine.exe 2>/dev/null | grep -iE "\\.dll" | sed 's/^ *//'
           echo "=== 链接器版本"
