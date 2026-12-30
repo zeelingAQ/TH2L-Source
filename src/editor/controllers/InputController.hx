@@ -11,8 +11,8 @@ class InputController {
     static var snapPresets:Array<Int> = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 192];
 
     // ---- 字段表：顺序 = 偏移顺序，不可乱 ----
-    var f08:Int;          // +0x08 Wd 4B
-    var f0c:Bool;         // +0x0c Wb 1B
+    var f08:Int = 16;     // +0x08 Wd 4B，官方 new 写立即数 0x10
+    var f0c:Bool = true;  // +0x0c Wb 1B，官方 new 写 byte 1
     var f10:Float;        // +0x10 Rq/Wq
     var f18:Float;        // +0x18
     var f20:Float;        // +0x20
@@ -21,7 +21,7 @@ class InputController {
     var f30:Float;        // +0x30
     var f38:Int;          // +0x38 Wd 4B
     var f3c:Int;          // +0x3c Wd 4B
-    var f40:Float;        // +0x40 Wq
+    var f40:Int = 1;      // +0x40 Wd 4B，官方 new 写 dword 立即数 1（不是 8B 槽）
     var f48:Dynamic;      // +0x48
     var f50:Dynamic;      // +0x50
     var f58:Dynamic;      // +0x58
