@@ -216,6 +216,21 @@ jobs:
           echo "--- bin/windows 顶层:"
           ls -la bin/windows | head -60
 
+      - name: 诊断 .fptable 来源 + 检查 psapi/ws2_32 是否被 discord-rpc 带进来
+        shell: bash
+        run: |
+          set -uo pipefail
+          echo "=== 哪个 .lib 带 .fptable（14.4x 工具集编出来的静态库会带这个节）"
+          find "$HOME/haxelib" -name '*.lib' 2>/dev/null | while read -r l; do
+            if dumpbin //headers "$(cygpath -w "$l")" 2>/dev/null | grep -qi fptable; then
+              echo "FPTABLE  $l"
+            fi
+          done
+          echo "=== 我们刚编出来的 exe 的导入表（看 PSAPI / WS2_32）"
+          dumpbin //imports bin/windows/bin/FreakEngine.exe 2>/dev/null | grep -iE "\\.dll" | sed 's/^ *//'
+          echo "=== 链接器版本"
+          dumpbin //headers bin/windows/bin/FreakEngine.exe 2>/dev/null | grep -i "linker version"
+
       - name: 换上我们自己编译的 VLC 3.0.21 运行库（非官方二进制）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
