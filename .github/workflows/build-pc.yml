@@ -222,15 +222,22 @@ jobs:
           set -uo pipefail
           echo "=== 哪个 .lib 带 .fptable（14.4x 工具集编出来的静态库会带这个节）"
           echo "搜索根: $HOME/haxelib 与 $GITHUB_WORKSPACE"
+          # 上一次用 dumpbin /headers 扫 45 个 .lib 全无命中；改成直接按字节找节名字符串
+          # ".fptable" 一定会以明文出现在 COFF 头的节名里，这样 .lib/.obj/.a 一视同仁
           N=0
+          FOUND=0
           while read -r l; do
             [ -z "$l" ] && continue
             N=$((N+1))
-            if dumpbin //headers "$(cygpath -w "$l")" 2>/dev/null | grep -qi fptable; then
+            if LC_ALL=C grep -q -a '\.fptable' "$l" 2>/dev/null; then
               echo "FPTABLE  $l"
+              FOUND=$((FOUND+1))
             fi
-          done < <(find "$HOME/haxelib" "$GITHUB_WORKSPACE" -name '*.lib' -o -name '*.a' 2>/dev/null | grep -viE '/(obj|out)/')
-          echo "扫描库文件数: $N"
+          done < <(find "$HOME/haxelib" "$GITHUB_WORKSPACE" \
+                      "$(cygpath -u "$VCToolsInstallDir")/lib/x64" \
+                      "/c/Program Files (x86)/Windows Kits/10/Lib/${WindowsSDKLibVersion}ucrt/x64" \
+                      -type f \( -name '*.lib' -o -name '*.obj' -o -name '*.a' -o -name '*.o' \) 2>/dev/null)
+          echo "扫描库/目标文件数: $N  命中 .fptable: $FOUND"
           echo "=== 我们刚编出来的 exe 的导入表（看 PSAPI / WS2_32）"
           dumpbin //imports bin/windows/bin/FreakEngine.exe 2>/dev/null | grep -iE "\\.dll" | sed 's/^ *//'
           echo "=== 链接器版本"
