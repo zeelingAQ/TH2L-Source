@@ -99,7 +99,7 @@ jobs:
           # - 官方 NativeCFFI 有 825 个 boot 帧（每个 cpp.Callable static var 一个静态初始化 StackFrame），
           #   我们只有 1 个 ⇒ 官方早于 Callable 改造（#1047，2026-01-18）
           # 取 2025-03-13 的 75108a59f4（同时早于上面两个改动）
-          ( cd "$HOME/haxelib/hxcpp/git" && git fetch --depth 1 origin "${HXCPP_REF:-75108a59f4}" -q && git checkout -q FETCH_HEAD && git log --oneline -1 )
+          ( cd "$HOME/haxelib/hxcpp/git" && git fetch --depth 1 origin "${HXCPP_REF:-75108a59f44c69348782f0be6204da512ebe1397}" -q && git checkout -q FETCH_HEAD && git log --oneline -1 )
           # haxelib git 只是源码树，没有 hxcpp.n；`haxelib run hxcpp` 只会打印
           # "Can't continue without hxcpp.n" 然后退出，必须显式 neko run.n 自举
           HC=$(haxelib path hxcpp | head -1 | sed 's/[\\/]$//')
