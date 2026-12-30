@@ -3,6 +3,8 @@ package tjson;
 
 class TJSON {
 
+    public static inline var OBJECT_REFERENCE_PREFIX = "@ref:";
+
     // @ref 无相近实现，需按调用点重建
     // @ref 无相近实现，需按调用点重建
     public function boot():Dynamic {

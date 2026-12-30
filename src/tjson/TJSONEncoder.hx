@@ -148,15 +148,11 @@ class TJSONEncoder {
     			return null;
     		}
     	}
-    public function new(vjson:String, ?vfileName:String = "JSON Data", ?stringProcessor:String->Dynamic = null) {
-    		json = vjson;
-    		fileName = vfileName;
-    		currentLine = 1;
-    		lastSymbolQuoted = false;
-    		pos = 0;
-    		floatRegex = ~/^-?[0-9]*\.[0-9]+$/;
-    		intRegex = ~/^-?[0-9]+$/;
-    		strProcessor = (stringProcessor == null ? defaultStringProcessor : stringProcessor);
-    		cache = new Array();
-    	}
+    private var uCache:Bool;
+    private var cache:Array<Dynamic>;
+
+    public function new(useCache:Bool = true) {
+        this.uCache = useCache;
+        this.cache = [];
+    }
 }
