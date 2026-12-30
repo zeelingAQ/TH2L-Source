@@ -1,6 +1,6 @@
 package;
 
-import states.PlayState;
+import gameplay.PlayState;
 
 #if LUA_ALLOWED
 import psychlua.FunkinLua;

@@ -1,4 +1,4 @@
-package states;
+package states.loading;
 
 import lime.app.Future;
 import sys.thread.FixedThreadPool;

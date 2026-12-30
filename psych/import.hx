@@ -39,8 +39,8 @@ import backend.ui.*; //Psych-UI
 import objects.Alphabet;
 import objects.BGSprite;
 
-import states.PlayState;
-import states.LoadingState;
+import gameplay.PlayState;
+import states.loading.LoadingState;
 
 #if flxanimate
 import flxanimate.*;

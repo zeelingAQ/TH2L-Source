@@ -12,7 +12,7 @@ import backend.CoolUtil;
 import backend.Highscore;
 import backend.Mods;
 import backend.Song;
-import states.PlayState;
+import gameplay.PlayState;
 
 #if LUA_ALLOWED
 import llua.Lua;

@@ -32,7 +32,6 @@ import editor.grid.GridNoteObject;
 import editor.grid.WaveformSprite;
 import editor.timing.TimingMap;
 import events.EventScriptRegistry;
-import gameplay.PlayState;
 import gameplay.PlayStateBase;
 import gameplay.tools.Actions;
 import gameplay.tools.Countdown;
@@ -44,7 +43,6 @@ import psychlua.MobileLuaFunctions;
 import states.editors.EditorHistory;
 import states.editors.EventEditorEventHandler;
 import states.editors.EventEditorState;
-import states.loading.LoadingState;
 import states.loading.LoadingUtils;
 import states.loading.MultiCallback;
 import states.MenuButton;
@@ -103,7 +101,6 @@ class Wire57 {
 		WaveformSprite,
 		TimingMap,
 		EventScriptRegistry,
-		PlayState,
 		PlayStateBase,
 		Actions,
 		Countdown,
@@ -115,7 +112,6 @@ class Wire57 {
 		EditorHistory,
 		EventEditorEventHandler,
 		EventEditorState,
-		LoadingState,
 		LoadingUtils,
 		MultiCallback,
 		MenuButton,

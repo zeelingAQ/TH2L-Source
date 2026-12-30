@@ -5,7 +5,7 @@ import flixel.FlxG;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import openfl.utils.Assets;
-import states.PlayState;
+import gameplay.PlayState;
 
 /**
  * 启动自检：决定进 0.5 主菜单，还是进这个诊断页把缺什么直接写在屏幕上。

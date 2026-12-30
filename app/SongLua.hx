@@ -2,7 +2,7 @@ package;
 
 #if LUA_ALLOWED
 import psychlua.FunkinLua;
-import states.PlayState;
+import gameplay.PlayState;
 #end
 
 /**

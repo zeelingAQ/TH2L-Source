@@ -1,4 +1,4 @@
-package states;
+package gameplay;
 
 import backend.Highscore;
 import backend.StageData;
