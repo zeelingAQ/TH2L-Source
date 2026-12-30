@@ -6,31 +6,13 @@ import lime.utils.Assets as LimeAssets;
 class CoolUtil
 {
 	public static function checkForUpdates(url:String = null):String {
-		if (url == null || url.length == 0)
-			url = "https://raw.githubusercontent.com/ShadowMario/FNF-PsychEngine/main/gitVersion.txt";
-		var version:String = states.MainMenuState.psychEngineVersion.trim();
-		if(ClientPrefs.data.checkForUpdates) {
-			trace('checking for updates...');
-			var http = new haxe.Http(url);
-			http.onData = function (data:String)
-			{
-				var newVersion:String = data.split('\n')[0].trim();
-				trace('version online: $newVersion, your version: $version');
-				if(newVersion != version) {
-					trace('versions arent matching! please update');
-					version = newVersion;
-					http.onData = null;
-					http.onError = null;
-					http = null;
-				}
-			}
-			http.onError = function (error) {
-				trace('error: $error');
-			}
-			http.request();
-		}
-		return version;
+		// 对齐官方：官方 exe 内没有任何 updater 代码（无 gitVersion URL、"checking for updates" 字符串，
+		// 也无 sys::net::Host_obj / sys::ssl::* 帧），说明作者去掉了联网检查。
+		// 保留函数签名与调用点，去掉 haxe.Http 分支，避免把 sys.net.Socket / sys.ssl 拉进 exe
+		// （这两个会把 hxcpp 的 mbedtls 组编进来，导致 WS2_32 / CRYPT32 多余导入）。
+		return states.MainMenuState.psychEngineVersion.trim();
 	}
+
 	inline public static function quantize(f:Float, snap:Float){
 		// changed so this actually works lol
 		var m:Float = Math.fround(f * snap);
