@@ -49,10 +49,10 @@ class InputController {
     // 前 3 个存 +0x68/+0x70/+0x78，后 4 个存 +0x80…+0x98，第 8 个（数组）存 +0xa0 并派生 +0xa8/+0xb0，
     // 第 9 个 Int 存 +0xb8；末尾 f30 = f28（scroll target 跟随 cur）
     public function new(a:Dynamic, b:Dynamic, c:Dynamic, d:Dynamic, e:Dynamic, f:Dynamic, g:Dynamic,
-                        zoomLevels:Dynamic, idx:Int, ?zoomSpeed:Float = 22.0, ?scrollSpeed:Float = 4.0) {
+                        zoomLevels:Array<Float>, idx:Int, ?zoomSpeed:Float = 22.0, ?scrollSpeed:Float = 4.0) {
         f68 = a; f70 = b; f78 = c;
         f80 = d; f88 = e; f90 = f; f98 = g;
-        fa0 = zoomLevels;
+        fa0 = zoomLevels;   // Array 指针 8B，与官方 +0xa0 一致
         fb8 = idx;
         fa8 = zoomLevels[0];
         fb0 = zoomLevels[zoomLevels.length - 1];
