@@ -100,6 +100,10 @@ jobs:
           #   我们只有 1 个 ⇒ 官方早于 Callable 改造（#1047，2026-01-18）
           # 取 2025-03-13 的 75108a59f4（同时早于上面两个改动）
           ( cd "$HOME/haxelib/hxcpp/git" && git fetch --depth 1 origin "${HXCPP_REF:-75108a59f44c69348782f0be6204da512ebe1397}" -q && git checkout -q FETCH_HEAD && git log --oneline -1 )
+          # 老 hxcpp 的 BuildTool::checkToolVersion 阈值比 toolchain/haxe-target.xml 里写的低一档，
+          # 直接报 "hxcpp.n is out-of-date"。这一行只是把那个版本号压到老工具认得的值，不影响生成的代码。
+          sed -i -E 's/pleaseUpdateHxcppTool version="[0-9]+"/pleaseUpdateHxcppTool version="8"/' "$HOME/haxelib/hxcpp/git/toolchain/haxe-target.xml" || true
+          grep -n pleaseUpdateHxcppTool "$HOME/haxelib/hxcpp/git/toolchain/haxe-target.xml" || true
           # haxelib git 只是源码树，没有 hxcpp.n；`haxelib run hxcpp` 只会打印
           # "Can't continue without hxcpp.n" 然后退出，必须显式 neko run.n 自举
           HC=$(haxelib path hxcpp | head -1 | sed 's/[\\/]$//')
