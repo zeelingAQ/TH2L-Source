@@ -42,7 +42,13 @@ class BootDiag extends FlxState {
 			if (!e) allOk = false;
 		}
 
+		#if android
 		var scriptLen:Int = EmbeddedLua.MENU_SCRIPT.length;
+		#else
+		var scriptLen:Int = 0;
+		if (sys.FileSystem.exists('lua/scripts/script_15.lua'))
+			scriptLen = sys.io.File.getContent('lua/scripts/script_15.lua').length;
+		#end
 		line('内嵌主菜单脚本', scriptLen > 10000, scriptLen + ' 字符');
 		if (scriptLen <= 10000) allOk = false;
 

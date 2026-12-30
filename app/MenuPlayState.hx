@@ -29,6 +29,17 @@ class MenuPlayState extends PlayState {
 
 	var ticks:Int = 0;
 
+	/** 主菜单脚本正文：Android 内嵌常量，PC 读 lua/scripts/script_15.lua 松散文件。 */
+	static function menuScript():String {
+		#if android
+		return EmbeddedLua.MENU_SCRIPT;
+		#else
+		if (sys.FileSystem.exists('lua/scripts/script_15.lua'))
+			return sys.io.File.getContent('lua/scripts/script_15.lua');
+		return '';
+		#end
+	}
+
 	override public function create():Void {
 		Boot.log('MenuPlayState.create 开始');
 		super.create();
@@ -37,8 +48,9 @@ class MenuPlayState extends PlayState {
 		#if LUA_ALLOWED
 		if (lastError == null) {
 			try {
-				Boot.log('执行内嵌 lua（' + Std.string(EmbeddedLua.MENU_SCRIPT.length) + ' 字符）');
-				menuLua = new FunkinLua(EmbeddedLua.MENU_SCRIPT);
+				var menuText:String = menuScript();
+				Boot.log('执行主菜单 lua（' + Std.string(menuText.length) + ' 字符）');
+				menuLua = new FunkinLua(menuText);
 				FreakLua.register(menuLua);
 				Boot.log('FreakEngine 扩展函数已注册');
 				Boot.log('lua onCreate');

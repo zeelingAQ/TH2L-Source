@@ -24,8 +24,8 @@ class SongLua {
 		var song:String = PlayState.SONG.song;
 		if (song == null || song == '') return;
 
-		for (name in EmbeddedLuaAll.SONG_NAMES) {
-			var text:String = EmbeddedLuaAll.SONG_SCRIPTS.get(name);
+		for (name in scriptNames()) {
+			var text:String = scriptText(name);
 			if (text == null || text.length < 64) continue;
 			if (!declaresSong(text, song)) continue;
 			try {
@@ -39,6 +39,45 @@ class SongLua {
 				Boot.log('SongLua ' + name + ' 失败: ' + Std.string(e));
 			}
 		}
+	}
+
+	/**
+	 * 脚本正文来源：Android 走内嵌常量（APK 里没有松散文件可读）；
+	 * PC 走 exe 旁的 lua/scripts/<name>.lua 松散文件——官方 0.5 PC 的 .rdata 里
+	 * 没有任何 Lua 脚本正文（实测 lua 风格串只有 34 条 1.2KB），说明官方不是把脚本
+	 * 编成字符串常量。我们原来两个常量类合计 1.31MB 全落在 .rdata，是 .rdata 比官方
+	 * 大 854KB 的唯一来源，所以 PC 版必须改成读文件。
+	 */
+	/** PC 上没有 SONG_NAMES 常量（已收进 #if android），直接扫 lua/scripts 目录。 */
+	static function scriptNames():Array<String> {
+		#if android
+		return EmbeddedLuaAll.SONG_NAMES;
+		#else
+		var out:Array<String> = [];
+		var dir:String = 'lua/scripts';
+		if (sys.FileSystem.exists(dir)) {
+			var files:Array<String> = sys.FileSystem.readDirectory(dir);
+			files.sort(Reflect.compare);
+			for (f in files) {
+				if (!f.endsWith('.lua')) continue;
+				var base:String = f.substr(0, f.length - 4);
+				// script_15 是主菜单脚本、script_01 是 GLSL，不走歌曲分派
+				if (base == 'script_15' || base == 'script_01') continue;
+				out.push(base);
+			}
+		}
+		return out;
+		#end
+	}
+
+	static function scriptText(name:String):String {
+		#if android
+		return EmbeddedLuaAll.SONG_SCRIPTS.get(name);
+		#else
+		var rel:String = 'lua/scripts/' + name + '.lua';
+		if (!sys.FileSystem.exists(rel)) return null;
+		try return sys.io.File.getContent(rel) catch (e:Dynamic) return null;
+		#end
 	}
 
 	static function declaresSong(text:String, song:String):Bool {
