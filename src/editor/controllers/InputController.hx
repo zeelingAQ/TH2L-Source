@@ -16,11 +16,9 @@ class InputController {
     var f10:Float;        // +0x10 Rq/Wq
     var f18:Float;        // +0x18
     var f20:Float;        // +0x20
-    var f28:Int;          // +0x28（与 +0x2c 相邻，两个 4B）
-    var f2c:Int;          // +0x2c Wd 4B
+    var f28:Float;        // +0x28 scroll 当前值（applyScrollLerp: movsd [rdi+0x28]）
     var f30:Float;        // +0x30
-    var f38:Int;          // +0x38 Wd 4B
-    var f3c:Int;          // +0x3c Wd 4B
+    var f38:Float;        // +0x38 8B 槽（new: mov qword；无 4B 邻槽）
     var f40:Int = 1;      // +0x40 Wd 4B，官方 new 写 dword 立即数 1（不是 8B 槽）
     var f48:Dynamic;      // +0x48
     var f50:Dynamic;      // +0x50
