@@ -29,13 +29,27 @@ class MenuPlayState extends PlayState {
 
 	var ticks:Int = 0;
 
-	/** 主菜单脚本正文：Android 内嵌常量，PC 读 lua/scripts/script_15.lua 松散文件。 */
+	/**
+	 * 主菜单脚本正文：Android 内嵌常量，PC 读 lua/scripts/script_15.lua 松散文件。
+	 *
+	 * 注意 PRELUDE：Android 那份常量是 PRELUDE + 原文（见 tools/embed_lua.py 的 main：
+	 * 只有 menu 脚本加了 PRELUDE，58 段歌曲脚本是原文），因为 psych 底座没有 FreakEngine
+	 * 的存档初始化，脚本里 getDataFromSave('TH2L','sound') 会拿到 nil，soundvol * .9
+	 * 直接算术报错。PC 读文件后必须自己补上同一段，否则主菜单会炸。
+	 */
+	static var PRELUDE:String = "-- [TH2L-Android] psych 底座缺少 FreakEngine 的存档初始化，这里补默认值\n"
+		+ "initSaveData('TH2L')\n"
+		+ "if getDataFromSave('TH2L', 'language') == nil then setDataFromSave('TH2L', 'language', 'EN') end\n"
+		+ "if getDataFromSave('TH2L', 'sound') == nil then setDataFromSave('TH2L', 'sound', 1) end\n"
+		+ "if getDataFromSave('TH2L', 'music') == nil then setDataFromSave('TH2L', 'music', 1) end\n"
+		+ "if getDataFromSave('TH2L', 'gamepad-rumble') == nil then setDataFromSave('TH2L', 'gamepad-rumble', 0) end\n";
+
 	static function menuScript():String {
 		#if android
 		return EmbeddedLua.MENU_SCRIPT;
 		#else
 		if (sys.FileSystem.exists('lua/scripts/script_15.lua'))
-			return sys.io.File.getContent('lua/scripts/script_15.lua');
+			return PRELUDE + sys.io.File.getContent('lua/scripts/script_15.lua');
 		return '';
 		#end
 	}
