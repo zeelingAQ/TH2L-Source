@@ -25,7 +25,8 @@ class InputController {
     var f48:Dynamic;      // +0x48
     var f50:Dynamic;      // +0x50
     var f58:Dynamic;      // +0x58
-    var f60:Dynamic;      // +0x60
+    var f60:Bool;         // +0x60 Ww 2B（与 +0x61 合并成 word 写）
+    var f61:Bool;         // +0x61 Wb 1B（+0x62…+0x67 由 8B 对齐自动留白）
     var f68:Dynamic;      // +0x68
     var f70:Dynamic;      // +0x70
     var f78:Dynamic;      // +0x78
