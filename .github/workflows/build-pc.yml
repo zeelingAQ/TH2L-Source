@@ -200,7 +200,10 @@ jobs:
           # 我们只有两次，manifest 因此比官方少 69 条。清单见 tools/assets_lua_list.txt。
           rm -rf assets_lua && mkdir -p assets_lua
           n=0
+          # windows runner 上 git checkout 会把清单落成 CRLF，read 出来的 $rel 带 \r，
+          # 直接拼路径必然 [ -f ] 失败（上一轮 69 个全报"缺文件"就是这个原因）。
           while IFS= read -r rel; do
+            rel="${rel%$'\r'}"
             [ -z "$rel" ] && continue
             if [ -f "assets_pc/$rel" ]; then
               mkdir -p "assets_lua/$(dirname "$rel")"

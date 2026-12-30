@@ -1,2 +1,3 @@
 official/* -text
 assets/*.txt -text
+tools/assets_lua_list.txt text eol=lf
