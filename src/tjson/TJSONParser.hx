@@ -20,5 +20,9 @@ class TJSONParser {
     public var looksLikeInt:Dynamic;
     public function getNextSymbol(a:Dynamic = null, b:Dynamic = null, c:Dynamic = null, d:Dynamic = null):Dynamic { return null; }
     public function defaultStringProcessor(a:Dynamic = null, b:Dynamic = null, c:Dynamic = null, d:Dynamic = null):Dynamic { return null; }
-    public function new(?fileName:String, ?stringProcessor:Dynamic) {}
+    public function new(json:String, ?fileName:String = "JSON Data", ?stringProcessor:Dynamic = null) {
+        this.json = json;
+        this.fileName = fileName;
+        this.strProcessor = stringProcessor;
+    }
 }
