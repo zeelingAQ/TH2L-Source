@@ -20,9 +20,9 @@ class InputController {
     var f30:Float = 0.0;   // +0x30 由 new 末尾 f30 = f28 覆盖
     var f38:Float = 0.0;   // +0x38 qword 0
     var f40:Int = 1;       // +0x40 mov dword,1；(x+1)%3 三态索引
-    var f48:Dynamic;       // +0x48 qword 0
-    var f50:Dynamic;       // +0x50 qword 0
-    var f58:Dynamic;       // +0x58 qword 0
+    var f48:Float = 0.0;   // +0x48 update 里 movsd/comisd 递减 → Float
+    var f50:Float = 0.0;   // +0x50 同上
+    var f58:Float = 0.0;   // +0x58 同上
     var f60:Bool = false;  // +0x60 与 +0x61 合成 mov word 0
     var f61:Bool = false;
     var f68:Dynamic;       // +0x68 ← new 参数1
@@ -69,27 +69,27 @@ class InputController {
         return null;
     }
 
-    public function _handleArrowMove():Dynamic {
+    public function _handleArrowMove():Void {
         return null;
     }
 
-    public function _handleEdit():Dynamic {
+    public function _handleEdit(dt:Float):Void {
         return null;
     }
 
-    public function _handleModes():Dynamic {
+    public function _handleModes():Void {
         return null;
     }
 
-    public function _handleScroll():Dynamic {
+    public function _handleScroll(dt:Float):Void {
         return null;
     }
 
-    public function _handleUndo():Dynamic {
+    public function _handleUndo():Void {
         return null;
     }
 
-    public function _handleZoom():Dynamic {
+    public function _handleZoom():Void {
         return null;
     }
 
@@ -101,8 +101,18 @@ class InputController {
         return null;
     }
 
-    public function applyScrollLerp():Dynamic {
-        return null;
+    // 1c: 官方 412 B —— 与 applyZoomLerp 同公式，字段对 +0x28/+0x30，速度共用 +0xc0；**返回 Void**（官方无置位返回）
+    // 官方形态：speed 取负 → *dt → exp → 1-e → clamp[0,1] → 之后才加载 cur/target（45 B 差的来源）
+    public function applyScrollLerp(dt:Float):Void {
+        var f = 1 - Math.exp(-fc0 * dt);
+        f = Math.min(Math.max(f, 0), 1);
+        var target = f30;
+        var cur = f28;
+        var d = target - cur;
+        if (Math.abs(d) <= 0.0001) return;
+        var nc = cur + d * f;
+        f28 = nc;
+        if (Math.abs(target - nc) <= 0.0001) f28 = target;
     }
 
     // 1b: 官方 457 B —— 指数平滑 + eps 二分 + 贴齐写回；Bool = 本次是否发生变化
@@ -129,8 +139,27 @@ class InputController {
         return Math.round(pos / sz + 0.5) * sz;
     }
 
-    public function update():Dynamic {
-        return null;
+    // 1c: 官方 477 B —— 顺序固定：_handleScroll(dt) → _handleZoom → _handleModes → _handleEdit(dt) → _handleUndo → _handleArrowMove
+    // 尾部三个 Float 倒计时 +0x48/+0x50/+0x58：>0 才减 dt，减到负则贴 0
+    public function update(dt:Float):Void {
+        _handleScroll(dt);
+        _handleZoom();
+        _handleModes();
+        _handleEdit(dt);
+        _handleUndo();
+        _handleArrowMove();
+        if (f48 > 0) {
+            var v = f48 - dt;
+            f48 = (v > 0) ? v : 0;
+        }
+        if (f50 > 0) {
+            var v = f50 - dt;
+            f50 = (v > 0) ? v : 0;
+        }
+        if (f58 > 0) {
+            var v = f58 - dt;
+            f58 = (v > 0) ? v : 0;
+        }
     }
 
 }
