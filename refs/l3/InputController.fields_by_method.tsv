@@ -1,0 +1,18 @@
+method	official_b	this_base	derived_regs	distinct_offsets	accesses	offsets
+_duplicate	4108	r15	1	1	1	+0x08
+_findNearestZoomIndex	576	rdi	1	2	3	+0x08,+0x70
+_handleArrowMove	5810	r13	1	4	6	+0x01,+0x08,+0x70,+0x78
+_handleEdit	9436	r12	4	7	32	+0x08:9,+0x0c:4,+0x10:12,+0x18:1,+0x40:2,+0x68:3,+0x70:1
+_handleModes	9053	r14	2	18	52	+0x01:1,+0x0c:2,+0x38:2,+0x3c:2,+0x40:2,+0x48:6,+0x4b:1,+0x50:1,+0x58:2,+0x60:2,+0x61:2,+0x98:23,+0xd0:1,+0xd8:1,+0xe0:1,+0xe8:1,+0xf0:1,+0xf8:1
+_handleScroll	2283	r14	?	?	?	PENDING
+_handleUndo	1754	rsi	?	?	?	PENDING
+_handleZoom	1752	r14	?	?	?	PENDING
+_stepSnapPreset	744	rsi	?	?	?	PENDING
+_stepZoomPreset	680	rdi	?	?	?	PENDING
+applyScrollLerp	412	rdi	1	2	?	+0x10,+0x18
+applyZoomLerp	457	rdi	1	3	8	+0x10:3,+0x18:2,+0xc0:1 (+eps/1.0 常量)
+boot	277	NONE(static)	-	-	-	STATIC: 14 字符常量 → static 槽（rip 相对），单列 InputController.statics
+getSnapSizeSteps	314	rdi	1	1	1	stepparam only: 1.0/steps
+new	872	rbx	?	?	?	PENDING
+snapStep	393	rdi	1	1	1	arg only
+update	477	rdi	?	?	?	PENDING
