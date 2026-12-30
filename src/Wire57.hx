@@ -9,7 +9,6 @@ import backend.Camera;
 import backend.fades.ZenlessFadeTransition;
 import backend.mobile.FlxButton;
 import backend.mobile.HitBox;
-import backend.mobile._LaneID.LaneID_Impl_;
 import backend.mobile.ProxyButton;
 import backend.mobile.TouchInput;
 import backend.mobile.TouchUtil;
@@ -59,11 +58,13 @@ import th2l.lua.Th2lFunctions;
  * 结构接线聚合入口（官方独有类的骨架）。
  *
  * 为什么需要这个文件：Haxe 只编译「从入口可达」的模块，单纯把骨架 .hx 放进 source path
- * 不会被编译（模块根本没被 parse，@:keep 无从生效）。实测第一版各节大小与接线前逐字节相同。
+ * 不会被编译（模块根本没被 parse，@:keep 无从生效）。第一版实测各节大小与接线前逐字节相同。
  * 这里用类值数组 + Main 里调 touch() 让骨架类真正可达。
  *
- * 例外：macro.Macro 的包名是 Haxe 保留字 macro，无法 import，本轮未接；
- * 后续用 --macro include('macro') 或改包名处理。
+ * 本轮未接 2 个（共 55 → 53）：
+ *   macro.Macro                        —— 包名 macro 是 Haxe 保留字，import/类值都写不出来
+ *   backend.mobile._LaneID.LaneID_Impl_ —— 包名以 _ 开头，Haxe 保留给 abstract 自动生成模块
+ * 两者都要靠 --macro include(...) 或改包名处理，不能走 import 路线。
  *
  * 注意：这是**结构接线**，不是反编译；方法体是空桩，行为对齐属 L3。
  */
@@ -79,7 +80,6 @@ class Wire57 {
 		ZenlessFadeTransition,
 		FlxButton,
 		HitBox,
-		LaneID_Impl_,
 		ProxyButton,
 		TouchInput,
 		TouchUtil,
