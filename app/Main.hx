@@ -33,6 +33,8 @@ class Main extends Sprite {
 	public function new() {
 		super();
 
+		// 结构接线：让 Wire57 里 55 个骨架类真正进入产物（不可达的模块 Haxe 根本不会编译）
+		var wired:Int = Wire57.touch();
 		Boot.attach();
 		Boot.installCrashHandler();
 		Boot.log('TH2L 0.5 / psych 1.0.4 底座');
