@@ -204,6 +204,10 @@ jobs:
           restore-keys: hxcpp-obj-
 
       - name: lime build windows
+        # 官方 exe 导出表 180 项：hx_cffi + NvOptimus/AmdPowerXpress 两个数据 + 177 个 CRT stdio 名。
+        # 这里用 .def 只声明名字（函数体来自我们自己的静态 UCRT），让导出集合与官方一致。
+        env:
+          LINK: /DEF:${{ github.workspace }}\res\exe_exports.def
         run: |
           set -euo pipefail
           haxelib run lime build windows -release -D HXCPP_OPTIMIZE_LINK 2>&1 | tee build_pc.log
