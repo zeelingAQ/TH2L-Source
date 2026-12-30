@@ -39,7 +39,7 @@
 	<haxelib name="tjson" version="1.4.0" />
 	<haxelib name="linc_luajit" />
 	<haxelib name="flxanimate" />
-	<haxelib name="hxvlc" version="1.5.1" />
+	<haxelib name="hxvlc" version="2.1.4" />
 	<haxelib name="hscript-iris" />
 	<haxelib name="hxdiscord_rpc" version="1.2.4" />
 
