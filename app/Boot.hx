@@ -93,7 +93,7 @@ class Boot {
 		// 崩溃上报归 Preloader（官方 Preloader.onCrash → reportCrash，写 ./crash/FreakEngine_*.txt）；
 		// 这里保留屏上 fail() 只是真机诊断手段，不代替官方报告。见 refs/对齐台账.md §37.4
 		try {
-			new Preloader().reportCrash(e.error);
+			Preloader.reportCrash(e.error);
 		} catch (x:Dynamic) {}
 
 		fail('未捕获异常: ' + Std.string(e.error) + '\n' + st);
