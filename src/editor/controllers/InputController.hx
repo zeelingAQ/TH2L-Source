@@ -10,40 +10,56 @@ class InputController {
     // 静态预设表：官方 boot 的 14 个 int 常量 = snap 步数预设（0x1419d5680 起 56 B）
     static var snapPresets:Array<Int> = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 192];
 
-    // ---- 字段表：顺序 = 偏移顺序，不可乱；全部带初始化器（hxcpp 不对纯声明生成初值）----
-    var f08:Int = 16;      // +0x08 官方 new: mov dword,16
-    var f0c:Bool = true;   // +0x0c 官方 new: mov byte,1
-    var f10:Float = 0.0;   // +0x10 zoom cur
-    var f18:Float = 0.0;   // +0x18 zoom target
-    var f20:Float = 0.0;   // +0x20
-    var f28:Float = 0.0;   // +0x28 scroll cur
-    var f30:Float = 0.0;   // +0x30 scroll target
-    var f38:Float = 0.0;   // +0x38
-    var f40:Int = 1;       // +0x40 官方 new: mov dword,1；_handleModes 里 (x+1)%3
-    var f48:Dynamic = null;
-    var f50:Dynamic = null;
-    var f58:Dynamic = null;
-    var f60:Bool = false;  // +0x60 与 +0x61 合成 mov word 写
+    // ---- 字段表：顺序 = 偏移顺序，不可乱；带初始化的槽 = 官方 new 里的常量/清零写 ----
+    var f08:Int = 16;      // +0x08 mov dword,16
+    var f0c:Bool = true;   // +0x0c mov byte,1
+    var f10:Float = 1.0;   // +0x10 movabs 0x3ff0…（与 f18 共用一条 movabs）
+    var f18:Float = 1.0;   // +0x18 同上
+    var f20:Float = 0.0;   // +0x20 qword 0
+    var f28:Float = 0.0;   // +0x28 qword 0（scroll cur）
+    var f30:Float = 0.0;   // +0x30 由 new 末尾 f30 = f28 覆盖
+    var f38:Float = 0.0;   // +0x38 qword 0
+    var f40:Int = 1;       // +0x40 mov dword,1；(x+1)%3 三态索引
+    var f48:Dynamic;       // +0x48 qword 0
+    var f50:Dynamic;       // +0x50 qword 0
+    var f58:Dynamic;       // +0x58 qword 0
+    var f60:Bool = false;  // +0x60 与 +0x61 合成 mov word 0
     var f61:Bool = false;
-    var f68:Dynamic = null;
-    var f70:Dynamic = null;
-    var f78:Dynamic = null;
-    var f80:Dynamic = null;
-    var f88:Dynamic = null;
-    var f90:Dynamic = null;
-    var f98:Dynamic = null;
-    var fa0:Dynamic = null;
-    var fa8:Float = 0.0;   // +0xa8 官方 new: movsd 0.0
-    var fb0:Float = 0.0;   // +0xb0 官方 new: movsd 0.0
-    var fb8:Int = 0;       // +0xb8 官方 new: mov dword
-    var fc0:Float = 22.0;  // +0xc0 官方 new: movsd 22.0（zoom 平滑速度）
-    var fc8:Float = 4.0;   // +0xc8 官方 new: movsd 4.0（scroll 平滑速度）
-    var fd0:Dynamic = null;
-    var fd8:Dynamic = null;
-    var fe0:Dynamic = null;
-    var fe8:Dynamic = null;
-    var ff0:Dynamic = null;
-    var ff8:Dynamic = null;
+    var f68:Dynamic;       // +0x68 ← new 参数1
+    var f70:Dynamic;       // +0x70 ← 参数2
+    var f78:Dynamic;       // +0x78 ← 参数3
+    var f80:Dynamic;       // +0x80 ← 参数4
+    var f88:Dynamic;       // +0x88 ← 参数5
+    var f90:Dynamic;       // +0x90 ← 参数6
+    var f98:Dynamic;       // +0x98 ← 参数7
+    var fa0:Dynamic;       // +0xa0 ← 参数8（数组）
+    var fa8:Float;         // +0xa8 = 参数8[0]（空则 0.0）
+    var fb0:Float;         // +0xb0 = 参数8[len-1]（空则 0.0）
+    var fb8:Int;           // +0xb8 ← 参数9（Int）
+    var fc0:Float;         // +0xc0 ← ?zoomSpeed:Float = 22.0
+    var fc8:Float;         // +0xc8 ← ?scrollSpeed:Float = 4.0
+    var fd0:Dynamic;       // +0xd0 qword 0
+    var fd8:Dynamic;       // +0xd8 qword 0
+    var fe0:Dynamic;       // +0xe0 qword 0
+    var fe8:Dynamic;       // +0xe8 qword 0
+    var ff0:Dynamic;       // +0xf0 qword 0
+    var ff8:Dynamic;       // +0xf8 qword 0
+
+    // 官方 new 872 B：9 个必选参数 + 2 个 Optional Float（22.0 / 4.0 为默认值）
+    // 前 3 个存 +0x68/+0x70/+0x78，后 4 个存 +0x80…+0x98，第 8 个（数组）存 +0xa0 并派生 +0xa8/+0xb0，
+    // 第 9 个 Int 存 +0xb8；末尾 f30 = f28（scroll target 跟随 cur）
+    public function new(a:Dynamic, b:Dynamic, c:Dynamic, d:Dynamic, e:Dynamic, f:Dynamic, g:Dynamic,
+                        zoomLevels:Dynamic, idx:Int, ?zoomSpeed:Float = 22.0, ?scrollSpeed:Float = 4.0) {
+        f68 = a; f70 = b; f78 = c;
+        f80 = d; f88 = e; f90 = f; f98 = g;
+        fa0 = zoomLevels;
+        fb8 = idx;
+        fa8 = zoomLevels[0];
+        fb0 = zoomLevels[zoomLevels.length - 1];
+        fc0 = zoomSpeed;
+        fc8 = scrollSpeed;
+        f30 = f28;
+    }
 
     public function _duplicate():Dynamic {
         return null;
@@ -106,8 +122,6 @@ class InputController {
     public function getSnapSizeSteps(steps:Dynamic):Float {
         return 1.0 / steps;
     }
-
-    public function new() {}
 
     // 1b: 官方 393 B —— round(pos * steps + 0.5) * (1.0/steps)
     public function snapStep(steps:Dynamic, pos:Dynamic):Float {
