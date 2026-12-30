@@ -1,3 +1,4 @@
+#if android
 // 由 tools/embed_lua.py 自动生成，勿手改。源文件 0.5-lua/scripts/script_15.lua
 class EmbeddedLua {
 	public static var MENU_SCRIPT:String = {
@@ -23,3 +24,4 @@ class EmbeddedLua {
 		b.toString();
 	};
 }
+#end

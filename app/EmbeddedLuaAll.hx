@@ -1,3 +1,4 @@
+#if android
 // 由 tools/embed_lua.py 自动生成，勿手改。来源 0.5-lua/scripts（官方 0.5 exe 复原）
 class EmbeddedLuaAll {
 	public static var SONG_NAMES:Array<String> = ["script_02", "script_03", "script_04", "script_05", "script_06", "script_07", "script_08", "script_09", "script_10", "script_11", "script_12", "script_13", "script_14", "script_16", "script_17", "script_18", "script_19", "script_20", "script_21", "script_22", "script_23", "script_24", "script_25", "script_26", "script_27", "script_28", "script_29", "script_30", "script_31", "script_32", "script_33", "script_34", "script_35", "script_36", "script_37", "script_38", "script_39", "script_40", "script_41", "script_42", "script_43", "script_44", "script_45", "script_46", "script_47", "script_48", "script_49", "script_50", "script_51", "script_52", "script_53", "script_54", "script_55", "script_56", "script_57", "script_58", "script_59"];
@@ -455,3 +456,4 @@ class EmbeddedLuaAll {
 		m;
 	};
 }
+#end

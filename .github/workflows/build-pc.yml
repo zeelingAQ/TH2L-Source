@@ -235,6 +235,17 @@ jobs:
           echo "--- bin/windows 顶层:"
           ls -la bin/windows | head -60
 
+      - name: 把 0.5 的 Lua 脚本作为松散文件放到 exe 旁边
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 官方 0.5 PC 的 .rdata 里没有任何 Lua 脚本正文（lua 风格串只有 34 条 / 1.2KB），
+          # 我们原来把 59 段脚本编成 Haxe 字符串常量，1.31MB 全进 .rdata —— 这是 .rdata
+          # 比官方大 854KB 的唯一来源。PC 版改成读 exe 旁的松散文件，脚本正文不进二进制。
+          mkdir -p bin/windows/bin/lua/scripts
+          cp -f 0.5-lua/scripts/*.lua bin/windows/bin/lua/scripts/
+          echo "lua/scripts: $(ls bin/windows/bin/lua/scripts | wc -l) 个  $(du -sb bin/windows/bin/lua/scripts | cut -f1) 字节"
+
       - name: 诊断 .fptable 来源 + 检查 psapi/ws2_32 是否被 discord-rpc 带进来
         shell: bash
         run: |
