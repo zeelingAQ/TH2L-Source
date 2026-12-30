@@ -10,91 +10,36 @@ import flixel.util.FlxColor;
 @:buildXml('
 <target id="haxe">
 	<lib name="dwmapi.lib" if="windows"/>
-	<lib name="gdi32.lib" if="windows"/>
 </target>
 ')
 @:cppFileCode('
 #include <windows.h>
 #include <dwmapi.h>
-#include <winuser.h>
-#include <wingdi.h>
 
 #define attributeDarkMode 20
 #define attributeDarkModeFallback 19
-
-#define attributeCaptionColor 34
-#define attributeTextColor 35
-#define attributeBorderColor 36
-
-struct HandleData {
-	DWORD pid = 0;
-	HWND handle = 0;
-};
-
-BOOL CALLBACK findByPID(HWND handle, LPARAM lParam) {
-	DWORD targetPID = ((HandleData*)lParam)->pid;
-	DWORD curPID = 0;
-
-	GetWindowThreadProcessId(handle, &curPID);
-	if (targetPID != curPID || GetWindow(handle, GW_OWNER) != (HWND)0 || !IsWindowVisible(handle)) {
-		return TRUE;
-	}
-
-	((HandleData*)lParam)->handle = handle;
-	return FALSE;
-}
-
-HWND curHandle = 0;
-void getHandle() {
-	if (curHandle == (HWND)0) {
-		HandleData data;
-		data.pid = GetCurrentProcessId();
-		EnumWindows(findByPID, (LPARAM)&data);
-		curHandle = data.handle;
-	}
-}
 ')
 #end
 class Native
 {
 	public static function __init__():Void
 	{
-		registerDPIAware();
-	}
-
-	public static function registerDPIAware():Void
-	{
-		#if (cpp && windows)
-		// DPI Scaling fix for windows 
-		// this shouldn't be needed for other systems
-		// Credit to YoshiCrafter29 for finding this function
-		untyped __cpp__('
-			SetProcessDPIAware();	
-			#ifdef DPI_AWARENESS_CONTEXT
-			SetProcessDpiAwarenessContext(
-				#ifdef DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
-				DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
-				#else
-				DPI_AWARENESS_CONTEXT_SYSTEM_AWARE
-				#endif
-			);
-			#endif
-		');
-		#end
 	}
 
 	// 官方 exe 导入了 dwmapi.dll 的 DwmSetWindowAttribute（字符串里还有 Window.setDarkMode），
 	// 我们虽然 buildXml 挂了 dwmapi.lib，但 Native 这个类从没被引用过，整块被 DCE 掉，
 	// 所以导入表里一直没有 dwmapi。这里把 setDarkMode 真正实现出来并在 Main 里调用。
+	// 官方 exe 只导入 USER32 的 GetActiveWindow + MessageBoxA 与 dwmapi 的 DwmSetWindowAttribute，
+	// 没有 EnumWindows/GetDC/FillRect/GetStockObject —— 说明官方用的是 GetActiveWindow() 这个简化写法。
 	public static function setDarkMode(enabled:Bool = true):Void
 	{
 		#if (cpp && windows)
 		untyped __cpp__('
-			getHandle();
-			if (curHandle != (HWND)0) {
+			HWND hwnd = GetActiveWindow();
+			if (hwnd != (HWND)0) {
 				BOOL v = {0} ? TRUE : FALSE;
-				if (FAILED(DwmSetWindowAttribute(curHandle, attributeDarkMode, &v, sizeof(v))))
-					DwmSetWindowAttribute(curHandle, attributeDarkModeFallback, &v, sizeof(v));
+				if (FAILED(DwmSetWindowAttribute(hwnd, attributeDarkMode, &v, sizeof(v))))
+					DwmSetWindowAttribute(hwnd, attributeDarkModeFallback, &v, sizeof(v));
 			}
 		', enabled);
 		#end
@@ -118,16 +63,7 @@ class Native
 			Application.current.window.y = Std.int((Application.current.window.display.bounds.height - Application.current.window.height) / 2);
 		}
 
-		untyped __cpp__('
-			getHandle();
-			if (curHandle != (HWND)0) {
-				HDC curHDC = GetDC(curHandle);
-				RECT curRect;
-				GetClientRect(curHandle, &curRect);
-				FillRect(curHDC, &curRect, (HBRUSH)GetStockObject(BLACK_BRUSH));
-				ReleaseDC(curHandle, curHDC);
-			}
-		');
+		// 官方没有 GetDC/FillRect/GetStockObject，这里不再涂黑客户区
 		#end
 	}
 }
