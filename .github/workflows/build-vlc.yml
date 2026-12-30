@@ -314,9 +314,9 @@ jobs:
           set -euo pipefail
           ls -l out/dist 2>/dev/null || true
           if [ ! -d out/dist/plugins ]; then echo "== 没有 plugins 目录 =="; tail -60 out/configure.log 2>/dev/null; tail -60 out/make.log 2>/dev/null; exit 1; fi
-          python3 .github/vlc/modlist.py out/dist
+          PYTHONIOENCODING=utf-8 PYTHONUTF8=1 python3 .github/vlc/modlist.py out/dist || echo 'modlist 生成失败（不阻塞打包）'
           cd out/dist && zip -q -r /tmp/vlc-src-3.0.21.zip . && cd /tmp && sudo mv -f vlc-src-3.0.21.zip "$GITHUB_WORKSPACE/out/" && sudo chown "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/out/vlc-src-3.0.21.zip" && cd "$GITHUB_WORKSPACE"
-          ls -l vlc-src-3.0.21.zip
+          ls -l out/vlc-src-3.0.21.zip
 
       - uses: actions/upload-artifact@v4
         if: always()
