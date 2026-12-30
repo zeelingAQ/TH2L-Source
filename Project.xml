@@ -26,6 +26,10 @@
 	     也没加 hscript-iris（它提供 crowplexus.hscript / crowplexus.iris 两个包）。
 	     官方 0.5 的 HSCRIPT 脚本支持就是因为这个被我们整块漏掉的。 -->
 	<define name="HSCRIPT_ALLOWED" />
+	<!-- 官方 exe 里有 backend.DiscordClient / backend._Discord.DiscordPresence / hxdiscord_rpc.* 的 RTTI，
+	     并且导入了 ADVAPI32 的 5 个注册表 API（Discord_Register 写 HKCU\Software\Classes\discord-<id>），
+	     说明官方开了 DISCORD_ALLOWED。psych 1.0.4 自带 backend/Discord.hx，只要开 define + 加 haxelib 即可。 -->
+	<define name="DISCORD_ALLOWED" />
 	<haxedef name="LINC_LUA_RELATIVE_DYNAMIC_LIB" />
 
 	<haxelib name="flixel" version="5.6.1" />
