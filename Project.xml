@@ -47,6 +47,10 @@
 	<haxedef name="HXCPP_STACK_TRACE" />
 	<haxedef name="HXCPP_STACK_LINE" />
 
+	<!-- 官方 exe 里 hx::NullReference 被 call 132,193 次（hx/Object.h:378/392 的
+	     Dynamic 解引用空检查），我方 0 次 ⇒ 官方开了 HXCPP_CHECK_POINTER。CI 7 单变量验。 -->
+	<haxedef name="HXCPP_CHECK_POINTER" />
+
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
 	<haxedef name="message.reporting" value="pretty" />
 	<haxedef name='no-deprecation-warnings' />

@@ -13,6 +13,11 @@ on:
       - ".github/workflows/probe-toolset.yml"
   workflow_dispatch:
 
+# 多分支并行：按 ref 分组建，不同分支可同时跑，同分支新提交不互相取消
+concurrency:
+  group: build-pc-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   windows:
     runs-on: windows-latest
