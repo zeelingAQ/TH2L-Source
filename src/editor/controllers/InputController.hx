@@ -10,40 +10,40 @@ class InputController {
     // 静态预设表：官方 boot 的 14 个 int 常量 = snap 步数预设（0x1419d5680 起 56 B）
     static var snapPresets:Array<Int> = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 192];
 
-    // ---- 字段表：顺序 = 偏移顺序，不可乱 ----
-    var f08:Int = 16;     // +0x08 Wd 4B，官方 new 写立即数 0x10
-    var f0c:Bool = true;  // +0x0c Wb 1B，官方 new 写 byte 1
-    var f10:Float;        // +0x10 Rq/Wq
-    var f18:Float;        // +0x18
-    var f20:Float;        // +0x20
-    var f28:Float;        // +0x28 scroll 当前值（applyScrollLerp: movsd [rdi+0x28]）
-    var f30:Float;        // +0x30
-    var f38:Float;        // +0x38 8B 槽（new: mov qword；无 4B 邻槽）
-    var f40:Int = 1;      // +0x40 Wd 4B，官方 new 写 dword 立即数 1（不是 8B 槽）
-    var f48:Dynamic;      // +0x48
-    var f50:Dynamic;      // +0x50
-    var f58:Dynamic;      // +0x58
-    var f60:Bool;         // +0x60 Ww 2B（与 +0x61 合并成 word 写）
-    var f61:Bool;         // +0x61 Wb 1B（+0x62…+0x67 由 8B 对齐自动留白）
-    var f68:Dynamic;      // +0x68
-    var f70:Dynamic;      // +0x70
-    var f78:Dynamic;      // +0x78
-    var f80:Dynamic;      // +0x80
-    var f88:Dynamic;      // +0x88
-    var f90:Dynamic;      // +0x90
-    var f98:Dynamic;      // +0x98 对象指针（_handleModes 23 次）
-    var fa0:Dynamic;      // +0xa0
-    var fa8:Dynamic;      // +0xa8
-    var fb0:Dynamic;      // +0xb0
-    var fb8:Dynamic;      // +0xb8
-    var fc0:Float;        // +0xc0（applyZoomLerp 速度，movsd 8B）
-    var fc8:Dynamic;      // +0xc8
-    var fd0:Dynamic;      // +0xd0
-    var fd8:Dynamic;      // +0xd8
-    var fe0:Dynamic;      // +0xe0
-    var fe8:Dynamic;      // +0xe8
-    var ff0:Dynamic;      // +0xf0
-    var ff8:Dynamic;      // +0xf8
+    // ---- 字段表：顺序 = 偏移顺序，不可乱；全部带初始化器（hxcpp 不对纯声明生成初值）----
+    var f08:Int = 16;      // +0x08 官方 new: mov dword,16
+    var f0c:Bool = true;   // +0x0c 官方 new: mov byte,1
+    var f10:Float = 0.0;   // +0x10 zoom cur
+    var f18:Float = 0.0;   // +0x18 zoom target
+    var f20:Float = 0.0;   // +0x20
+    var f28:Float = 0.0;   // +0x28 scroll cur
+    var f30:Float = 0.0;   // +0x30 scroll target
+    var f38:Float = 0.0;   // +0x38
+    var f40:Int = 1;       // +0x40 官方 new: mov dword,1；_handleModes 里 (x+1)%3
+    var f48:Dynamic = null;
+    var f50:Dynamic = null;
+    var f58:Dynamic = null;
+    var f60:Bool = false;  // +0x60 与 +0x61 合成 mov word 写
+    var f61:Bool = false;
+    var f68:Dynamic = null;
+    var f70:Dynamic = null;
+    var f78:Dynamic = null;
+    var f80:Dynamic = null;
+    var f88:Dynamic = null;
+    var f90:Dynamic = null;
+    var f98:Dynamic = null;
+    var fa0:Dynamic = null;
+    var fa8:Float = 0.0;   // +0xa8 官方 new: movsd 0.0
+    var fb0:Float = 0.0;   // +0xb0 官方 new: movsd 0.0
+    var fb8:Int = 0;       // +0xb8 官方 new: mov dword
+    var fc0:Float = 22.0;  // +0xc0 官方 new: movsd 22.0（zoom 平滑速度）
+    var fc8:Float = 4.0;   // +0xc8 官方 new: movsd 4.0（scroll 平滑速度）
+    var fd0:Dynamic = null;
+    var fd8:Dynamic = null;
+    var fe0:Dynamic = null;
+    var fe8:Dynamic = null;
+    var ff0:Dynamic = null;
+    var ff8:Dynamic = null;
 
     public function _duplicate():Dynamic {
         return null;
