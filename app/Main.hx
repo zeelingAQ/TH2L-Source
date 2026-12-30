@@ -69,6 +69,9 @@ class Main extends Sprite {
 			return;
 		}
 
+		// 探测用：只在编译期引用 tea.SScript，运行期不执行（if(false)）
+		if (false) { final _probe = new tea.SScript(""); _probe.destroy(); }
+
 		var first:Class<FlxState> = BootDiag.ok ? MenuPlayState : BootDiag;
 		ok = step('new FlxGame(' + (BootDiag.ok ? 'MenuPlayState' : 'BootDiag') + ')', function() {
 			game = new FlxGame(1280, 720, first, 60, 60, true, false);
