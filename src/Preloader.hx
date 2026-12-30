@@ -1,6 +1,5 @@
 package;
 
-import lime.system.System as LimeSystem;
 import openfl.system.System as OpenFLSystem;
 
 // 反编译骨架（L3 未完成）：方法集取自官方 FreakEngine.exe 的 StackFrame 表
@@ -49,7 +48,7 @@ class Preloader
 		sb.add('\nERROR:\n');
 		sb.add(Std.string(err));
 		sb.add('\n\nSYSTEM INFO:\n');
-		sb.add('Version: ' + Std.string(LimeSystem.VERSION) + '\n');
+		sb.add('Version: ' + Std.string(openfl.system.Capabilities.version) + '\n');
 		sb.add('Platform: ' + Sys.systemName() + '\n');
 		sb.add('Memory: ' + Std.string(Std.int(OpenFLSystem.totalMemory / (1024 * 1024))) + ' MB\n');
 		try
