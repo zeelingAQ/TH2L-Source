@@ -89,18 +89,30 @@ class InputController {
         return null;
     }
 
-    public function applyZoomLerp():Dynamic {
-        return null;
+    // 1b: 官方 457 B —— 指数平滑 + eps 二分 + 贴齐写回；Bool = 本次是否发生变化
+    public function applyZoomLerp(dt:Float):Bool {
+        var cur = f10;
+        var target = f18;
+        if (Math.abs(target - cur) <= 0.0001) return false;
+        var f = 1 - Math.exp(-fc0 * dt);
+        f = Math.min(Math.max(f, 0), 1);
+        cur += (target - cur) * f;
+        f10 = cur;
+        if (Math.abs(target - f10) <= 0.0001) f10 = target;
+        return true;
     }
 
-    public function getSnapSizeSteps(steps:Dynamic):Dynamic {
-        return null;
+    // 1b: 官方 314 B —— 1.0 / steps（steps 为装箱参数，读 [arg+8]）
+    public function getSnapSizeSteps(steps:Dynamic):Float {
+        return 1.0 / steps;
     }
 
     public function new() {}
 
-    public function snapStep(steps:Dynamic, pos:Dynamic):Dynamic {
-        return null;
+    // 1b: 官方 393 B —— round(pos * steps + 0.5) * (1.0/steps)
+    public function snapStep(steps:Dynamic, pos:Dynamic):Float {
+        var sz = 1.0 / steps;
+        return Math.round(pos / sz + 0.5) * sz;
     }
 
     public function update():Dynamic {
