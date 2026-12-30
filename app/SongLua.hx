@@ -59,7 +59,7 @@ class SongLua {
 			var files:Array<String> = sys.FileSystem.readDirectory(dir);
 			files.sort(Reflect.compare);
 			for (f in files) {
-				if (!f.endsWith('.lua')) continue;
+				if (f.length < 5 || f.substr(f.length - 4) != '.lua') continue;
 				var base:String = f.substr(0, f.length - 4);
 				// script_15 是主菜单脚本、script_01 是 GLSL，不走歌曲分派
 				if (base == 'script_15' || base == 'script_01') continue;
