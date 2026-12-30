@@ -388,6 +388,8 @@ jobs:
           set +e
           export PYTHONIOENCODING=utf-8
           python tools/probe_program.py bin/windows/bin probe.txt
+          # 帧口径: 与 decomp/94_frame_funcs.py 同算法, 官方基线 17,543 帧 / 1,495 类
+          python tools/framecount.py bin/windows/bin/FreakEngine.exe Preloader,backend.mobile.ProxyButton >> probe.txt
           head -60 probe.txt
           cp probe.txt pc-report/probe.txt 2>/dev/null || cp probe.txt . 2>/dev/null || true
           exit 0
