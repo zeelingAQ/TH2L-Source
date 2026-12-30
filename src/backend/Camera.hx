@@ -41,8 +41,8 @@ class Camera {
         return null;
     }
 
-    public function toString():Dynamic {
-        return null;
+    public function toString():String {
+    	return "";
     }
 
 }
