@@ -70,27 +70,21 @@ class InputController {
     }
 
     public function _handleArrowMove():Void {
-        return null;
     }
 
     public function _handleEdit(dt:Float):Void {
-        return null;
     }
 
     public function _handleModes():Void {
-        return null;
     }
 
     public function _handleScroll(dt:Float):Void {
-        return null;
     }
 
     public function _handleUndo():Void {
-        return null;
     }
 
     public function _handleZoom():Void {
-        return null;
     }
 
     public function _stepSnapPreset():Dynamic {
