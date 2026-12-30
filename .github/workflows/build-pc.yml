@@ -195,6 +195,22 @@ jobs:
           fi
           echo "assets_embed: $(find assets_embed -type f | wc -l) 个  字节: $(du -sb assets_embed | cut -f1)"
           echo "assets_pc 剩: $(find assets_pc -type f | wc -l) 个"
+          # 官方对 modpack 下 69 个 .lua（含 1 个 .lua.bak）还多挂了一份纯 path 条目：
+          # 实测 base.lua 在官方 manifest 里出现三次 —— path(1270) / className(1851) / path(1978)，
+          # 我们只有两次，manifest 因此比官方少 69 条。清单见 tools/assets_lua_list.txt。
+          rm -rf assets_lua && mkdir -p assets_lua
+          n=0
+          while IFS= read -r rel; do
+            [ -z "$rel" ] && continue
+            if [ -f "assets_pc/$rel" ]; then
+              mkdir -p "assets_lua/$(dirname "$rel")"
+              cp -f "assets_pc/$rel" "assets_lua/$rel"
+              n=$((n+1))
+            else
+              echo "::warning::assets_lua 缺文件 $rel"
+            fi
+          done < tools/assets_lua_list.txt
+          echo "assets_lua: $n 个"
           PYTHONUTF8=1 python tools/pc_assets.py
 
       - name: Cache hxcpp obj
