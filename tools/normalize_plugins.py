@@ -57,19 +57,22 @@ def normalize(path, target):
         return None
     pe, end = info
     changed = False
-    # 1) 清 COFF 符号表指针/数量
-    sym = u32(d, pe + 12)
-    nsym = u32(d, pe + 16)
-    if sym or nsym:
-        b = bytearray(d)
-        struct.pack_into("<I", b, pe + 12, 0)
-        struct.pack_into("<I", b, pe + 16, 0)
-        d = bytes(b)
-        changed = True
-    # 2) 截断到 PE 映像末尾（符号表/字符串表都在其后）
-    if end and 0 < end < len(d):
-        d = d[:end]
-        changed = True
+    # 1) 保留 COFF 符号表 —— 官方 355 个插件都带符号表（14 个节 + ~23KB 符号表 + 23,408 B 签名），
+    #    以前在这里把符号表抹掉，等于把"内容"换成"补零"，尺寸对上了内容却不同。
+    #    现在只做补零（补的是官方签名那 23,408 B，私钥不在手里，只能补零）。
+    #    如需回退到"抹符号表"的老行为：环境变量 KEEP_COFF_SYMBOLS=0。
+    if os.environ.get("KEEP_COFF_SYMBOLS", "1") == "0":
+        sym = u32(d, pe + 12)
+        nsym = u32(d, pe + 16)
+        if sym or nsym:
+            b = bytearray(d)
+            struct.pack_into("<I", b, pe + 12, 0)
+            struct.pack_into("<I", b, pe + 16, 0)
+            d = bytes(b)
+            changed = True
+        if end and 0 < end < len(d):
+            d = d[:end]
+            changed = True
     native = len(d)
     # 3) 补零到官方字节数
     if target and len(d) < target:

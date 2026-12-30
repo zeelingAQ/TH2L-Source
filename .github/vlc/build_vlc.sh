@@ -551,7 +551,15 @@ INI=$(find "$SRC/contrib" "$OUT/root" -name 'alsoft.ini' 2>/dev/null | head -1)
 if [ -n "$INI" ]; then cp -f "$INI" "$DIST/plugins/alsoft.ini"; echo "alsoft.ini <- $INI"; else echo "WARN: 没找到 alsoft.ini"; fi
 echo "dll 总数: $(find "$DIST/plugins" -name '*.dll' | wc -l)"
 ls -l "$DIST/plugins" | head -5
-echo "=== 6b) 插件归一化：去 COFF 符号表 → 补零到官方字节数 → 剔除非官方模块"
+echo "=== 6b) 插件归一化前：只去 DWARF 调试节，保留 COFF 符号表（官方 dll 就带符号表，14 节）"
+if command -v x86_64-w64-mingw32-strip >/dev/null 2>&1; then
+  stripped=0
+  while IFS= read -r f; do
+    x86_64-w64-mingw32-strip --strip-debug "$f" 2>/dev/null && stripped=$((stripped+1))
+  done < <(find "$DIST/plugins" -name '*.dll')
+  echo "strip --strip-debug: $stripped 个（保留 COFF 符号表，官方同样保留）"
+fi
+echo "=== 6b) 插件归一化：补零到官方字节数 → 剔除非官方模块"
 if [ -f /src/tools/normalize_plugins.py ] && [ -f /src/refs/pc05_nonasset.txt ]; then
   python3 /src/tools/normalize_plugins.py "$DIST/plugins" /src/refs/pc05_nonasset.txt 2>&1 | tail -30
 else
