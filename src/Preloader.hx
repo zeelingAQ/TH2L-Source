@@ -48,7 +48,24 @@ class Preloader
 		sb.add('\nERROR:\n');
 		sb.add(Std.string(err));
 		sb.add('\n\nSYSTEM INFO:\n');
-		sb.add('Version: ' + Std.string(openfl.system.Capabilities.version) + '\n');
+		// 官方取值链（反汇编 reportCrash@0x14044e512 起）：全局 0x141f72528（由
+		// lime.app.Application.new 的 "current == null → current = this" 写入）
+		// → +0x10 → +0x8 → 动态字段 "version"，即应用/工程版本（0.5.0），
+		// 不是 Flash 兼容串 Capabilities.version。这里按同一语义取 meta 上的 version。
+		var ver:String = '0.5.0';
+		try
+		{
+			var meta:Dynamic = lime.app.Application.current.meta;
+			if (meta != null)
+			{
+				var v:Dynamic = null;
+				try v = meta.get('version') catch (e:Dynamic) {}
+				if (v == null) v = Reflect.field(meta, 'version');
+				if (v != null && Std.string(v) != '') ver = Std.string(v);
+			}
+		}
+		catch (e:Dynamic) {}
+		sb.add('Version: ' + ver + '\n');
 		sb.add('Platform: ' + Sys.systemName() + '\n');
 		sb.add('Memory: ' + Std.string(Std.int(OpenFLSystem.totalMemory / (1024 * 1024))) + ' MB\n');
 		try
