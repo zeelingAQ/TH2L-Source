@@ -86,6 +86,7 @@ class Wire57 {
 		EventHandler,
 		NoteHandler,
 		FreakSoundTray,
+		Preloader,
 		ChartEditorAPI,
 		ChartEditorState,
 		ChartIO,
