@@ -14,8 +14,6 @@ import lime.system.System as LimeSystem;
 @:keep
 class Preloader
 {
-	public function new() {}
-
 	public function boot():Void {}
 
 	public function start():Void {}
