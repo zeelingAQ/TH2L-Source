@@ -165,15 +165,15 @@ class GridNoteObject extends FlxSpriteGroup {
 
     public function ensurePoolCapacity(target:Int):Void {   // 官方 800 B / 行 451-460
         while (f280 < target) {                              // 循环头 cmp %r12d,0x280(%rdi); jl
-            var b:Dynamic = makePooledSustainBodySprite();    // 451（0x1c3）0x140a79bd0，出参槽 0x40
-            var h:Dynamic = makePooledSustainHandleSprite();  // 452（0x1c4）0x140a79fd0，0x50
-            var n:Dynamic = makePooledNoteSprite();           // 453（0x1c5）0x140a792d0，0x58
-            f270.push(cast b);                                // 454（0x1c6）push 到 +0x270
-            f278.push(cast h);                                // 455（0x1c7）+0x278
-            f268.push(cast n);                                // 456（0x1c8）+0x268
-            add(cast b);                                      // 457（0x1c9）0x1402b8c60 FlxTypedSpriteGroup.add
-            add(cast h);                                      // 458（0x1ca）
-            add(cast n);                                      // 459（0x1cb）
+            var b = makePooledSustainBodySprite();            // 451（0x1c3）0x140a79bd0 —— 三法统一返回 FlxSprite（77.90）
+            var h = makePooledSustainHandleSprite();          // 452（0x1c4）0x140a79fd0
+            var n = makePooledNoteSprite();                   // 453（0x1c5）0x140a792d0
+            f270.push(b);                                     // 454（0x1c6）官方每推一次 = 2×NullReference + 数组扩容 + 落位
+            f278.push(h);                                     // 455（0x1c7）
+            f268.push(n);                                     // 456（0x1c8）
+            add(b);                                           // 457（0x1c9）0x1402b8c60 FlxTypedSpriteGroup.add
+            add(h);                                           // 458（0x1ca）
+            add(n);                                           // 459（0x1cb）
             f280++;                                           // 460（0x1cc）incl 0x280(%rdi)
         }
     }
@@ -242,15 +242,15 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function makePooledNoteSprite():Dynamic {
+    public function makePooledNoteSprite():FlxSprite {
         return null;
     }
 
-    public function makePooledSustainBodySprite():Dynamic {
+    public function makePooledSustainBodySprite():FlxSprite {
         return null;
     }
 
-    public function makePooledSustainHandleSprite():Dynamic {
+    public function makePooledSustainHandleSprite():FlxSprite {
         return null;
     }
 
