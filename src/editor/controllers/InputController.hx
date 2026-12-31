@@ -80,7 +80,14 @@ class InputController {
             out.push({ step: st + off, lane: ln, sustainSteps: ss }); // 441
         }
         f88.copy(f78.selected);                      // 443 送进剪贴板
-        return out;                                  // 452–454 待下一轮还原
+        // 449: f78.<+0x10 Int> = 1 —— 选区状态字段（与 +0x18 数组不同槽）
+        untyped f78.count = 1;
+        var out2:Array<Dynamic> = [];                // 451 第二个容器
+        for (o in out) {                             // 452 第二遍：再读三件套重建
+            out2.push({ step: o.step, lane: o.lane, sustainSteps: o.sustainSteps });
+        }
+        HistoryController.push(f80, out2);           // 453 交历史（真身 (editor, entry)）
+        untyped f90.dirty = true;                    // 454 置脏标
     }
 
     // 77.22: 官方 580 B（0x140fe27a0–0x140fe29e0）行号锚点 483/485/488
