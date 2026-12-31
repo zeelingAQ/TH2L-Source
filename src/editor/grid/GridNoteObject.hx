@@ -248,8 +248,12 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function setNoteSustainSteps():Dynamic {
-        return null;
+    public function setNoteSustainSteps(n:Dynamic, owner:GridNoteObject, s:Float):Void {   // 官方 688 B / 行 164-168
+        if (n == null) return;                                     // 164（0xa4）cmpq $0,(%rdi)
+        if (Math.isNaN(s) || s < 0) s = 0;                          // 165（0xa5）0x14169f290 isNaN + comisd/seta
+        if (Math.abs((n.sustainSteps : Float) - s) <= 0.0001) return;  // 166（0xa6）常量 0x1417ffff8=1e-4，comisd+jb
+        n.sustainSteps = s;                                         // 167（0xa7）Dynamic __SetField 槽 0x78，Float 装箱 tag 2
+        owner.dirty = true;                                         // 168（0xa8）movb $1,0x288(%rsi)
     }
 
     public function toggleNoteAt(lane:Int, step:Float):Bool {   // 官方 384 B / 行 151-153
