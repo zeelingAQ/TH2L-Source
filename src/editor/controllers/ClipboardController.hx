@@ -17,7 +17,7 @@ class ClipboardController {
         return null;
     }
 
-    public function cut(?arr:Array<Dynamic>):Dynamic {
+    public function cut(?arr:Array<Dynamic>, ?grid:Dynamic, ?history:Dynamic, ?dirtyOwner:Dynamic):Dynamic {
         return null;
     }
 
