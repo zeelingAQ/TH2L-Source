@@ -88,19 +88,24 @@ class InputController {
     // 152/157: wheel!=0 && !CONTROL ⇒ s=step/12*fc8；|f30-f28|<=eps ⇒ f30=f28；f30 -= wheel*s
     public function _handleScroll(dt:Float):Void {
         var st = cast f08;
-        var step = (FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st) ? 4.0 : 1.0) * 24.0 / Math.max(0.0001, f10);
+        var shift:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st);
+        var step = (shift ? 4.0 : 1.0) * 24.0 / Math.max(0.0001, f10);
         var acc = 0.0;
-        if (FlxG.keys.checkStatusUnsafe(FlxKey.W, st) && !FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st))
+        var wDown:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.W, st);
+        var ctrl:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st);
+        if (wDown && !ctrl)
             acc -= step * dt;
-        if (FlxG.keys.checkStatusUnsafe(FlxKey.S, st) && !FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st))
+        var sDown:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.S, st);
+        if (sDown && !ctrl)
             acc += step * dt;
         if (Math.abs(acc) > 0.0001) {
             var v = f28 + acc;
             f28 = v;
             f30 = v;
         }
-        var w:Int = Std.int(FlxG.mouse.wheel);
-        if (w != 0 && !FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)) {
+        var w:Int = FlxG.mouse.wheel;
+        var ctrl2:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st);
+        if (w != 0 && !ctrl2) {
             var s = step / 12.0 * fc8;
             if (Math.abs(f30 - f28) <= 0.0001) f30 = f28;
             f30 -= w * s;
