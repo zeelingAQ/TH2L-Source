@@ -131,8 +131,9 @@ class GridNoteObject {
 
     public function new() {}
 
-    public function normalizeStep():Dynamic {
-        return null;
+    public function normalizeStep(step:Float):Float {        // 官方 320 B / 行 429-430
+        if (Math.isNaN(step) || step < 0) step = 0;        // 429（0x1ad）0x14169f290 = isNaN
+        return step;                                       // 430（0x1ae）
     }
 
     public function normalizeSustainSteps():Dynamic {
@@ -143,8 +144,9 @@ class GridNoteObject {
         return null;
     }
 
-    public function pointInRect():Dynamic {
-        return null;
+    public function pointInRect(px:Float, py:Float, ?r:Dynamic):Bool {   // 官方 416 B / 行 413
+        // 官方直读矩形四槽：x=+0x18、width=+0x10、y=+0x20、height=+0x08（不是 openfl Rectangle 的声明序，宿主类型未定）
+        return untyped px >= r.x && px <= r.x + r.width && py >= r.y && py <= r.y + r.height;   // 413（0x19d）
     }
 
     public function rectVisible():Dynamic {
