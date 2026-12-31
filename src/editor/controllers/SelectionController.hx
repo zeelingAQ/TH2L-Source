@@ -7,6 +7,12 @@ package editor.controllers;
 
 @:keep
 class SelectionController {
+    // 布局占位：官方 f78.<sel> 读的是 SelectionController +0x18（元素 8 字节 Dynamic，长度在 +0x10）
+    // ⇒ 该类在 +0x08/+0x10 还有两个字段，+0x18 是选区数组。
+    public var pad08:Dynamic;
+    public var pad10:Dynamic;
+    public var selected:Array<Dynamic>;
+
     public function cancelSustainDrag():Dynamic {
         return null;
     }

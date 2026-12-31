@@ -30,7 +30,7 @@ class InputController {
     var f61:Bool = false;
     var f68:Dynamic;       // +0x68 ← new 参数1
     var f70:Dynamic;       // +0x70 ← 参数2
-    var f78:Dynamic;       // +0x78 ← 参数3
+    var f78:SelectionController; // +0x78 ← 参数3（77.27：官方按 +0x18 直取选区数组 ⇒ 强类型类指针，非 Dynamic）
     var f80:Dynamic;       // +0x80 ← 参数4
     var f88:Dynamic;       // +0x88 ← 参数5
     var f90:Dynamic;       // +0x90 ← 参数6
@@ -64,8 +64,22 @@ class InputController {
         f30 = f28;
     }
 
+    // 行 434–454：把选区里每个音符沿 +4.0 步（1 拍）复制一份
+    // 435  if (f78.selected.length == 0) return null;   off = 4.0
+    // 437  out = []        438 for (i in 0...len)      440 读 step/lane/sustainSteps（Dynamic 按名）
+    // 441  out.push({...})  452 写回三件套            453/454 收尾
     public function _duplicate():Dynamic {
-        return null;
+        if (f78.selected.length == 0) return null;   // 435
+        var off = 4.0;                               // 435
+        var out:Array<Dynamic> = [];                 // 437
+        for (i in 0...f78.selected.length) {         // 438
+            var o:Dynamic = f78.selected[i];         // 438
+            var ss = o.sustainSteps;                 // 440
+            var st = o.step;                         // 440
+            var ln = o.lane;                         // 440
+            out.push({ step: st + off, lane: ln, sustainSteps: ss }); // 441
+        }
+        return out;                                  // 452–454 待下一轮还原
     }
 
     // 77.22: 官方 580 B（0x140fe27a0–0x140fe29e0）行号锚点 483/485/488
