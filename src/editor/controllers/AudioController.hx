@@ -7,6 +7,10 @@ package editor.controllers;
 
 @:keep
 class AudioController {
+    // 字段偏移取自官方 _handleModes 188/189/194/195 直读
+    public var f4b:Bool = false;    // 188 M 键：自动播放开关
+    public var f58:Bool = false;    // 189 N 键：节拍器/音效开关
+    public var f20:Float = 1.0;     // 194/195 播放速率基准（官方 +0x20）
     public function _applyPitch():Dynamic {
         return null;
     }
