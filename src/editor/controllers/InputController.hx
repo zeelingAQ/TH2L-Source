@@ -128,7 +128,19 @@ class InputController {
         }
     }
 
+    // 77.20: 官方 1752 B —— Ctrl+滚轮缩放；factor = SHIFT ? 1.06 : 1.12（0x1419d61b8 / 0x141999170）
+    // z = Math.pow(factor, wheel) * f18 → clamp[fa8, fb0]（先小后大两步 seta）→ f18 = z；f20 = z
     public function _handleZoom():Void {
+        var st = cast f08;
+        var w:Int = FlxG.mouse.wheel;
+        if (w != 0 && untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)) {
+            var factor = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st) ? 1.06 : 1.12;
+            var z = Math.pow(factor, w) * f18;
+            if (fa8 > z) z = fa8;
+            if (z > fb0) z = fb0;
+            f18 = z;
+            f20 = z;
+        }
     }
 
     public function _stepSnapPreset():Dynamic {
