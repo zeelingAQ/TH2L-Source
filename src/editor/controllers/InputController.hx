@@ -280,7 +280,12 @@ class InputController {
                         var arr3:Array<Dynamic> = f88.paste(stp2, f70, f80, f90);   // 352 四参
                         f78.selected.resize(0);   // 353
                         for (k in 0...arr3.length) f78.selected.push(arr3[k]);   // 354 贴入后重新选中
+                        if (f78.selected.length > 0) {   // 355
+                            f78.cur = f78.selected[0];   // 356
+                            f78.count = 1;              // 357
+                        }
                     }
+                    if (untyped FlxG.keys.checkStatusUnsafe(0x44, st)) _duplicate();   // 359 'D'
                 }
             }
         }
