@@ -33,7 +33,7 @@ class HistoryController {
 
     public function new() {}
 
-    public function push(ed:Dynamic, entry:Dynamic):Dynamic {
+    public static function push(ed:Dynamic, entry:Dynamic):Dynamic {
         return null;
     }
 
