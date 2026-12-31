@@ -12,14 +12,27 @@ import flixel.math.FlxRect;
 @:keep
 // 77.63：官方 new 内 call 0x1402b8380 = FlxTypedSpriteGroup.new ⇒ 本类继承 flixel.group.FlxSpriteGroup
 class GridNoteObject extends FlxSpriteGroup {
-    public var notes:Array<Dynamic>;
-    public var f288:Bool = false;      // 77.56：官方 removeNote 命中后写 +0x288=1；77.66 改名（FlxSprite 已有 dirty，子类禁重定义）
-    public var f218:Dynamic;           // 77.61：getHeadStepSpan 读 +0x218 的宿主对象（其 +0x25c 为 Int）
+    // 77.80：**字段必须按官方偏移声明**（hxcpp 按声明序排 8 字节槽，Int 占 4、Bool 占 1）。
+    // 官方实测偏移：f218@0x218、notes@0x220、f238(Float)@0x238、atlas@0x260、
+    // 三池@0x268/0x270/0x278、f280(Int)@0x280、f284(Int)@0x284、f288(Bool)@0x288。
+    // 旧顺序（notes,f288,f218,…）把 f288 排到了 0x238、f280 排到 0x260，与官方整段错位 —— 这是
+    // markDirty 146% / getHeadStepSpan 136% 被判「只能用 untyped 按名访问」的真因。
+    public var f218:Dynamic;           // +0x218 = EditorGrid
+    public var notes:Array<Dynamic>;   // +0x220
+    public var f228:Dynamic;           // +0x228 占位（官方有 8 字节内容，身份未知）
+    public var f230:Dynamic;           // +0x230 占位
+    public var f238:Float = 0;         // +0x238 77.74 新登记（computeSustainHandleRect 里 max(2.0, this.f238)）
+    public var f240:Dynamic;           // +0x240 占位
+    public var f248:Dynamic;           // +0x248 占位
+    public var f250:Dynamic;           // +0x250 占位
+    public var f258:Dynamic;           // +0x258 占位
+    public var f260:Dynamic;           // +0x260 note atlas（loadNoteAtlas 落 +0x260）
     public var f268:Array<FlxSprite>;  // +0x268 note 精灵池
     public var f270:Array<FlxSprite>;  // +0x270 sustain-body 精灵池
     public var f278:Array<FlxSprite>;  // +0x278 sustain-handle 精灵池
     public var f280:Int = 0;           // +0x280 已分配数（ensurePoolCapacity 的循环变量，incl 0x280）
     public var f284:Int = 0;           // +0x284 draw 的池上界（movslq 0x284）
+    public var f288:Bool = false;      // +0x288 置脏标志（77.56 命中后写 1；77.66 因 FlxSprite 已有 dirty 而改名）
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
@@ -193,9 +206,10 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function markDirty(?target:Dynamic):Dynamic {   // 官方 288 B
-        untyped target.f288 = true;                       // 直接写实参的 +0x288
-        return null;
+    public function markDirty(?target:GridNoteObject):Void {   // 官方 288 B
+        // 77.80：字段已按官方偏移重排（f288 落在 +0x288），因此这里可以**直接类型化写**，
+        // 不再需要 untyped 按名访问（那是 146% 的根因）。官方此处就是一次 movb $1,0x288(%rsi)。
+        target.f288 = true;
     }
 
     public function needsRefresh():Dynamic {
