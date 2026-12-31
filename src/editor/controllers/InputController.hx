@@ -54,14 +54,18 @@ class InputController {
     // 官方 new 872 B：9 个必选参数 + 2 个 Optional Float（22.0 / 4.0 为默认值）
     // 前 3 个存 +0x68/+0x70/+0x78，后 4 个存 +0x80…+0x98，第 8 个（数组）存 +0xa0 并派生 +0xa8/+0xb0，
     // 第 9 个 Int 存 +0xb8；末尾 f30 = f28（scroll target 跟随 cur）
+    // 77.72：官方 12 参实测（rdx→+0x68, r8→+0x70, r9→+0x78, 栈 0xb0→+0x80, 0xb8→+0x88,
+    // 0xc0→+0x90, 0xc8→+0x98, 0xd0→+0xa0, 0xd8→+0xb8(Int), xmm6→+0xb0(Float),
+    // 栈 0xe0→+0xc0 可选(默认 22.0), 0xe8→+0xc8 可选(默认 4.0)）
     public function new(a:Dynamic, b:Dynamic, c:Dynamic, d:Dynamic, e:Dynamic, f:Dynamic, g:Dynamic,
-                        zoomLevels:Array<Float>, idx:Int, ?zoomSpeed:Float = 22.0, ?scrollSpeed:Float = 4.0) {
+                        zoomLevels:Array<Float>, zoom:Float, idx:Int,
+                        ?zoomSpeed:Float = 22.0, ?scrollSpeed:Float = 4.0) {
         f68 = a; f70 = b; f78 = c;
         f80 = d; f88 = e; f90 = f; f98 = g;
-        fa0 = zoomLevels;   // Array 指针 8B，与官方 +0xa0 一致
-        fb8 = idx;
-        fa8 = zoomLevels[0];
-        fb0 = zoomLevels[zoomLevels.length - 1];
+        fa0 = zoomLevels;   // +0xa0 Array 指针 8B
+        fb8 = idx;          // 栈 0xd8 → +0xb8（Int，32 位 mov %eax）
+        fa8 = zoomLevels.length > 0 ? zoomLevels[0] : 0.0;   // 0x52：cmpl $0,0x10(%rax) 判长度
+        fb0 = zoom;         // +0xb0 = xmm6（第 1 个 Float 形参原值）
         fc0 = zoomSpeed;
         fc8 = scrollSpeed;
         f30 = f28;
