@@ -165,8 +165,27 @@ class InputController {
         if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.E, st)) _stepZoomPreset(1);
     }
 
-    public function _stepSnapPreset():Dynamic {
-        return null;
+    // 77.23: 官方 744 B（0x140fe9fb0–0x140fea298）行号锚点 469/471/474/475/476
+    //   序言 mov %rcx,%rsi ⇒ 后面 0x8(%rsi)/0x48(%rsi) 都是 this 字段：+0x08 Int（=f08 网格预设枚举）、+0x48 Float
+    //   469: 扫 static snapPresets:Array<Int>（全局槽 0x141f791d0，元素 4 字节）与 f08 求最近下标，best=+inf
+    //   474: idx = Std.int(Math.min(Math.max(0, idx+dir), len-1))（maxsd 先行，再与 len-1 comisd）
+    //   475: f08 = snapPresets[idx]；476: f48 = 0.15（movabs 0x3fc3333333333333）
+    public function _stepSnapPreset(dir:Int):Void {
+        var idx:Int = 0;
+        var best:Float = Math.POSITIVE_INFINITY;
+        var n:Int = snapPresets.length;
+        var i:Int = 0;
+        while (i < n) {
+            var d:Float = Math.abs(snapPresets[i] - f08);
+            if (d < best) {
+                best = d;
+                idx = i;
+            }
+            i++;
+        }
+        idx = Std.int(Math.min(Math.max(0, idx + dir), n - 1));
+        f08 = snapPresets[idx];
+        f48 = 0.15;
     }
 
     // 77.21: 官方 680 B（0x140fea2a0–0x140fea548）行号锚点 459/460/461/462
