@@ -7,6 +7,8 @@ package editor.grid;
 
 @:keep
 class GridNoteObject {
+    public var notes:Array<Dynamic>;   // 77.55：官方 findNoteAt 按 +0x220 直取（Array 长度 0x10 / 元素 0x18）
+
     public function _lowerBoundStep():Dynamic {
         return null;
     }
@@ -51,11 +53,15 @@ class GridNoteObject {
         return null;
     }
 
-    public function findNoteAt(?a:Dynamic, ?b:Dynamic, ?c:Dynamic):Dynamic {
-        return null;
+    public function findNoteAt(lane:Int, step:Float, ?out:Dynamic):Dynamic {
+        var idx:Int = (findNoteIndex(lane, step) : Int);   // 158（0x9e）官方 call 0x140a771b0
+        var r:Dynamic = null;
+        if (idx >= 0) r = notes[idx];                     // 159（0x9f）数组取值自带空检查
+        untyped { out = r; }
+        return r;
     }
 
-    public function findNoteIndex():Dynamic {
+    public function findNoteIndex(?lane:Int, ?step:Float):Dynamic {
         return null;
     }
 
