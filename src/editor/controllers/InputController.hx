@@ -265,6 +265,12 @@ class InputController {
                     var ln:Int = (o.lane : Int);
                     var ss:Array<Dynamic> = (o.sustainSteps : Array<Dynamic>);
                     arr.push({ step: stp, lane: ln, sustainSteps: ss });   // 333 匿名对象 + 数组追加
+                    f70.removeNote(o);   // 334 逐个删音符
+                }
+                f80.push(arr);   // 335 整批入历史（官方 0x1403e3680 建条目，属构造族，暂以数组占位）
+                untyped { f90.dirty = true; }   // 336
+                f78.clearSelection();   // 337
+                if (untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 338 CONTROL
                 }
             }
         }
