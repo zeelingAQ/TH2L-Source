@@ -36,8 +36,8 @@ class InputController {
     var f90:Dynamic;       // +0x90 ← 参数6
     var f98:Dynamic;       // +0x98 ← 参数7
     var fa0:Dynamic;       // +0xa0 ← 参数8（数组）
-    var fa8:Float;         // +0xa8 = 参数8[0]（空则 0.0）
-    var fb0:Float;         // +0xb0 = 参数8[len-1]（空则 0.0）
+    var fa8:Dynamic;       // +0xa8 = 参数8[0]（空则 0.0）——77.20 试验：官方此处走 Float→Dynamic 装箱 + __ToDouble
+    var fb0:Dynamic;       // +0xb0 = 参数8[len-1]（空则 0.0）——同上
     var fb8:Int;           // +0xb8 ← 参数9（Int）
     var fc0:Float;         // +0xc0 ← ?zoomSpeed:Float = 22.0
     var fc8:Float;         // +0xc8 ← ?scrollSpeed:Float = 4.0
@@ -136,8 +136,8 @@ class InputController {
         if (w != 0 && untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)) {
             var factor = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st) ? 1.06 : 1.12;
             var z = Math.pow(factor, w) * f18;
-            if (fa8 > z) z = fa8;
-            if (z > fb0) z = fb0;
+            if (fa8 > z) z = (cast fa8);
+            if (z > fb0) z = (cast fb0);
             f18 = z;
             f20 = z;
         }
