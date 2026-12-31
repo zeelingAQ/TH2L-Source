@@ -108,8 +108,12 @@ class GridNoteObject {
         return notes.length;                               // 读 +0x220 的 +0x10
     }
 
-    public function getNoteEndStep():Dynamic {
-        return null;
+    public function getNoteEndStep(?n:Dynamic):Float {   // 官方 640 B / 行 173-174
+        if (n == null) return 0;                          // 173（0xad）
+        var ss:Float = untyped n.sustainSteps;            // 0x14188e1f0 "sustainSteps"，Dynamic 类型分派后 __ToDouble
+        if (ss < 0) ss = 0;                               // comisd 0 + jbe ⇒ Math.max(0, ss)
+        var st:Float = untyped n.step;                    // 0x1417f7d00 "step"
+        return st + ss;                                   // 174（0xae）addsd
     }
 
     // 77.45：0x140a77bb0 —— (x:Float, y:Float, ?out:Dynamic) 三参（rdx=out 指针，xmm2/xmm3 两 Float）
