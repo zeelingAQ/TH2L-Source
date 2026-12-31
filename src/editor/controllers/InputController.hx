@@ -313,6 +313,11 @@ class InputController {
             f98.f58 = !f98.f58;
             f48 = 0.15;
         }
+        var ctrl:Bool = untyped FlxG.keys.checkStatusUnsafe(0x11, st);   // 192 门：CONTROL
+        if (ctrl && untyped FlxG.keys.checkStatusUnsafe(0x10, st)) {     // 192 门：SHIFT
+            if (untyped FlxG.keys.checkStatusUnsafe(0x26, st)) f98.setPlaybackRate(f98.f20 + 0.25);   // 194 UP
+            if (untyped FlxG.keys.checkStatusUnsafe(0x28, st)) f98.setPlaybackRate(f98.f20 - 0.25);   // 195 DOWN
+        }
     }
 
     // 77.17: 官方 2283 B —— 五段逐条反汇编翻译（141/144/145/152/157）

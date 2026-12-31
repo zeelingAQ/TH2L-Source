@@ -77,7 +77,7 @@ class AudioController {
         return null;
     }
 
-    public function setPlaybackRate():Dynamic {
+    public function setPlaybackRate(?rate:Float):Dynamic {
         return null;
     }
 
