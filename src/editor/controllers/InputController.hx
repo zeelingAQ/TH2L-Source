@@ -210,7 +210,37 @@ class InputController {
             }
         }
         f78.cancelSustainDrag();   // 238
-        var st = cast f08;   // 311 用的键状态引用（与 _handleArrowMove 同 idiom）
+        var st = cast f08;   // 键状态引用（与 _handleArrowMove 同 idiom）
+        if (untyped FlxG.mouse._leftButton.current == 2 && inLane) {   // 242 左键 + 命中纵向/横向
+            if (note == null) {   // 244
+                if (!f78.f48) {   // 276 非拖拽中
+                    if (inLane) {   // 279
+                        f78.f48 = true;
+                        f78.f50 = s;      // 280
+                        f78.f58 = lane;   // 281
+                        f78.f60 = s;      // 282
+                        f78.f68 = lane;   // 283
+                    } else {
+                        var found:Dynamic = f70.findNoteAt(lane, s, out);   // 288
+                        if (found != null) {
+                            f78.selectNote(found, 1);   // 289
+                            f78.selected.resize(0);     // 290
+                            f78.selected.push(found);   // 291
+                            f78.startSustainDrag(found, s);   // 292
+                        }
+                    }
+                }
+            } else if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st)) {
+                f78.toggleInMultiSelection(note);   // 249
+            } else {
+                f78.selectNote(note, (note.part : Int));   // 253
+                if (f78.selected.indexOf(note) < 0) {      // 254
+                    f78.selected.resize(0);                // 256
+                    f78.selected.push(note);               // 259
+                    f78.startSustainDrag(note, s);         // 262
+                }
+            }
+        }
         if (untyped FlxG.mouse._leftButton.current == 1
             || untyped FlxG.mouse._leftButton.current == 2) {   // 302 左键按下/刚按下
             if (f78.f48) {   // 304 拖拽中

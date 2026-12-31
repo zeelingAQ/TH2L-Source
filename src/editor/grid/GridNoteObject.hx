@@ -51,7 +51,7 @@ class GridNoteObject {
         return null;
     }
 
-    public function findNoteAt(?o:Dynamic, ?lane:Int, ?step:Float):Dynamic {
+    public function findNoteAt(?a:Dynamic, ?b:Dynamic, ?c:Dynamic):Dynamic {
         return null;
     }
 

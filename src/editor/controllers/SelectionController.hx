@@ -17,6 +17,7 @@ class SelectionController {
     // 77.47：簇 C 直写字段（官方 r12=sel 时就地访问）
     public var f48:Bool;    // +0x48 拖拽中
     public var f50:Float;   // +0x50
+    public var f58:Int;     // +0x58
     public var f60:Float;   // +0x60 拖拽起点 step
     public var f68:Int;     // +0x68 拖拽起点 lane
 
@@ -47,11 +48,11 @@ class SelectionController {
         return null;
     }
 
-    public function selectNote():Dynamic {
+    public function selectNote(?x:Dynamic, ?part:Int):Dynamic {
         return null;
     }
 
-    public function startSustainDrag():Dynamic {
+    public function startSustainDrag(?x:Dynamic, ?step:Float):Dynamic {
         return null;
     }
 
