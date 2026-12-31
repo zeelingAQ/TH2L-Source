@@ -271,6 +271,9 @@ class InputController {
                 untyped { f90.dirty = true; }   // 336
                 f78.clearSelection();   // 337
                 if (untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 338 CONTROL
+                    if (untyped FlxG.keys.checkStatusUnsafe(0x41, st)) f78.selectAll();          // 342 'A'
+                    if (untyped FlxG.keys.checkStatusUnsafe(0x43, st)) f88.copy(f78.selected);   // 344 'C'
+                    if (untyped FlxG.keys.checkStatusUnsafe(0x58, st)) f88.cut(f78.selected);    // 346 'X'
                 }
             }
         }
