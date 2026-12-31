@@ -68,8 +68,8 @@ class InputController {
         return null;
     }
 
-    public function _findNearestZoomIndex():Dynamic {
-        return null;
+    public function _findNearestZoomIndex(z:Float):Int {
+        return 0;
     }
 
     public function _handleArrowMove():Void {
@@ -153,7 +153,18 @@ class InputController {
         return null;
     }
 
-    public function _stepZoomPreset(?dir:Int):Void {
+    // 77.21: 官方 680 B（0x140fea2a0–0x140fea548）行号锚点 459/460/461/462
+    //   459: i = dir + _findNearestZoomIndex(f18)（0x140fe27a0，lea (%rsi,%rax,1)）
+    //   460: i 先夹负（jns 否则 0）再夹上限 n-1（__ToDouble 比 len-1，Dynamic）
+    //   461: i = floor(i)；f18 = fa0[i]（fa0 是 Dynamic ⇒ 动态取下标 + 越界判 jae）
+    //   462: f20 = (double) wheelObj.<+0x14 Int>（与 _handleZoom 167 同一形态）
+    public function _stepZoomPreset(dir:Int):Void {
+        var i:Int = dir + _findNearestZoomIndex(f18);
+        var n:Int = fa0.length;
+        if (i < 0) i = 0;
+        if (i > n - 1) i = n - 1;
+        f18 = cast fa0[i];
+        f20 = FlxG.mouse.wheel;
     }
 
     // 1c: 官方 412 B —— 与 applyZoomLerp 同公式，字段对 +0x28/+0x30，速度共用 +0xc0；**返回 Void**（官方无置位返回）
