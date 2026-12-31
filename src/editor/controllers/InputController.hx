@@ -185,6 +185,31 @@ class InputController {
         if (s < 0) s = 0;
         var out = false;   // 215
         var lane = f68.screenToLane(mx, out);
+        var note:Dynamic = null;   // 217
+        var lane2 = lane;
+        var inLane = false;
+        if (hit) {
+            var hh:Dynamic = f70.hitTestScreen(mx, my, out);
+            note = hh.note;
+            lane2 = (note.lane : Int);   // 218
+            inLane = lane2 >= 0;
+        }
+        f78.pruneInvalidSelections();   // 221
+        if (untyped FlxG.mouse._rightButton.current == 2) {   // 224 右键：删音符
+            if (note == null) {
+                f78.clearSelection();   // 236
+            } else {
+                var ss:Dynamic = note.sustainSteps;   // 228
+                var cnt:Float = 0;
+                if (ss != null) cnt = ss.length;
+                var st:Float = note.step;
+                f80.push({ lane: lane2, step: st, sustainSteps: cnt });   // 229
+                if (f78.cur == note) f78.clearSelection();   // 230
+                f70.removeNote(note);   // 231
+                untyped { f90.dirty = true; }   // 232
+            }
+        }
+        f78.cancelSustainDrag();   // 238
     }
 
     public function _handleModes():Void {

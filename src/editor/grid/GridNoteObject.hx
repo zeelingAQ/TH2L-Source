@@ -75,7 +75,8 @@ class GridNoteObject {
         return null;
     }
 
-    public function hitTestScreen():Dynamic {
+    // 77.45：0x140a77bb0 —— (x:Float, y:Float, ?out:Dynamic) 三参（rdx=out 指针，xmm2/xmm3 两 Float）
+    public function hitTestScreen(x:Float, y:Float, ?out:Dynamic):Dynamic {
         return null;
     }
 
@@ -133,7 +134,8 @@ class GridNoteObject {
         return null;
     }
 
-    public function removeNote():Dynamic {
+    // 77.45：0x140a7d5f0 —— removeNote(o)
+    public function removeNote(?o:Dynamic):Dynamic {
         return null;
     }
 
