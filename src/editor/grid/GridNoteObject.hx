@@ -11,7 +11,7 @@ class GridNoteObject {
         return null;
     }
 
-    public function addNoteAt():Dynamic {
+    public function addNoteAt(?o:Dynamic, ?lane:Int, ?step:Float, ?extra:Dynamic):Dynamic {
         return null;
     }
 
@@ -51,7 +51,7 @@ class GridNoteObject {
         return null;
     }
 
-    public function findNoteAt():Dynamic {
+    public function findNoteAt(?o:Dynamic, ?lane:Int, ?step:Float):Dynamic {
         return null;
     }
 
@@ -137,7 +137,7 @@ class GridNoteObject {
         return null;
     }
 
-    public function removeNoteAt():Dynamic {
+    public function removeNoteAt(?lane:Int, ?step:Float):Dynamic {
         return null;
     }
 
