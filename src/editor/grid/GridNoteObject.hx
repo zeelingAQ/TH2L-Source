@@ -45,9 +45,9 @@ class GridNoteObject extends FlxSpriteGroup {
     public var f2c8:Float;             // +0x2c8 **Float = NaN**
     public var f2d0:Int;               // +0x2d0 Int = -1
     public var f2d4:Bool;              // +0x2d4 Bool = false（movb 0）
-    public var f2d8:Dynamic;           // +0x2d8 三连构造之一（call 0x1408f95a0，身份未定，77.87）
-    public var f2e0:Dynamic;           // +0x2e0 同上
-    public var f2e8:Dynamic;           // +0x2e8 同上
+    public var f2d8:Rectangle;         // +0x2d8 **缓存矩形 #1**（refreshVisuals 里作 computeHeadRect 的出参槽，行 0xf8）
+    public var f2e0:Rectangle;         // +0x2e0 **缓存矩形 #2**（作 computeSustainBodyRect 出参，行 0xfd）
+    public var f2e8:Rectangle;         // +0x2e8 **缓存矩形 #3**（作 computeSustainHandleRect 出参）
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
@@ -265,8 +265,9 @@ class GridNoteObject extends FlxSpriteGroup {
     }
 
     public function new(grid:EditorGrid) {   // 官方 1,003 B / 行槽 0x45,0x44,0x34,0x33,0x32,0x25,0x4a,0x4c,0x4d,0x4e,0x4f
-        // 0x2d8/0x2e0/0x2e8 三个对象官方是 call 0x1408f95a0（1 参 / 4 参 / 4 参，都是可选 Float 箱）= 三个缓存的矩形，
-        // 但该函数身份未定（77.87），这里先不建，留 null —— 属已知缺口，非遗漏。
+        f2e8 = new Rectangle();                            // 0x2d8→0x2e8 顺序：官方先建 0x2e8、再 0x2e0、最后 0x2d8（倒序）
+        f2e0 = new Rectangle();                            // 四个形参全是空箱 = 全用默认值 ⇒ 等价 new Rectangle()
+        f2d8 = new Rectangle();
         f2d4 = false;                                     // 0x44（movb [rdi+0x2d4],0）
         f2d0 = -1;                                        // 0x44（mov dword [rdi+0x2d0],-1）
         f2c8 = Math.NaN;                                  // 0x45（movsd ← 0x141f0a1b0 = NaN）
