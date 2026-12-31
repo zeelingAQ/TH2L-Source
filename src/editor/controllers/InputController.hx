@@ -83,8 +83,9 @@ class InputController {
         // 449: f78.<+0x10 Int> = 1 —— 选区状态字段（与 +0x18 数组不同槽）
         untyped f78.count = 1;
         var out2:Array<Dynamic> = [];                // 451 第二个容器
-        for (o in out) {                             // 452 第二遍：再读三件套重建
-            out2.push({ step: o.step, lane: o.lane, sustainSteps: o.sustainSteps });
+        for (j in 0...out.length) {                  // 452 第二遍：索引循环（官方是 r13d 索引 + cmp 0x10(%rsi)）
+            var o2:Dynamic = out[j];
+            out2.push({ step: o2.step, lane: o2.lane, sustainSteps: o2.sustainSteps });
         }
         HistoryController.push(f80, out2);           // 453 交历史（真身 (editor, entry)）
         untyped { f90.dirty = true; }                // 454 置脏标
