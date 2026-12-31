@@ -14,6 +14,12 @@ class SelectionController {
     public var pad14:Int;        // +0x14 占位，保证 selected 落在 +0x18
     public var selected:Array<Dynamic>;  // +0x18 选区数组
 
+    // 77.47：簇 C 直写字段（官方 r12=sel 时就地访问）
+    public var f48:Bool;    // +0x48 拖拽中
+    public var f50:Float;   // +0x50
+    public var f60:Float;   // +0x60 拖拽起点 step
+    public var f68:Int;     // +0x68 拖拽起点 lane
+
     public function cancelSustainDrag():Dynamic {
         return null;
     }
@@ -22,7 +28,8 @@ class SelectionController {
         return null;
     }
 
-    public function commitBoxSelect():Dynamic {
+    // 77.47：0x1412c4c10 —— commitBoxSelect(grid, shiftDown:Bool)
+    public function commitBoxSelect(?a:Dynamic, ?shift:Bool):Dynamic {
         return null;
     }
 
@@ -48,7 +55,8 @@ class SelectionController {
         return null;
     }
 
-    public function toggleInMultiSelection():Dynamic {
+    // 77.47：0x1412c5fd0 —— toggleInMultiSelection(x:Dynamic)
+    public function toggleInMultiSelection(?x:Dynamic):Dynamic {
         return null;
     }
 

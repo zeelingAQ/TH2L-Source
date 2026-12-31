@@ -210,6 +210,18 @@ class InputController {
             }
         }
         f78.cancelSustainDrag();   // 238
+        var st = cast f08;   // 311 用的键状态引用（与 _handleArrowMove 同 idiom）
+        if (untyped FlxG.mouse._leftButton.current == 1
+            || untyped FlxG.mouse._leftButton.current == 2) {   // 302 左键按下/刚按下
+            if (f78.f48) {   // 304 拖拽中
+                f78.f60 = s;     // 305 记 step
+                f78.f68 = lane;  // 306 记 lane
+            }
+        }
+        if (untyped FlxG.mouse._leftButton.current == -1 && f78.f48) {   // 309 松手
+            var shiftDown = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st);   // 311
+            f78.commitBoxSelect(f68, shiftDown);
+        }
     }
 
     public function _handleModes():Void {
