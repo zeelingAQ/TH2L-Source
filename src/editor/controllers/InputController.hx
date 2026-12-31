@@ -259,6 +259,12 @@ class InputController {
             || untyped FlxG.keys.checkStatusUnsafe(0x8, st)) {  // 328 BACKSPACE
             if (f78.selected.length > 0) {   // 330
                 var arr:Array<Dynamic> = [];   // 331
+                for (i in 0...f78.selected.length) {   // 332
+                    var o:Dynamic = f78.selected[i];   // 333
+                    var stp:Float = (o.step : Float);
+                    var ln:Int = (o.lane : Int);
+                    var ss:Array<Dynamic> = (o.sustainSteps : Array<Dynamic>);
+                }
             }
         }
     }
