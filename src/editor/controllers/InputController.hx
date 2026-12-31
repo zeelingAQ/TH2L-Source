@@ -36,8 +36,8 @@ class InputController {
     var f90:Dynamic;       // +0x90 ← 参数6
     var f98:Dynamic;       // +0x98 ← 参数7
     var fa0:Dynamic;       // +0xa0 ← 参数8（数组）
-    var fa8:Dynamic;       // +0xa8 = 参数8[0]（空则 0.0）——77.20 试验：官方此处走 Float→Dynamic 装箱 + __ToDouble
-    var fb0:Dynamic;       // +0xb0 = 参数8[len-1]（空则 0.0）——同上
+    var fa8:Float;         // +0xa8 = 参数8[0]（空则 0.0）
+    var fb0:Float;         // +0xb0 = 参数8[len-1]（空则 0.0）
     var fb8:Int;           // +0xb8 ← 参数9（Int）
     var fc0:Float;         // +0xc0 ← ?zoomSpeed:Float = 22.0
     var fc8:Float;         // +0xc8 ← ?scrollSpeed:Float = 4.0
@@ -128,27 +128,32 @@ class InputController {
         }
     }
 
-    // 77.20: 官方 1752 B —— Ctrl+滚轮缩放；factor = SHIFT ? 1.06 : 1.12（0x1419d61b8 / 0x141999170）
-    // z = Math.pow(factor, wheel) * f18 → clamp[fa8, fb0]（先小后大两步 seta）→ f18 = z；f20 = z
+    // 77.20: 官方 1752 B —— 结构（行号锚点 162 / 166 / 167 / 169 / 170）
+    //   gate: wheel != 0 && CONTROL（跳过目标 0x140fe9d29 = 行 169 —— Q/E 在 gate 外，恒判定）
+    //   162: factor = SHIFT ? 1.06 : 1.12；z = pow(factor, wheel) * f18
+    //   166: clamp fa8 .. fb0（两次 seta，先下限后上限），结果写 f18
+    //   167: f20 = (Float) wheelObj.<+0x14 Int>（movd/cvtd2pd/movsd，非 z！旧版 f20 = z 已订正）
+    //   169: Q(_stepZoomPreset(-1))；170: E(_stepZoomPreset(+1))
     public function _handleZoom():Void {
         var st = cast f08;
         var w:Int = FlxG.mouse.wheel;
         if (w != 0 && untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)) {
             var factor = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st) ? 1.06 : 1.12;
             var z = Math.pow(factor, w) * f18;
-            if (fa8 > z) z = (cast fa8);
-            if (z > fb0) z = (cast fb0);
+            if (fa8 > z) z = fa8;
+            if (z > fb0) z = fb0;
             f18 = z;
-            f20 = z;
+            f20 = w;
         }
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.Q, st)) _stepZoomPreset(-1);
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.E, st)) _stepZoomPreset(1);
     }
 
     public function _stepSnapPreset():Dynamic {
         return null;
     }
 
-    public function _stepZoomPreset():Dynamic {
-        return null;
+    public function _stepZoomPreset(?dir:Int):Void {
     }
 
     // 1c: 官方 412 B —— 与 applyZoomLerp 同公式，字段对 +0x28/+0x30，速度共用 +0xc0；**返回 Void**（官方无置位返回）
