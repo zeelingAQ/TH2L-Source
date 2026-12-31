@@ -1,0 +1,17 @@
+method	gap	ret	official	ratio
+pointInRect	400	366	404	99.0%
+rectVisible	411	384	413	99.5%
+markDirty	422	397	288	137.8%
+new	1351	314	1008	31%(ret)/134%(gap)
+findNoteIndex	1365	1332	772	172.5%
+getHeadStepSpan	472	457	352	129.8%
+ensurePoolCapacity	1229	1190	800	148.8%
+laneToAnim	816	801	720	111.2%
+defaultDirectionOffsetsX	752	714	752	100.0%
+defaultDirectionOffsetsY	755	720	752	100.4%
+findNoteAt	549	468	528	104.0%
+clearNotes	453	422	416	101.4%
+normalizeStep	337	291	320	105.3%
+normalizeSustainSteps	845	312	320	97.5%
+noteStepEqual	366	333	384	95.3%
+draw	857	805	864	99.2%
