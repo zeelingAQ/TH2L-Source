@@ -7,7 +7,9 @@ package editor.grid;
 
 @:keep
 class GridNoteObject {
-    public var notes:Array<Dynamic>;   // 77.55：官方 findNoteAt 按 +0x220 直取（Array 长度 0x10 / 元素 0x18）
+    public var notes:Array<Dynamic>;
+    public var dirty:Bool = false;     // 77.56：官方 removeNote 命中后写 +0x288=1
+    // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep():Dynamic {
         return null;
@@ -141,8 +143,17 @@ class GridNoteObject {
     }
 
     // 77.45：0x140a7d5f0 —— removeNote(o)
-    public function removeNote(?o:Dynamic):Dynamic {
-        return null;
+    public function removeNote(o:Dynamic):Bool {              // 官方 560 B / 行 141-146
+        if (o == null) return false;                       // 141（0x8d）
+        var i:Int = 0;                                     // 142（0x8e）内联 while + Dynamic 相等 0x1416883c0
+        while (i < notes.length) {
+            if (notes[i] == o) break;
+            i++;
+        }
+        if (i >= notes.length) return false;               // 143（0x8f）
+        notes.splice(i, 1);                                // 144（0x90）rcx=arr, rdx=null(丢返回值), r8=i, r9=1
+        dirty = true;                                      // 145  movb $1,0x288
+        return true;                                       // 146（0x92）
     }
 
     public function removeNoteAt(?lane:Int, ?step:Float):Dynamic {
