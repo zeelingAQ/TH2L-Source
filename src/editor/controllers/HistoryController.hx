@@ -37,11 +37,13 @@ class HistoryController {
         return null;
     }
 
-    public function redo():Dynamic {
+    // 77.18: 官方 0x14139a450 序言 `mov %rdx,%rdi` ⇒ 带 1 个 Dynamic 形参（按引用传）
+    public static function redo(ed:Dynamic):Dynamic {
         return null;
     }
 
-    public function undo():Dynamic {
+    // 77.18: 官方 0x14139a670 序言 `mov %rdx,%rdi` ⇒ 带 1 个 Dynamic 形参（按引用传）
+    public static function undo(ed:Dynamic):Dynamic {
         return null;
     }
 

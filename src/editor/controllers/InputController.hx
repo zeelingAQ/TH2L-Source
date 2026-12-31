@@ -112,7 +112,20 @@ class InputController {
         }
     }
 
+    // 77.18: 官方 1754 B —— CONTROL 门控（否 ⇒ 早 return）→ Z 门控 → SHIFT 分叉 redo/undo
+    // 行 372: f90 的 +0x10 Bool 置 true（脏标记）  行 373: f78.clearSelection()
     public function _handleUndo():Void {
+        var st = cast f08;
+        if (!untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st))
+            return;
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.Z, st)) {
+            if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st))
+                HistoryController.redo(f70);
+            else
+                HistoryController.undo(f70);
+            untyped f90.dirty = true;
+            f78.clearSelection();
+        }
     }
 
     public function _handleZoom():Void {
