@@ -32,7 +32,7 @@ class InputController {
     var f70:Dynamic;       // +0x70 ← 参数2
     var f78:SelectionController; // +0x78 ← 参数3（77.27：官方按 +0x18 直取选区数组 ⇒ 强类型类指针，非 Dynamic）
     var f80:Dynamic;       // +0x80 ← 参数4
-    var f88:Dynamic;       // +0x88 ← 参数5
+    var f88:ClipboardController; // +0x88 ← 参数5（77.27：443 行是直接 call ClipboardController.copy ⇒ 强类型）
     var f90:Dynamic;       // +0x90 ← 参数6
     var f98:Dynamic;       // +0x98 ← 参数7
     var fa0:Array<Float>;  // +0xa0 ← 参数8（数组）——77.24 订正：官方元素访问是 movsd (%rax,%rsi,8) 直取 + movslq 0x10 取长度 ⇒ Array<Float>，非 Dynamic
@@ -79,6 +79,7 @@ class InputController {
             var ln = o.lane;                         // 440
             out.push({ step: st + off, lane: ln, sustainSteps: ss }); // 441
         }
+        f88.copy(f78.selected);                      // 443 送进剪贴板
         return out;                                  // 452–454 待下一轮还原
     }
 

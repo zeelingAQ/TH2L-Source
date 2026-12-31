@@ -7,11 +7,13 @@ package editor.controllers;
 
 @:keep
 class ClipboardController {
-    public function _fillBuffer():Dynamic {
+    public function _fillBuffer(?arr:Array<Dynamic>):Dynamic {
         return null;
     }
 
-    public function copy():Dynamic {
+    // 官方 0x14045e720：if (arr != null && arr.length != 0) _fillBuffer(arr);
+    public function copy(?arr:Array<Dynamic>):Dynamic {
+        if (arr != null && arr.length != 0) _fillBuffer(arr);
         return null;
     }
 
