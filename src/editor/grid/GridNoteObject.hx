@@ -1,15 +1,22 @@
 package editor.grid;
 
+import flixel.group.FlxSpriteGroup;
+
 // 反编译骨架（自动生成）：类名与 40 个方法名取自官方 FreakEngine.exe 的反射字符串，
 // 方法体/参数/返回类型未知。本轮目标仅为「结构接线」：类进产物、方法进 StackFrame，
 // 方法体是空桩（return null），不代表行为已对齐；行为对齐属 L3 反编译阶段。
 // 对应清单：refs/exe_names_official.txt / work/missing_classes_methods.tsv
 
 @:keep
-class GridNoteObject {
+// 77.63：官方 new 内 call 0x1402b8380 = FlxTypedSpriteGroup.new ⇒ 本类继承 flixel.group.FlxSpriteGroup
+class GridNoteObject extends FlxSpriteGroup {
     public var notes:Array<Dynamic>;
     public var dirty:Bool = false;     // 77.56：官方 removeNote 命中后写 +0x288=1
     public var f218:Dynamic;           // 77.61：getHeadStepSpan 读 +0x218 的宿主对象（其 +0x25c 为 Int）
+    public var f268:Array<Dynamic>;    // +0x268 note 精灵池
+    public var f270:Array<Dynamic>;    // +0x270 sustain-body 精灵池
+    public var f278:Array<Dynamic>;    // +0x278 sustain-handle 精灵池
+    public var f280:Int = 0;           // +0x280 已分配数（ensurePoolCapacity 的循环变量）
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
@@ -73,8 +80,19 @@ class GridNoteObject {
         return null;
     }
 
-    public function ensurePoolCapacity():Dynamic {
-        return null;
+    public function ensurePoolCapacity(target:Int):Void {   // 官方 800 B / 行 451-460
+        while (f280 < target) {                              // 循环头 cmp %r12d,0x280(%rdi); jl
+            var b:Dynamic = makePooledSustainBodySprite();    // 451（0x1c3）0x140a79bd0，出参槽 0x40
+            var h:Dynamic = makePooledSustainHandleSprite();  // 452（0x1c4）0x140a79fd0，0x50
+            var n:Dynamic = makePooledNoteSprite();           // 453（0x1c5）0x140a792d0，0x58
+            f270.push(b);                                     // 454（0x1c6）push 到 +0x270
+            f278.push(h);                                     // 455（0x1c7）+0x278
+            f268.push(n);                                     // 456（0x1c8）+0x268
+            add(cast b);                                      // 457（0x1c9）0x1402b8c60 FlxTypedSpriteGroup.add
+            add(cast h);                                      // 458（0x1ca）
+            add(cast n);                                      // 459（0x1cb）
+            f280++;                                           // 460（0x1cc）incl 0x280(%rdi)
+        }
     }
 
     public function findNoteAt(lane:Int, step:Float, ?out:Dynamic):Dynamic {
@@ -150,7 +168,9 @@ class GridNoteObject {
         return null;
     }
 
-    public function new() {}
+    public function new() {
+        super();
+    }
 
     public function normalizeStep(step:Float):Float {        // 官方 320 B / 行 429-430
         if (Math.isNaN(step) || step < 0) step = 0;        // 429（0x1ad）0x14169f290 = isNaN
