@@ -73,11 +73,7 @@ class InputController {
         var off = 4.0;                               // 435
         var out:Array<Dynamic> = [];                 // 437
         for (i in 0...f78.selected.length) {         // 438
-            var o:Dynamic = f78.selected[i];         // 438
-            var ss = o.sustainSteps;                 // 440
-            var st = o.step;                         // 440
-            var ln = o.lane;                         // 440
-            out.push({ step: st + off, lane: ln, sustainSteps: ss }); // 441
+            out.push(f78.selected[i]);               // 441 第一遍只收集原元素（官方 %rbx 取自元素槽）
         }
         f88.copy(f78.selected);                      // 443 送进剪贴板
         // 449: f78.<+0x10 Int> = 1 —— 选区状态字段（与 +0x18 数组不同槽）
@@ -85,7 +81,7 @@ class InputController {
         var out2:Array<Dynamic> = [];                // 451 第二个容器
         for (j in 0...out.length) {                  // 452 第二遍：索引循环（官方是 r13d 索引 + cmp 0x10(%rsi)）
             var o2:Dynamic = out[j];
-            out2.push({ step: o2.step, lane: o2.lane, sustainSteps: o2.sustainSteps });
+            out2.push({ step: o2.step + off, lane: o2.lane, sustainSteps: o2.sustainSteps });
         }
         HistoryController.push(f80, out2);           // 453 交历史（真身 (editor, entry)）
         untyped { f90.dirty = true; }                // 454 置脏标
