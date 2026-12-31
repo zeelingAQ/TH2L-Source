@@ -1,5 +1,8 @@
 package editor.controllers;
 
+import flixel.FlxG;
+import flixel.input.keyboard.FlxKey;
+
 // 反编译骨架（自动生成）+ L3 第 1 批（1a：字段表 + 静态预设表）
 // 字段偏移权威来源：refs/l3/InputController.fields.tsv 与 fields_by_method.tsv
 // 宽度只认写入指令：+0x08 Wd=4B Int / +0x0c Wb=1B Bool / +0x10.. 为 8B 槽
@@ -78,7 +81,30 @@ class InputController {
     public function _handleModes():Void {
     }
 
+    // 77.17: 官方 2283 B —— 五段逐条反汇编翻译（141/144/145/152/157）
+    // 141: step = (SHIFT?4.0:1.0) * 24.0 / max(0.0001, f10)
+    // 144: W && !CONTROL ⇒ acc -= step*dt   145: S && !CONTROL ⇒ acc += step*dt
+    //      |acc|>eps ⇒ f28 = f30 = f28+acc（官方 movups 16B 双写）
+    // 152/157: wheel!=0 && !CONTROL ⇒ s=step/12*fc8；|f30-f28|<=eps ⇒ f30=f28；f30 -= wheel*s
     public function _handleScroll(dt:Float):Void {
+        var st = cast f08;
+        var step = (FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st) ? 4.0 : 1.0) * 24.0 / Math.max(0.0001, f10);
+        var acc = 0.0;
+        if (FlxG.keys.checkStatusUnsafe(FlxKey.W, st) && !FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st))
+            acc -= step * dt;
+        if (FlxG.keys.checkStatusUnsafe(FlxKey.S, st) && !FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st))
+            acc += step * dt;
+        if (Math.abs(acc) > 0.0001) {
+            var v = f28 + acc;
+            f28 = v;
+            f30 = v;
+        }
+        var w:Int = Std.int(FlxG.mouse.wheel);
+        if (w != 0 && !FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)) {
+            var s = step / 12.0 * fc8;
+            if (Math.abs(f30 - f28) <= 0.0001) f30 = f28;
+            f30 -= w * s;
+        }
     }
 
     public function _handleUndo():Void {
