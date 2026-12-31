@@ -142,11 +142,15 @@ class GridNoteObject extends FlxSpriteGroup {
         return r;
     }
 
-    public function findNoteIndex(lane:Int, step:Float):Int {   // 官方 784 B / 行 435-444
+    public function findNoteIndex(lane:Int, step:Float):Int {   // 官方 772 B / 189 条指令 / 行 435-444
+        // 官方头部：3 次动态取字段（0x68 槽）+ **3 次 __ToDouble(0x1400083a0)**
+        // ⇒ 每次取出来先转 double 再比；我方原来把 Dynamic 直接丢进动态比较，__ToDouble 是 0 次，字节 1,200(153%)
         var i:Int = (_lowerBoundStep(step - 0.001) : Int);   // 435  常量 0x141854490 = 0.001
         var hi:Float = step + 0.001;                         // 438（0x1b6）
-        while (i < notes.length && notes[i].step <= hi) {    // 439（0x1b7）Dynamic 取 "step" 字段
-            if (notes[i].lane == lane && Math.abs(notes[i].step - step) <= 0.0001) return i;  // 440（0x1b8）
+        while (i < notes.length) {                           // 439（0x1b7）
+            var o:Dynamic = notes[i];
+            if ((o.step : Float) > hi) break;                 // 强制 __ToDouble
+            if ((o.lane : Int) == lane && Math.abs((o.step : Float) - step) <= 0.0001) return i;  // 440（0x1b8）
             i++;                                             // 442（0x1ba）
         }
         return -1;                                           // 444（0x1bc）
