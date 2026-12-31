@@ -23,7 +23,8 @@ class InputController {
     var f20:Float = 0.0;   // +0x20 qword 0
     var f28:Float = 0.0;   // +0x28 qword 0（scroll cur）
     var f30:Float = 0.0;   // +0x30 由 new 末尾 f30 = f28 覆盖
-    var f38:Float = 0.0;   // +0x38 qword 0
+    var f38:Int = 0;       // +0x38 官方按 dword 读（mov 0x38(%r14),%eax）⇒ Int，%2 索引
+    var f3c:Int = 0;       // +0x3c 77.51：_handleModes 177 (x+1)%3
     var f40:Int = 1;       // +0x40 mov dword,1；(x+1)%3 三态索引
     var f48:Float = 0.0;   // +0x48 update 里 movsd/comisd 递减 → Float
     var f50:Float = 0.0;   // +0x50 同上
@@ -292,6 +293,17 @@ class InputController {
     }
 
     public function _handleModes():Void {
+        // 77.51：官方 9,056 B / 30 条语句 / 行锚点槽 0x30(rsp)。本批落 175–184。
+        var st = cast f08;
+        if (untyped FlxG.keys.checkStatusUnsafe(0x58, st)) { f38 = (f38 + 1) % 2; f48 = 0.2; }   // 175 'X'
+        if (untyped FlxG.keys.checkStatusUnsafe(0x70, st)) { f40 = (f40 + 1) % 3; f48 = 0.2; }   // 176 'p'
+        if (untyped FlxG.keys.checkStatusUnsafe(0x48, st)) { f3c = (f3c + 1) % 3; f48 = 0.2; }   // 177 'H'
+        if (untyped FlxG.keys.checkStatusUnsafe(0x43, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st))   // 178 'C' 且非 CONTROL
+            f0c = !f0c;
+        if (untyped FlxG.keys.checkStatusUnsafe(0x42, st)) { f60 = !f60; f50 = 0.2; }             // 179 'B'
+        if (untyped FlxG.keys.checkStatusUnsafe(0x47, st)) { f61 = !f61; f58 = 0.2; }             // 180 'G'
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.LEFT, st)) _stepSnapPreset(-1);            // 183
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.RIGHT, st)) _stepSnapPreset(1);            // 184
     }
 
     // 77.17: 官方 2283 B —— 五段逐条反汇编翻译（141/144/145/152/157）
