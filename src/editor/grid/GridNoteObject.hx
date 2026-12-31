@@ -22,8 +22,20 @@ class GridNoteObject {
         return lo;                                        // 396（0x18c）
     }
 
-    public function addNoteAt(?o:Dynamic, ?lane:Int, ?step:Float, ?extra:Dynamic):Dynamic {
-        return null;
+    public function addNoteAt(o:Dynamic, lane:Int, step:Float, extra:Dynamic, ?sustainSteps:Dynamic):Dynamic {
+        // 官方 1,232 B / 行 115-127；形参：arg1=输出槽(rdx)、arg2=lane(r8d)、arg3=step(xmm3)、arg5=sustainSteps(栈上 Dynamic，null→box 0)
+        var st:Float = normalizeStep(step);                  // 115（0x73）官方内联 isNaN/负值归零
+        var found:Dynamic = findNoteAt(lane, st);            // 116（0x74）
+        if (found != null) return found;                     // 117（0x75）
+        var nn:Dynamic = {                                   // 119  0x140017530 Anon create(3)：step@0x30 / sustainSteps@0x58 / lane@0x80
+            step: st,
+            lane: lane,
+            sustainSteps: (sustainSteps == null ? 0 : sustainSteps)
+        };
+        var idx:Int = (_lowerBoundStep(st) : Int);           // 122（0x7a）
+        notes.insert(idx, nn);                               // 123（0x7b）clamp → 0x141688580 → 扩容 → 存元素
+        dirty = true;                                        // 125
+        return nn;                                           // 127（0x7f）
     }
 
     public function boot():Dynamic {
@@ -201,7 +213,7 @@ class GridNoteObject {
 
     public function toggleNoteAt(lane:Int, step:Float):Bool {   // 官方 384 B / 行 151-153
         if (removeNoteAt(lane, step)) return false;            // 151（0x97）
-        addNoteAt(null, lane, step);                           // 152（0x98）官方 arg5 传 boxed Int 0
+        addNoteAt(null, lane, step, null, 0);                  // 152（0x98）官方 arg5 传 boxed Int 0
         return true;                                           // 153（0x99）
     }
 
