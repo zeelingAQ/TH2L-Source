@@ -9,6 +9,7 @@ package editor.grid;
 class GridNoteObject {
     public var notes:Array<Dynamic>;
     public var dirty:Bool = false;     // 77.56：官方 removeNote 命中后写 +0x288=1
+    public var f218:Dynamic;           // 77.61：getHeadStepSpan 读 +0x218 的宿主对象（其 +0x25c 为 Int）
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
@@ -98,8 +99,9 @@ class GridNoteObject {
         return null;
     }
 
-    public function getHeadStepSpan():Dynamic {
-        return null;
+    public function getHeadStepSpan():Float {          // 官方 352 B
+        // 16.0 / f218.0x25c（0x141800530 = 16.0；0x218 是宿主对象，其 +0x25c 是 Int）
+        return untyped 16.0 / f218.f25c;
     }
 
     public function getNoteCount():Int {                   // 官方 320 B
@@ -165,8 +167,9 @@ class GridNoteObject {
         return untyped px >= r.x && px <= r.x + r.width && py >= r.y && py <= r.y + r.height;   // 413（0x19d）
     }
 
-    public function rectVisible():Dynamic {
-        return null;
+    public function rectVisible(?r:Dynamic, viewTop:Float, viewBottom:Float):Bool {   // 官方 416 B
+        // 矩形槽位同 pointInRect：y=+0x20、height=+0x08
+        return untyped (r.y + r.height) >= viewTop && viewBottom >= r.y;
     }
 
     public function refreshVisuals():Dynamic {
