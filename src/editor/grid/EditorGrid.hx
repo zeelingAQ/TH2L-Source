@@ -7,6 +7,40 @@ package editor.grid;
 
 @:keep
 class EditorGrid {
+    // 字段表（77.43/77.44）：名字与顺序取自 decomp/out/class_members.tsv 的声明序（28 个字段 + 方法），
+    // 宽度与偏移由 setter/getter 实测：laneCount +0x230 Int(movd) / laneWidth +0x238 Float(mulsd)
+    // / basePixelsPerStep +0x240 / zoomY +0x248 / scrollStep +0x250(setScroll 写) / _dirtyStatic +0x2a0 Bool(movb)
+    // getPixelsPerStep = movsd 0x248; mulsd 0x240 ⇒ basePixelsPerStep * zoomY（已核对）
+    // screenToStep = (y - …)/ (zoomY*basePixelsPerStep) + scrollStep（已核对）
+    var viewport:Dynamic;        // +0x218（Dynamic，成员含 x/y/height/strumLineY）
+    var timing:Dynamic;          // +0x220
+    var style:Dynamic;           // +0x228
+    var laneCount:Int;           // +0x230
+    var laneWidth:Float;         // +0x238
+    var basePixelsPerStep:Float; // +0x240
+    var zoomY:Float;             // +0x248
+    var scrollStep:Float;        // +0x250
+    var measureSteps:Int;        // +0x258
+    var snapDivision:Int;        // +0x25c
+    var minScrollStep:Float;
+    var maxScrollStep:Float;
+    var clampScrollToRange:Bool;
+    var sectionStartSteps:Array<Dynamic>;
+    var bgSprite:Dynamic;
+    var laneDividers:Array<Dynamic>;
+    var stepLines:Array<Dynamic>;
+    var sectionLines:Array<Dynamic>;
+    var _dirtyStatic:Bool;       // +0x2a0
+    var _dirtyDynamic:Bool;
+    var _tmpRect:Dynamic;
+    var _tmpVisible:Dynamic;
+    var _lastBgW:Float;
+    var _lastBgH:Float;
+    var _cachedPps:Float;
+    var _usedStepLines:Int;
+    var _usedSectionLines:Int;
+    var _usedLaneDividers:Int;
+
     public function _clampLineY():Dynamic {
         return null;
     }

@@ -1,5 +1,6 @@
 package editor.controllers;
 
+import editor.grid.EditorGrid;
 import editor.grid.GridNoteObject;
 import flixel.FlxG;
 import flixel.input.keyboard.FlxKey;
@@ -29,7 +30,7 @@ class InputController {
     var f58:Float = 0.0;   // +0x58 同上
     var f60:Bool = false;  // +0x60 与 +0x61 合成 mov word 0
     var f61:Bool = false;
-    var f68:Dynamic;       // +0x68 ← new 参数1
+    var f68:EditorGrid;    // +0x68 ← 参数1（77.44：EditorGrid 已补字段表，_handleEdit 簇 A 直取 basePixelsPerStep/zoomY/scrollStep/laneCount/viewport）
     var f70:GridNoteObject; // +0x70 ← 参数2（77.41：官方 mov 0x70(%r13) 直取 + call 0x140a741b0 直调 ⇒ 强类型）
     var f78:SelectionController; // +0x78 ← 参数3（77.27：官方按 +0x18 直取选区数组 ⇒ 强类型类指针，非 Dynamic）
     var f80:Dynamic;       // +0x80 ← 参数4
