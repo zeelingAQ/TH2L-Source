@@ -68,12 +68,24 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function defaultDirectionOffsetsX():Dynamic {
-        return null;
+    public function defaultDirectionOffsetsX():Map<String,Int> {   // 官方 752 B / 行 0x278-0x27c
+        var m = new Map<String,Int>();                             // 表 = haxe.ds.StringMap（exists 0x1403e6f60）
+        m.set("left", 0);                                          // set 0x1416a19f0，键串 0x141833c78/4
+        m.set("down", 0);                                          // 0x141834d40/4
+        m.set("up", 0);                                            // 0x141834d30/2
+        m.set("right", 0);                                         // 0x141833c88/5
+        m.set("mine", 0);                                          // 0x14194bac0/4
+        return m;
     }
 
-    public function defaultDirectionOffsetsY():Dynamic {
-        return null;
+    public function defaultDirectionOffsetsY():Map<String,Int> {   // 官方 752 B / 行 0x283-0x287
+        var m = new Map<String,Int>();
+        m.set("left", -1);                                         // Y 版 left = -1
+        m.set("down", 0);
+        m.set("up", 0);
+        m.set("right", -1);                                        // Y 版 right = -1
+        m.set("mine", 0);
+        return m;
     }
 
     public function draw():Dynamic {
@@ -113,8 +125,10 @@ class GridNoteObject extends FlxSpriteGroup {
         return -1;                                           // 444（0x1bc）
     }
 
-    public function getDirectionOffset():Dynamic {
-        return null;
+    public function getDirectionOffset(m:Map<String,Int>, dir:String):Float {   // 官方 464 B / 行 0x271-0x272
+        if (m == null) return 0;                     // 0x271：arg1 null → 0.0
+        if (!m.exists(dir)) return 0;                // 0x272：StringMap.exists 不命中 → 0.0
+        return m.get(dir);                           // 命中 → 0x1416a1500 取出并 Float 化
     }
 
     public function getHeadStepSpan():Float {          // 官方 352 B
