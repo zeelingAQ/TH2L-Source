@@ -35,7 +35,7 @@ class InputController {
     var f88:Dynamic;       // +0x88 ← 参数5
     var f90:Dynamic;       // +0x90 ← 参数6
     var f98:Dynamic;       // +0x98 ← 参数7
-    var fa0:Dynamic;       // +0xa0 ← 参数8（数组）
+    var fa0:Array<Float>;  // +0xa0 ← 参数8（数组）——77.24 订正：官方元素访问是 movsd (%rax,%rsi,8) 直取 + movslq 0x10 取长度 ⇒ Array<Float>，非 Dynamic
     var fa8:Float;         // +0xa8 = 参数8[0]（空则 0.0）
     var fb0:Float;         // +0xb0 = 参数8[len-1]（空则 0.0）
     var fb8:Int;           // +0xb8 ← 参数9（Int）
@@ -78,7 +78,7 @@ class InputController {
         var n:Int = fa0.length;
         var i:Int = 0;
         while (i < n) {
-            var d:Float = Math.abs((cast fa0[i]) - z);
+            var d:Float = Math.abs(fa0[i] - z);
             if (d < best) {
                 best = d;
                 idx = i;
@@ -198,7 +198,7 @@ class InputController {
         var n:Int = fa0.length;
         if (i < 0) i = 0;
         if (i > n - 1) i = n - 1;
-        f18 = cast fa0[i];
+        f18 = fa0[i];
         f20 = FlxG.mouse.wheel;
     }
 
