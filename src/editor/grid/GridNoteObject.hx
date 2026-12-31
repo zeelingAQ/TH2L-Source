@@ -175,8 +175,12 @@ class GridNoteObject {
         return true;                                       // 146（0x92）
     }
 
-    public function removeNoteAt(?lane:Int, ?step:Float):Dynamic {
-        return null;
+    public function removeNoteAt(lane:Int, step:Float):Bool {   // 官方 432 B / 行 132-136
+        var i:Int = findNoteIndex(lane, step);                 // 132（0x84）
+        if (i < 0) return false;                               // 133（0x85）
+        notes.splice(i, 1);                                    // 134（0x86）
+        dirty = true;                                          // 135
+        return true;                                           // 136（0x88）
     }
 
     public function screenXInLane():Dynamic {
@@ -195,8 +199,10 @@ class GridNoteObject {
         return null;
     }
 
-    public function toggleNoteAt():Dynamic {
-        return null;
+    public function toggleNoteAt(lane:Int, step:Float):Bool {   // 官方 384 B / 行 151-153
+        if (removeNoteAt(lane, step)) return false;            // 151（0x97）
+        addNoteAt(null, lane, step);                           // 152（0x98）官方 arg5 传 boxed Int 0
+        return true;                                           // 153（0x99）
     }
 
     public function update():Dynamic {
