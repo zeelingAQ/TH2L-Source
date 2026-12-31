@@ -20,9 +20,9 @@ class GridNoteObject extends FlxSpriteGroup {
     public var f218:EditorGrid;        // +0x218 = EditorGrid（77.83 后改为类型化：官方在本类里对 grid 全是直偏移读，无字段名字符串）
     public var notes:Array<Dynamic>;   // +0x220
     public var f228:Dynamic;           // +0x228 占位（官方有 8 字节内容，身份未知）
-    public var f230:Dynamic;           // +0x230 占位
+    public var f230:Float = 0;         // +0x230 **Float**（77.85：computeSustainBodyRect 里 movsd 读，与 src.width 相乘 = 体宽比例）
     public var f238:Float = 0;         // +0x238 77.74 新登记（computeSustainHandleRect 里 max(2.0, this.f238)）
-    public var f240:Dynamic;           // +0x240 占位
+    public var f240:Float = 0;         // +0x240 **Float**（77.85：computeSustainBodyRect 里作体高下界，comisd 比较）
     public var f248:Dynamic;           // +0x248 占位
     public var f250:Dynamic;           // +0x250 占位
     public var f258:Dynamic;           // +0x258 占位
@@ -76,8 +76,22 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function computeSustainBodyRect():Dynamic {
-        return null;
+    public function computeSustainBodyRect(n:Dynamic, src:Rectangle, out:Rectangle):Bool {   // 官方 1,902 B / 行 549-567
+        var s:Float = n.sustainSteps;                      // 0x225（549）Dynamic→Float 五分支
+        if (s < 0) return false;                           // 0x226（550）
+        if (s <= 0.0001) return false;                     // 0x226（550）
+        var grid:EditorGrid = this.f218;                   // 0x228（552）rbx = this+0x218
+        var end:Float = n.step + s;                        // 552（"step" 动态取 → __ToDouble + s）
+        var y:Float = (end - grid.scrollStep) * grid.basePixelsPerStep * grid.zoomY;   // 0x248/0x240/0x250
+        y = y + grid.viewport.strumLineY;                  // "strumLineY" 动态取 + __ToDouble
+        y = y + grid.viewport.y;                           // "y" 动态取，0x14031e5f0 Dynamic 加
+        var top:Float = src.y + src.height * 0.62;         // 0x229（553）：src.y(0x20) + src.height(0x08)×0.62（0x14194bbe0）
+        var h:Float = Math.max(y, top) - Math.min(y, top);  // 553：comisd + 交换 ⇒ 取大减小 = 体高跨度
+        if (this.f240 > h) return false;                   // 0x233（563）：体高下界（this+0x240）
+        var w:Float = Math.min(src.width, Math.max(2.0, this.f230 * src.width));   // 0x235（565）：this+0x230 × src.width（0x10），下界 2.0
+        var rx:Float = src.x + (src.width - w) * 0.5;      // 0x237（567）：水平居中
+        out.setTo(rx, Math.min(y, top), w, h);             // 0x238（568）：call 0x1408fd590
+        return true;
     }
 
     public function computeSustainHandleRect(n:Dynamic, src:Rectangle, out:Rectangle):Bool {   // 官方 1,744 B / 行 574-585
