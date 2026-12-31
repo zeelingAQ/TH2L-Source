@@ -37,7 +37,7 @@ class InputController {
     var f80:Dynamic;       // +0x80 ← 参数4
     var f88:ClipboardController; // +0x88 ← 参数5（77.27：443 行是直接 call ClipboardController.copy ⇒ 强类型）
     var f90:Dynamic;       // +0x90 ← 参数6
-    var f98:Dynamic;       // +0x98 ← 参数7
+    var f98:AudioController; // +0x98 ← 参数7（77.52：官方直调 0x141059150 togglePlayback ⇒ 静态类型 AudioController）
     var fa0:Array<Float>;  // +0xa0 ← 参数8（数组）——77.24 订正：官方元素访问是 movsd (%rax,%rsi,8) 直取 + movslq 0x10 取长度 ⇒ Array<Float>，非 Dynamic
     var fa8:Float;         // +0xa8 = 参数8[0]（空则 0.0）
     var fb0:Float;         // +0xb0 = 参数8[len-1]（空则 0.0）
@@ -304,6 +304,15 @@ class InputController {
         if (untyped FlxG.keys.checkStatusUnsafe(0x47, st)) { f61 = !f61; f58 = 0.2; }             // 180 'G'
         if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.LEFT, st)) _stepSnapPreset(-1);            // 183
         if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.RIGHT, st)) _stepSnapPreset(1);            // 184
+        if (untyped FlxG.keys.checkStatusUnsafe(0x20, st)) f98.togglePlayback();                  // 187 SPACE
+        if (untyped FlxG.keys.checkStatusUnsafe(0x4d, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 188 'M'
+            f98.f4b = !f98.f4b;
+            f48 = 0.15;
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x4e, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 189 'N'
+            f98.f58 = !f98.f58;
+            f48 = 0.15;
+        }
     }
 
     // 77.17: 官方 2283 B —— 五段逐条反汇编翻译（141/144/145/152/157）
