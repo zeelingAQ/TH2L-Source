@@ -1,5 +1,6 @@
 package editor.grid;
 
+import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
 
 // 反编译骨架（自动生成）：类名与 40 个方法名取自官方 FreakEngine.exe 的反射字符串，
@@ -13,10 +14,11 @@ class GridNoteObject extends FlxSpriteGroup {
     public var notes:Array<Dynamic>;
     public var f288:Bool = false;      // 77.56：官方 removeNote 命中后写 +0x288=1；77.66 改名（FlxSprite 已有 dirty，子类禁重定义）
     public var f218:Dynamic;           // 77.61：getHeadStepSpan 读 +0x218 的宿主对象（其 +0x25c 为 Int）
-    public var f268:Array<Dynamic>;    // +0x268 note 精灵池
-    public var f270:Array<Dynamic>;    // +0x270 sustain-body 精灵池
-    public var f278:Array<Dynamic>;    // +0x278 sustain-handle 精灵池
-    public var f280:Int = 0;           // +0x280 已分配数（ensurePoolCapacity 的循环变量）
+    public var f268:Array<FlxSprite>;  // +0x268 note 精灵池
+    public var f270:Array<FlxSprite>;  // +0x270 sustain-body 精灵池
+    public var f278:Array<FlxSprite>;  // +0x278 sustain-handle 精灵池
+    public var f280:Int = 0;           // +0x280 已分配数（ensurePoolCapacity 的循环变量，incl 0x280）
+    public var f284:Int = 0;           // +0x284 draw 的池上界（movslq 0x284）
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
@@ -88,7 +90,19 @@ class GridNoteObject extends FlxSpriteGroup {
         return m;
     }
 
-    override public function draw():Void {   // 官方 864 B；父类 FlxTypedSpriteGroup.draw:Void
+    override public function draw():Void {   // 官方 864 B / 行 89-97
+        var n:Int = f284;                    // 90（0x5a）movslq 0x284
+        if (n <= 0) return;                   // jle 到收尾
+        var i:Int = 0;
+        while (i < n) {                       // 循环头无行号槽（nopl 对齐）
+            var b:FlxSprite = f270[i];        // 92（0x5c）
+            if (b.visible) b.draw();          // 93（0x5d）cmpb $0,0xd(%rbx) + call *0x120
+            var h:FlxSprite = f278[i];        // 94（0x5e）
+            if (h.visible) h.draw();          // 95（0x5f）
+            var nt:FlxSprite = f268[i];       // 96（0x60）
+            if (nt.visible) nt.draw();        // 97（0x61）
+            i++;
+        }
     }
 
     public function ensurePoolCapacity(target:Int):Void {   // 官方 800 B / 行 451-460
@@ -96,9 +110,9 @@ class GridNoteObject extends FlxSpriteGroup {
             var b:Dynamic = makePooledSustainBodySprite();    // 451（0x1c3）0x140a79bd0，出参槽 0x40
             var h:Dynamic = makePooledSustainHandleSprite();  // 452（0x1c4）0x140a79fd0，0x50
             var n:Dynamic = makePooledNoteSprite();           // 453（0x1c5）0x140a792d0，0x58
-            f270.push(b);                                     // 454（0x1c6）push 到 +0x270
-            f278.push(h);                                     // 455（0x1c7）+0x278
-            f268.push(n);                                     // 456（0x1c8）+0x268
+            f270.push(cast b);                                // 454（0x1c6）push 到 +0x270
+            f278.push(cast h);                                // 455（0x1c7）+0x278
+            f268.push(cast n);                                // 456（0x1c8）+0x268
             add(cast b);                                      // 457（0x1c9）0x1402b8c60 FlxTypedSpriteGroup.add
             add(cast h);                                      // 458（0x1ca）
             add(cast n);                                      // 459（0x1cb）
