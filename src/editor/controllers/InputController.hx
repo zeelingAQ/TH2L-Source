@@ -1,5 +1,6 @@
 package editor.controllers;
 
+import editor.grid.GridNoteObject;
 import flixel.FlxG;
 import flixel.input.keyboard.FlxKey;
 
@@ -149,7 +150,7 @@ class InputController {
                 newLane: untyped o.lane
             });
         }
-        var g:Dynamic = untyped f70.grid;
+        var g:GridNoteObject = untyped f70.grid;
         for (rec in out)
             g.removeNoteAt(untyped rec.oldLane, untyped rec.oldStep);  // 413
         for (rec in out)
