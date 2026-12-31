@@ -152,7 +152,13 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function laneToAnim():Dynamic {
+    public function laneToAnim(lane:Int):String {   // 官方 720 B / 行 616-619
+        switch (lane % 4) {                         // 0x80000003 + jge 符号修正 = Int 取模 idiom
+            case 0: return "left";                  // 616（0x268）串 0x141833c78 长 4
+            case 1: return "down";                  // 617（0x269）0x141834d40 长 4
+            case 2: return "up";                    // 618（0x26a）0x141834d30 长 2
+            case 3: return "right";                 // 619（0x26b）0x141833c88 长 5
+        }
         return null;
     }
 
