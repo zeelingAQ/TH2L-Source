@@ -11,7 +11,7 @@ import flixel.group.FlxSpriteGroup;
 // 77.63：官方 new 内 call 0x1402b8380 = FlxTypedSpriteGroup.new ⇒ 本类继承 flixel.group.FlxSpriteGroup
 class GridNoteObject extends FlxSpriteGroup {
     public var notes:Array<Dynamic>;
-    public var dirty:Bool = false;     // 77.56：官方 removeNote 命中后写 +0x288=1
+    public var f288:Bool = false;      // 77.56：官方 removeNote 命中后写 +0x288=1；77.66 改名（FlxSprite 已有 dirty，子类禁重定义）
     public var f218:Dynamic;           // 77.61：getHeadStepSpan 读 +0x218 的宿主对象（其 +0x25c 为 Int）
     public var f268:Array<Dynamic>;    // +0x268 note 精灵池
     public var f270:Array<Dynamic>;    // +0x270 sustain-body 精灵池
@@ -42,7 +42,7 @@ class GridNoteObject extends FlxSpriteGroup {
         };
         var idx:Int = (_lowerBoundStep(st) : Int);           // 122（0x7a）
         notes.insert(idx, nn);                               // 123（0x7b）clamp → 0x141688580 → 扩容 → 存元素
-        dirty = true;                                        // 125
+        f288 = true;                                        // 125
         return nn;                                           // 127（0x7f）
     }
 
@@ -52,7 +52,7 @@ class GridNoteObject extends FlxSpriteGroup {
 
     public function clearNotes():Dynamic {                 // 官方 416 B / 行 109-110
         notes.resize(0);                                   // 109（0x6d）hxcpp resize 内联：GetElementSize×length → memset 0 → length=0
-        dirty = true;                                      // 110（0x6e）movb $1,0x288
+        f288 = true;                                      // 110（0x6e）movb $1,0x288
         return null;
     }
 
@@ -88,8 +88,7 @@ class GridNoteObject extends FlxSpriteGroup {
         return m;
     }
 
-    public function draw():Dynamic {
-        return null;
+    override public function draw():Void {   // 官方 864 B；父类 FlxTypedSpriteGroup.draw:Void
     }
 
     public function ensurePoolCapacity(target:Int):Void {   // 官方 800 B / 行 451-460
@@ -174,7 +173,7 @@ class GridNoteObject extends FlxSpriteGroup {
     }
 
     public function markDirty(?target:Dynamic):Dynamic {   // 官方 288 B
-        untyped target.dirty = true;                       // 直接写实参的 +0x288
+        untyped target.f288 = true;                       // 直接写实参的 +0x288
         return null;
     }
 
@@ -224,7 +223,7 @@ class GridNoteObject extends FlxSpriteGroup {
         }
         if (i >= notes.length) return false;               // 143（0x8f）
         notes.splice(i, 1);                                // 144（0x90）rcx=arr, rdx=null(丢返回值), r8=i, r9=1
-        dirty = true;                                      // 145  movb $1,0x288
+        f288 = true;                                      // 145  movb $1,0x288
         return true;                                       // 146（0x92）
     }
 
@@ -232,7 +231,7 @@ class GridNoteObject extends FlxSpriteGroup {
         var i:Int = findNoteIndex(lane, step);                 // 132（0x84）
         if (i < 0) return false;                               // 133（0x85）
         notes.splice(i, 1);                                    // 134（0x86）
-        dirty = true;                                          // 135
+        f288 = true;                                          // 135
         return true;                                           // 136（0x88）
     }
 
@@ -253,7 +252,7 @@ class GridNoteObject extends FlxSpriteGroup {
         if (Math.isNaN(s) || s < 0) s = 0;                          // 165（0xa5）0x14169f290 isNaN + comisd/seta
         if (Math.abs((n.sustainSteps : Float) - s) <= 0.0001) return;  // 166（0xa6）常量 0x1417ffff8=1e-4，comisd+jb
         n.sustainSteps = s;                                         // 167（0xa7）Dynamic __SetField 槽 0x78，Float 装箱 tag 2
-        owner.dirty = true;                                         // 168（0xa8）movb $1,0x288(%rsi)
+        owner.f288 = true;                                         // 168（0xa8）movb $1,0x288(%rsi)
     }
 
     public function toggleNoteAt(lane:Int, step:Float):Bool {   // 官方 384 B / 行 151-153
@@ -262,8 +261,7 @@ class GridNoteObject extends FlxSpriteGroup {
         return true;                                           // 153（0x99）
     }
 
-    public function update():Dynamic {
-        return null;
+    override public function update(elapsed:Float):Void {   // 官方 1,488 B；父类 FlxTypedSpriteGroup.update(elapsed):Void
     }
 
 }
