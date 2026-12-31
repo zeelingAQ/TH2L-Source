@@ -187,17 +187,18 @@ class GridNoteObject extends FlxSpriteGroup {
     }
 
     public function findNoteIndex(lane:Int, step:Float):Int {   // 官方 772 B / 189 条指令 / 行 435-444
-        // 官方头部：3 次动态取字段（0x68 槽）+ **3 次 __ToDouble(0x1400083a0)**
-        // ⇒ 每次取出来先转 double 再比；我方原来把 Dynamic 直接丢进动态比较，__ToDouble 是 0 次，字节 1,200(153%)
-        var i:Int = (_lowerBoundStep(step - 0.001) : Int);   // 435  常量 0x141854490 = 0.001
-        var hi:Float = step + 0.001;                         // 438（0x1b6）
-        while (i < notes.length) {                           // 439（0x1b7）
+        // 官方实测：3 次 `call [rax+0x68]`（动态取字段：step、lane、step）+ **3 次 `__ToDouble`(0x1400083a0)**
+        // ⇒ 源码里是**不带显式 cast** 的 Dynamic 直接参与 Float 运算，由编译器插 __ToDouble。
+        // 77.91：把 77.81 的显式 `(o.step : Float)` 拿掉（那版会走 `call [rax+0x40]` 动态算术，字节 +373）
+        var i:Int = _lowerBoundStep(step - 0.001);           // 435  常量 0x141854490 = 0.001
+        var hi:Float = step + 0.001;                          // 438（0x1b6）
+        while (i < notes.length) {                            // 439（0x1b7）
             var o:Dynamic = notes[i];
-            if ((o.step : Float) > hi) break;                 // 强制 __ToDouble
-            if ((o.lane : Int) == lane && Math.abs((o.step : Float) - step) <= 0.0001) return i;  // 440（0x1b8）
-            i++;                                             // 442（0x1ba）
+            if (o.step > hi) break;                           // 440（0x1b8）→ comisd（官方 0x140a773a2）
+            if (o.lane == lane && Math.abs(o.step - step) <= 0.0001) return i;   // 441
+            i++;                                              // 442（0x1ba）
         }
-        return -1;                                           // 444（0x1bc）
+        return -1;                                            // 444（0x1bc）
     }
 
     public function getDirectionOffset(m:Map<String,Int>, dir:String):Float {   // 官方 464 B / 行 0x271-0x272
