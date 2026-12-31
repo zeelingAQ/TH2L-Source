@@ -252,6 +252,15 @@ class InputController {
             var shiftDown = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st);   // 311
             f78.commitBoxSelect(f68, shiftDown);
         }
+        if (untyped FlxG.mouse._leftButton.current == -1) {   // 322 松手提交延音拖拽
+            f78.commitSustainDrag(f70, f80, f90);             // 324 grid / history / dirtyOwner
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x2e, st)     // 326 DELETE
+            || untyped FlxG.keys.checkStatusUnsafe(0x8, st)) {  // 328 BACKSPACE
+            if (f78.selected.length > 0) {   // 330
+                var arr:Array<Dynamic> = [];   // 331
+            }
+        }
     }
 
     public function _handleModes():Void {

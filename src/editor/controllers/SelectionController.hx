@@ -34,7 +34,8 @@ class SelectionController {
         return null;
     }
 
-    public function commitSustainDrag():Dynamic {
+    // 77.49：0x1412c5220 —— commitSustainDrag(grid, history, dirtyOwner)
+    public function commitSustainDrag(?grid:Dynamic, ?history:Dynamic, ?dirtyOwner:Dynamic):Dynamic {
         return null;
     }
 
