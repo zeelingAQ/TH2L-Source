@@ -77,7 +77,11 @@ class InputController {
             var ss = o.sustainSteps;                 // 440
             var st = o.step;                         // 440
             var ln = o.lane;                         // 440
-            out.push({ step: st + off, lane: ln, sustainSteps: ss }); // 441
+            var n:Dynamic = {};                      // 441 先造空 Anon
+            n.step = st + off;                       // 452 官方是二次循环里三次 __SetField
+            n.lane = ln;
+            n.sustainSteps = ss;
+            out.push(n);                             // 441 push
         }
         f88.copy(f78.selected);                      // 443 送进剪贴板
         return out;                                  // 452–454 待下一轮还原
