@@ -88,6 +88,7 @@ class InputController {
         }
         HistoryController.push(f80, out2);           // 453 交历史（真身 (editor, entry)）
         untyped { f90.dirty = true; }                // 454 置脏标
+        return out2;                                 // 收尾返回值
     }
 
     // 77.22: 官方 580 B（0x140fe27a0–0x140fe29e0）行号锚点 483/485/488
