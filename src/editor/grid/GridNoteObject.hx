@@ -17,22 +17,37 @@ class GridNoteObject extends FlxSpriteGroup {
     // 三池@0x268/0x270/0x278、f280(Int)@0x280、f284(Int)@0x284、f288(Bool)@0x288。
     // 旧顺序（notes,f288,f218,…）把 f288 排到了 0x238、f280 排到 0x260，与官方整段错位 —— 这是
     // markDirty 146% / getHeadStepSpan 136% 被判「只能用 untyped 按名访问」的真因。
-    public var f218:EditorGrid;        // +0x218 = EditorGrid（77.83 后改为类型化：官方在本类里对 grid 全是直偏移读，无字段名字符串）
-    public var notes:Array<Dynamic>;   // +0x220
-    public var f228:Dynamic;           // +0x228 占位（官方有 8 字节内容，身份未知）
-    public var f230:Float = 0;         // +0x230 **Float**（77.85：computeSustainBodyRect 里 movsd 读，与 src.width 相乘 = 体宽比例）
-    public var f238:Float = 0;         // +0x238 77.74 新登记（computeSustainHandleRect 里 max(2.0, this.f238)）
-    public var f240:Float = 0;         // +0x240 **Float**（77.85：computeSustainBodyRect 里作体高下界，comisd 比较）
-    public var f248:Dynamic;           // +0x248 占位
-    public var f250:Dynamic;           // +0x250 占位
-    public var f258:Dynamic;           // +0x258 占位
+    public var f218:EditorGrid;        // +0x218 = EditorGrid（ctor 第 1 个形参）
+    public var notes:Array<Dynamic>;   // +0x220（new 行 0x25 建数组）
+    public var f228:Float;             // +0x228 **Float = 1.0**（77.87 new 里 movabs 0x3ff0000000000000）
+    public var f230:Float;             // +0x230 **Float = 0.24**（0x3fceb851eb851eb8，体宽比例）
+    public var f238:Float;             // +0x238 **Float = 4.0**（0x4010000000000000，handle 高下界）
+    public var f240:Float;             // +0x240 **Float = 1.0**（体高下界）
+    public var f248:Int;               // +0x248 Int = 0（new 里 mov word [rdi+0x248],0）
+    public var f250:Map<String,Int>;   // +0x250 = defaultDirectionOffsetsX()（new 行 0x4c）
+    public var f258:Map<String,Int>;   // +0x258 = defaultDirectionOffsetsY()（new 行 0x4d）
     public var f260:Dynamic;           // +0x260 note atlas（loadNoteAtlas 落 +0x260）
-    public var f268:Array<FlxSprite>;  // +0x268 note 精灵池
-    public var f270:Array<FlxSprite>;  // +0x270 sustain-body 精灵池
-    public var f278:Array<FlxSprite>;  // +0x278 sustain-handle 精灵池
-    public var f280:Int = 0;           // +0x280 已分配数（ensurePoolCapacity 的循环变量，incl 0x280）
-    public var f284:Int = 0;           // +0x284 draw 的池上界（movslq 0x284）
-    public var f288:Bool = false;      // +0x288 置脏标志（77.56 命中后写 1；77.66 因 FlxSprite 已有 dirty 而改名）
+    public var f268:Array<FlxSprite>;  // +0x268 note 精灵池（new 行 0x32）
+    public var f270:Array<FlxSprite>;  // +0x270 sustain-body 精灵池（0x33）
+    public var f278:Array<FlxSprite>;  // +0x278 sustain-handle 精灵池（0x34）
+    public var f280:Int;               // +0x280 已分配数（ensurePoolCapacity 循环变量）
+    public var f284:Int;               // +0x284 draw 上界
+    public var f288:Bool;              // +0x288 置脏标志（new 里置 true）
+    // —— 以下 0x290–0x2e8 由 77.87 的 new 反读新增 ——
+    public var f290:Float;             // +0x290 **Float = NaN**（0x141f0a1b0）
+    public var f298:Float;             // +0x298 **Float = NaN**
+    public var f2a0:Float;             // +0x2a0 **Float = NaN**
+    public var f2a8:Float;             // +0x2a8 **Float = NaN**
+    public var f2b0:Int;               // +0x2b0 Int = -1
+    public var f2b4:Int;               // +0x2b4 Int = -1（与 0x2b8 一起被一条 qword -1 写）
+    public var f2b8:Int;               // +0x2b8 Int = -1
+    public var f2c0:Float;             // +0x2c0 **Float = NaN**
+    public var f2c8:Float;             // +0x2c8 **Float = NaN**
+    public var f2d0:Int;               // +0x2d0 Int = -1
+    public var f2d4:Bool;              // +0x2d4 Bool = false（movb 0）
+    public var f2d8:Dynamic;           // +0x2d8 三连构造之一（call 0x1408f95a0，身份未定，77.87）
+    public var f2e0:Dynamic;           // +0x2e0 同上
+    public var f2e8:Dynamic;           // +0x2e8 同上
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
     public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
@@ -249,8 +264,38 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function new() {
-        super();
+    public function new(grid:EditorGrid) {   // 官方 1,003 B / 行槽 0x45,0x44,0x34,0x33,0x32,0x25,0x4a,0x4c,0x4d,0x4e,0x4f
+        // 0x2d8/0x2e0/0x2e8 三个对象官方是 call 0x1408f95a0（1 参 / 4 参 / 4 参，都是可选 Float 箱）= 三个缓存的矩形，
+        // 但该函数身份未定（77.87），这里先不建，留 null —— 属已知缺口，非遗漏。
+        f2d4 = false;                                     // 0x44（movb [rdi+0x2d4],0）
+        f2d0 = -1;                                        // 0x44（mov dword [rdi+0x2d0],-1）
+        f2c8 = Math.NaN;                                  // 0x45（movsd ← 0x141f0a1b0 = NaN）
+        f2c0 = Math.NaN;
+        f2b4 = -1;                                        // 0x44（qword -1 覆盖 0x2b4/0x2b8）
+        f2b8 = -1;
+        f2b0 = -1;
+        f2a8 = Math.NaN;
+        f2a0 = Math.NaN;
+        f298 = Math.NaN;
+        f290 = Math.NaN;
+        f288 = true;                                      // movb [rdi+0x288],1
+        f280 = 0;                                         // qword 0 覆盖 0x280/0x284
+        f284 = 0;
+        f278 = [];                                        // 0x34（call 0x140012560 = Array create）
+        f270 = [];                                        // 0x33
+        f268 = [];                                        // 0x32
+        f248 = 0;                                         // mov word [rdi+0x248],0
+        f240 = 1.0;                                       // movabs 0x3ff0000000000000
+        f238 = 4.0;                                       // movabs 0x4010000000000000
+        f230 = 0.24;                                      // movabs 0x3fceb851eb851eb8
+        f228 = 1.0;                                       // qword ← rcx(1.0)
+        notes = [];                                       // 0x25
+        super();                                          // 0x4a（call 0x1402b8380，X/Y/maxSize 三参走空箱）
+        f218 = grid;                                      // mov [rdi+0x218],[rsi]
+        f250 = defaultDirectionOffsetsX();                // 0x4c（call 0x140a76340）
+        f258 = defaultDirectionOffsetsY();                // 0x4d（call 0x140a76630）
+        loadNoteAtlas();                                  // 0x4e（call 0x140a79140）
+        ensurePoolCapacity(128);                          // 0x4f（mov edx,0x80 + call 0x140a76c80）
     }
 
     public function normalizeStep(step:Float):Float {        // 官方 320 B / 行 429-430
