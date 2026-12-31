@@ -264,6 +264,7 @@ class InputController {
                     var stp:Float = (o.step : Float);
                     var ln:Int = (o.lane : Int);
                     var ss:Array<Dynamic> = (o.sustainSteps : Array<Dynamic>);
+                    arr.push({ step: stp, lane: ln, sustainSteps: ss });   // 333 匿名对象 + 数组追加
                 }
             }
         }
