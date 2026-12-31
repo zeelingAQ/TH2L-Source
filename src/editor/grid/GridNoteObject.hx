@@ -2,7 +2,7 @@ package editor.grid;
 
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
-import flixel.math.FlxRect;
+import openfl.geom.Rectangle;
 
 // 反编译骨架（自动生成）：类名与 40 个方法名取自官方 FreakEngine.exe 的反射字符串，
 // 方法体/参数/返回类型未知。本轮目标仅为「结构接线」：类进产物、方法进 StackFrame，
@@ -238,14 +238,15 @@ class GridNoteObject extends FlxSpriteGroup {
         return Math.abs((a : Float) - (b : Float)) <= 0.0001;   // 两次 __ToDouble + abs 掩码 0x1417fcd00 + eps 0x1417ffff8
     }
 
-    public function pointInRect(px:Float, py:Float, ?r:FlxRect):Bool {   // 官方 404 B / 行 413
-        // 77.79：矩形宿主 = flixel.math.FlxRect（x@+0x08、y@+0x10、width@+0x18、height@+0x20，由 FlxRect.new 四连写实锤）
+    public function pointInRect(px:Float, py:Float, ?r:Rectangle):Bool {   // 官方 404 B / 行 413
+        // 77.83：矩形宿主 = openfl.geom.Rectangle / lime.math.Rectangle（height@+0x08、width@+0x10、x@+0x18、y@+0x20）
+        //        由官方 pointInRect 本体直读实锤：x 比 [r+0x18] 与 [r+0x18]+[r+0x10]，y 比 [r+0x20] 与 [r+0x20]+[r+0x08]
         // 必须用类型化形参：照官方反汇编里没有 "x"/"y"/"width" 这类字段名字符串，说明是直偏移访问
         return px >= r.x && px <= r.x + r.width && py >= r.y && py <= r.y + r.height;   // 413（0x19d）
     }
 
-    public function rectVisible(?r:FlxRect, viewTop:Float, viewBottom:Float):Bool {   // 官方 413 B
-        // 矩形 = FlxRect：y@+0x10、height@+0x20
+    public function rectVisible(?r:Rectangle, viewTop:Float, viewBottom:Float):Bool {   // 官方 413 B
+        // 矩形 = Rectangle：y@+0x20、height@+0x08
         return (r.y + r.height) >= viewTop && viewBottom >= r.y;
     }
 
