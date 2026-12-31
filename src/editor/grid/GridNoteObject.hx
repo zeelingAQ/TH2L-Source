@@ -103,7 +103,12 @@ class GridNoteObject extends FlxSpriteGroup {
         var top:Float = src.y + src.height * 0.62;         // 0x229（553）：src.y(0x20) + src.height(0x08)×0.62（0x14194bbe0）
         var h:Float = Math.max(y, top) - Math.min(y, top);  // 553：comisd + 交换 ⇒ 取大减小 = 体高跨度
         if (this.f240 > h) return false;                   // 0x233（563）：体高下界（this+0x240）
-        var w:Float = Math.min(src.width, Math.max(2.0, this.f230 * src.width));   // 0x235（565）：this+0x230 × src.width（0x10），下界 2.0
+        // 77.95：官方宽 clamp 是**两条独立 if**（不是一条 Math.min/Math.max 链），第二条要**再读一次 src.width**
+        // —— 那次读走 hxcpp 槽解引用助手 `0x140005d00`（62 B 空检查）再取 `[rax+0x10]`，正是我方差的 85–152 B。
+        var maxW:Float = this.f230 * src.width;            // 0x234（564）：this+0x230 × src.width（0x10）
+        if (maxW < 2.0) maxW = 2.0;                        // 564：comisd，常量 0x1417fa488 = 2.0（宽下界）
+        var w:Float = maxW;                                // 0x235（565）
+        if (w > src.width) w = src.width;                  // 565：第二条 clamp，重读 src.width ⇒ 官方这里多一次空检查
         var rx:Float = src.x + (src.width - w) * 0.5;      // 0x237（567）：水平居中
         out.setTo(rx, Math.min(y, top), w, h);             // 0x238（568）：call 0x1408fd590
         return true;
