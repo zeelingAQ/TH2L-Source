@@ -77,7 +77,7 @@ class InputController {
         }
         f88.copy(f78.selected);                      // 443 送进剪贴板
         // 449: f78.<+0x10 Int> = 1 —— 选区状态字段（与 +0x18 数组不同槽）
-        untyped f78.count = 1;
+        f78.count = 1;
         var out2:Array<Dynamic> = [];                // 451 第二个容器
         for (j in 0...out.length) {                  // 452 第二遍：索引循环（官方是 r13d 索引 + cmp 0x10(%rsi)）
             var o2:Dynamic = out[j];
@@ -108,7 +108,61 @@ class InputController {
         return idx;
     }
 
+    // 77.30–77.36: 官方 5810 B —— 上下方向键整体位移选中音符，两遍式（先全删再全插）
+    //   386 门禁 CONTROL||SHIFT → 389 d=0/step=16.0/f08 → 391 UP:d=-step 392 DOWN:d=+step
+    //   393 d==0 return → 399/400 min 扫描(+inf 哨兵) → 402 if(min+d<0)d=-min; |d|<1e-4 return
+    //   405 out=[] 406 遍历选区读 .step → 409 记录{sustainSteps,oldStep,oldLane,newStep,newLane}
+    //   412/413 第一遍 removeNoteAt(lane,oldStep)  414/415 第二遍 addNoteAt(n,newLane,newStep)
+    //   416 push 历史 417 置脏 420 selected.resize(0) 421–424 findNoteAt 回填 426–429 收尾
     public function _handleArrowMove():Void {
+        var st = cast f08;
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)
+            || untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st))
+            return;                                                   // 386
+        var d:Float = 0.0;                                            // 389
+        var step:Float = 16.0 / f08;
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.UP, st))
+            d = -step;                                                // 391
+        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.DOWN, st))
+            d = step;                                                 // 392
+        if (d == 0)
+            return;                                                   // 393
+        if (d < 0) {
+            var minStep:Float = Math.POSITIVE_INFINITY;               // 399
+            for (o in f78.selected) {
+                var s:Float = untyped o.step;                         // 400
+                if (minStep > s) minStep = s;
+            }
+            if (minStep + d < 0)
+                d = -minStep;                                         // 402
+        }
+        if (Math.abs(d) < 0.0001)
+            return;
+        var out:Array<Dynamic> = [];                                  // 405
+        for (o in f78.selected) {                                     // 406
+            var os:Float = untyped o.step;
+            out.push({                                                // 409
+                sustainSteps: untyped o.sustainSteps,
+                oldStep: os,
+                oldLane: untyped o.lane,
+                newStep: os + d,
+                newLane: untyped o.lane
+            });
+        }
+        var g:Dynamic = untyped f70.grid;
+        for (rec in out)
+            g.removeNoteAt(untyped rec.oldLane, untyped rec.oldStep);  // 413
+        for (rec in out)
+            g.addNoteAt(rec, untyped rec.newLane, untyped rec.newStep, null); // 415
+        HistoryController.push(f80, out);                              // 416
+        untyped f90.dirty = true;                                      // 417
+        f78.selected.resize(0);                                        // 420
+        for (rec in out)
+            f78.selected.push(g.findNoteAt(rec, untyped rec.newLane, untyped rec.newStep)); // 421–424
+        if (f78.selected.length <= 0)
+            return;                                                    // 426
+        f78.cur = f78.selected[0];                                     // 428
+        f78.count = 1;                                                 // 429
     }
 
     public function _handleEdit(dt:Float):Void {

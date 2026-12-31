@@ -9,9 +9,10 @@ package editor.controllers;
 class SelectionController {
     // 布局占位：官方 f78.<sel> 读的是 SelectionController +0x18（元素 8 字节 Dynamic，长度在 +0x10）
     // ⇒ 该类在 +0x08/+0x10 还有两个字段，+0x18 是选区数组。
-    public var pad08:Dynamic;
-    public var pad10:Dynamic;
-    public var selected:Array<Dynamic>;
+    public var cur:Dynamic;      // +0x08 当前音符（428 行写 selected[0]）
+    public var count:Int;        // +0x10 选区状态位（449/429 行置 1）
+    public var pad14:Int;        // +0x14 占位，保证 selected 落在 +0x18
+    public var selected:Array<Dynamic>;  // +0x18 选区数组
 
     public function cancelSustainDrag():Dynamic {
         return null;
