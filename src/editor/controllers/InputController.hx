@@ -30,7 +30,7 @@ class InputController {
     var f60:Bool = false;  // +0x60 与 +0x61 合成 mov word 0
     var f61:Bool = false;
     var f68:Dynamic;       // +0x68 ← new 参数1
-    var f70:Dynamic;       // +0x70 ← 参数2
+    var f70:GridNoteObject; // +0x70 ← 参数2（77.41：官方 mov 0x70(%r13) 直取 + call 0x140a741b0 直调 ⇒ 强类型）
     var f78:SelectionController; // +0x78 ← 参数3（77.27：官方按 +0x18 直取选区数组 ⇒ 强类型类指针，非 Dynamic）
     var f80:Dynamic;       // +0x80 ← 参数4
     var f88:ClipboardController; // +0x88 ← 参数5（77.27：443 行是直接 call ClipboardController.copy ⇒ 强类型）
@@ -150,7 +150,7 @@ class InputController {
                 newLane: untyped o.lane
             });
         }
-        var g:GridNoteObject = untyped f70.grid;
+        var g:GridNoteObject = f70;   // 77.41：官方是字段直取，没有 .grid 按名链
         for (rec in out)
             g.removeNoteAt(untyped rec.oldLane, untyped rec.oldStep);  // 413
         for (rec in out)
