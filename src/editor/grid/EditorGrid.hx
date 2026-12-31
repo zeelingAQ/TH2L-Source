@@ -159,8 +159,9 @@ class EditorGrid {
         return null;
     }
 
-    public function screenToLane():Dynamic {
-        return null;
+    // 77.44：序言 cmpb $0,(%r8) + movzbl 0x1(%r8) ⇒ 第三参是 hxcpp 可选 Bool 引用 ⇒ (x:Float, ?snap:Bool):Int
+    public function screenToLane(x:Float, ?snap:Bool):Int {
+        return 0;
     }
 
     public function screenToStep():Dynamic {

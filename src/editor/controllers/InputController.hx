@@ -168,6 +168,23 @@ class InputController {
     }
 
     public function _handleEdit(dt:Float):Void {
+        // L3：_handleEdit 官方 9,436 B / 2,080 条；本段先落簇 A 的 209–215（命中→纵向换算→量化→screenToLane）
+        var mx = FlxG.mouse.x;   // 209
+        var my = FlxG.mouse.y;   // 210
+        var hit = mx >= f68.viewport.x   // 211
+            && mx < f68.viewport.x + f68.laneCount * f68.laneWidth
+            && my >= f68.viewport.y
+            && my < f68.viewport.y - f68.viewport.strumLineY;
+        var h = f68.zoomY * f68.basePixelsPerStep;   // 212
+        var raw = f68.scrollStep;
+        if (h > 0) raw = (my - (f68.viewport.y - f68.viewport.strumLineY)) / h + f68.scrollStep;
+        var step = 16.0 / (f08 : Float);   // 213
+        var q = Math.floor(raw / step + 0.5);
+        var s = q * step;
+        if (f0c) s = Math.max(0, s);
+        if (s < 0) s = 0;
+        var out = false;   // 215
+        var lane = f68.screenToLane(mx, out);
     }
 
     public function _handleModes():Void {
