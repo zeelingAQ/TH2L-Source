@@ -27,7 +27,7 @@ class ClipboardController {
 
     public function new() {}
 
-    public function paste():Dynamic {
+    public function paste(?step:Float, ?grid:Dynamic, ?history:Dynamic, ?dirtyOwner:Dynamic):Dynamic {
         return null;
     }
 

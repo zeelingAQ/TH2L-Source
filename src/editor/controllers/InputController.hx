@@ -275,6 +275,12 @@ class InputController {
                     if (untyped FlxG.keys.checkStatusUnsafe(0x43, st)) f88.copy(f78.selected);   // 344 'C'
                     if (untyped FlxG.keys.checkStatusUnsafe(0x58, st))                           // 346 'X'
                         f88.cut(f78.selected, f70, f80, f90);   // 四参：选区 / grid / 历史 / 置脏宿主
+                    if (untyped FlxG.keys.checkStatusUnsafe(0x56, st) && !out && f78.cur != null) {   // 350 'V'
+                        var stp2:Float = untyped f78.cur.step;   // 351
+                        var arr3:Array<Dynamic> = f88.paste(stp2, f70, f80, f90);   // 352 四参
+                        f78.selected.resize(0);   // 353
+                        for (k in 0...arr3.length) f78.selected.push(arr3[k]);   // 354 贴入后重新选中
+                    }
                 }
             }
         }
