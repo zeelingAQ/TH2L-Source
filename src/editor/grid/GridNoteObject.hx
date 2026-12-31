@@ -17,7 +17,7 @@ class GridNoteObject extends FlxSpriteGroup {
     // 三池@0x268/0x270/0x278、f280(Int)@0x280、f284(Int)@0x284、f288(Bool)@0x288。
     // 旧顺序（notes,f288,f218,…）把 f288 排到了 0x238、f280 排到 0x260，与官方整段错位 —— 这是
     // markDirty 146% / getHeadStepSpan 136% 被判「只能用 untyped 按名访问」的真因。
-    public var f218:Dynamic;           // +0x218 = EditorGrid
+    public var f218:EditorGrid;        // +0x218 = EditorGrid（77.83 后改为类型化：官方在本类里对 grid 全是直偏移读，无字段名字符串）
     public var notes:Array<Dynamic>;   // +0x220
     public var f228:Dynamic;           // +0x228 占位（官方有 8 字节内容，身份未知）
     public var f230:Dynamic;           // +0x230 占位
@@ -80,8 +80,23 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function computeSustainHandleRect():Dynamic {
-        return null;
+    public function computeSustainHandleRect(n:Dynamic, src:Rectangle, out:Rectangle):Bool {   // 官方 1,744 B / 行 574-585
+        var s:Float = n.sustainSteps;                      // 574（0x23e）Dynamic→Float 五分支
+        if (s < 0) return false;                           // 575（0x23f）
+        if (s <= 0.0001) return false;                     // 575（0x23f，0x1417ffff8）
+        var grid:EditorGrid = this.f218;                   // 577（0x241）
+        var end:Float = n.step + s;                        // 577（0x240，"step" 动态取后 __ToDouble + s）
+        var y:Float = (end - grid.scrollStep) * grid.basePixelsPerStep * grid.zoomY;   // 578-580（0x250/0x240/0x248）
+        y = y + grid.viewport.strumLineY;                  // 581（"strumLineY" 动态取 + __ToDouble）
+        y = y + grid.viewport.y;                           // 582（"y" 动态取，走 0x14031e5f0 Dynamic 加）
+        var w:Float = src.width;                           // 583（src+0x10）
+        var cw:Float = Math.min(w, Math.max(4.0, w * 0.58));   // 583（0.58=0x14194bbd8，下界 4.0=0x141800000）
+        var h:Float = src.height;                          // 584（src+0x08）
+        var ch:Float = Math.min(h, Math.max(2.0, this.f238));  // 584（下界 2.0=0x1417fa488）
+        var rx:Float = src.x + (w - cw) * 0.5;             // 584（src+0x18，0.5=0x1417fccf8）
+        var ry:Float = y - ch * 0.5;                       // 585
+        out.setTo(rx, ry, cw, ch);                         // 585（call 0x1408fd590 = Rectangle.setTo，77.83 定案）
+        return true;                                       // mov $1,%dil
     }
 
     public function defaultDirectionOffsetsX():Map<String,Int> {   // 官方 752 B / 行 0x278-0x27c
@@ -164,7 +179,7 @@ class GridNoteObject extends FlxSpriteGroup {
 
     public function getHeadStepSpan():Float {          // 官方 352 B
         // 16.0 / f218.0x25c（0x141800530 = 16.0；0x218 是宿主对象，其 +0x25c 是 Int）
-        return untyped 16.0 / f218.f25c;
+        return 16.0 / f218.snapDivision;
     }
 
     public function getNoteCount():Int {                   // 官方 320 B
