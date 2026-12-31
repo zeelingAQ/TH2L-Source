@@ -11,7 +11,7 @@ class GridNoteObject {
     public var dirty:Bool = false;     // 77.56：官方 removeNote 命中后写 +0x288=1
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
-    public function _lowerBoundStep():Dynamic {
+    public function _lowerBoundStep(?step:Float):Dynamic {
         return null;
     }
 
@@ -63,8 +63,14 @@ class GridNoteObject {
         return r;
     }
 
-    public function findNoteIndex(?lane:Int, ?step:Float):Dynamic {
-        return null;
+    public function findNoteIndex(lane:Int, step:Float):Int {   // 官方 784 B / 行 435-444
+        var i:Int = (_lowerBoundStep(step - 0.001) : Int);   // 435  常量 0x141854490 = 0.001
+        var hi:Float = step + 0.001;                         // 438（0x1b6）
+        while (i < notes.length && notes[i].step <= hi) {    // 439（0x1b7）Dynamic 取 "step" 字段
+            if (notes[i].lane == lane && Math.abs(notes[i].step - step) <= 0.0001) return i;  // 440（0x1b8）
+            i++;                                             // 442（0x1ba）
+        }
+        return -1;                                           // 444（0x1bc）
     }
 
     public function getDirectionOffset():Dynamic {
