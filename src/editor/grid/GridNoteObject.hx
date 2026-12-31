@@ -11,8 +11,15 @@ class GridNoteObject {
     public var dirty:Bool = false;     // 77.56：官方 removeNote 命中后写 +0x288=1
     // notes 见上：+0x220，Array（len 在 +0x10、元素基址在 +0x18）
 
-    public function _lowerBoundStep(?step:Float):Dynamic {
-        return null;
+    public function _lowerBoundStep(step:Float):Int {        // 官方 672 B / 行 389-396
+        var lo:Int = 0;                                  // 389（0x185）
+        var hi:Int = notes.length;                       // 390（读 +0x220 的 +0x10 长度）
+        while (lo < hi) {                                // 393（0x189）
+            var mid:Int = (lo + hi) >> 1;
+            if (notes[mid].step < step) lo = mid + 1;    // comisd + seta + cmove 双向选择
+            else hi = mid;
+        }
+        return lo;                                        // 396（0x18c）
     }
 
     public function addNoteAt(?o:Dynamic, ?lane:Int, ?step:Float, ?extra:Dynamic):Dynamic {
