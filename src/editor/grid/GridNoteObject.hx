@@ -30,7 +30,9 @@ class GridNoteObject {
         return null;
     }
 
-    public function clearNotes():Dynamic {
+    public function clearNotes():Dynamic {                 // 官方 416 B / 行 109-110
+        notes.resize(0);                                   // 109（0x6d）hxcpp resize 内联：GetElementSize×length → memset 0 → length=0
+        dirty = true;                                      // 110（0x6e）movb $1,0x288
         return null;
     }
 
@@ -88,8 +90,8 @@ class GridNoteObject {
         return null;
     }
 
-    public function getNoteCount():Dynamic {
-        return null;
+    public function getNoteCount():Int {                   // 官方 320 B
+        return notes.length;                               // 读 +0x220 的 +0x10
     }
 
     public function getNoteEndStep():Dynamic {
@@ -121,7 +123,8 @@ class GridNoteObject {
         return null;
     }
 
-    public function markDirty():Dynamic {
+    public function markDirty(?target:Dynamic):Dynamic {   // 官方 288 B
+        untyped target.dirty = true;                       // 直接写实参的 +0x288
         return null;
     }
 
@@ -136,12 +139,13 @@ class GridNoteObject {
         return step;                                       // 430（0x1ae）
     }
 
-    public function normalizeSustainSteps():Dynamic {
-        return null;
+    public function normalizeSustainSteps(v:Float):Float {   // 官方 320 B / 行 423-424
+        if (Math.isNaN(v) || v < 0) v = 0;                 // 423（0x1a7）
+        return v;                                          // 424（0x1a8）
     }
 
-    public function noteStepEqual():Dynamic {
-        return null;
+    public function noteStepEqual(a:Dynamic, b:Dynamic):Bool {   // 官方 384 B
+        return Math.abs((a : Float) - (b : Float)) <= 0.0001;   // 两次 __ToDouble + abs 掩码 0x1417fcd00 + eps 0x1417ffff8
     }
 
     public function pointInRect(px:Float, py:Float, ?r:Dynamic):Bool {   // 官方 416 B / 行 413
