@@ -68,8 +68,24 @@ class InputController {
         return null;
     }
 
+    // 77.22: 官方 580 B（0x140fe27a0–0x140fe29e0）行号锚点 483/485/488
+    //   best 初值 = +inf（.data 0x141f0a1c8 = 0x7ff0000000000000）；abs 掩码 0x1417fcd00 ⇒ Math.abs
+    //   483: n = fa0.length；485: while (i<n) { d = |fa0[i]-z|; if (d<best) { best=d; idx=i; } i++; }
+    //   注意：官方在段内做了两次比较（xmm6 新 best / xmm7 旧 best），源码就是一条 if
     public function _findNearestZoomIndex(z:Float):Int {
-        return 0;
+        var idx:Int = 0;
+        var best:Float = Math.POSITIVE_INFINITY;
+        var n:Int = fa0.length;
+        var i:Int = 0;
+        while (i < n) {
+            var d:Float = Math.abs((cast fa0[i]) - z);
+            if (d < best) {
+                best = d;
+                idx = i;
+            }
+            i++;
+        }
+        return idx;
     }
 
     public function _handleArrowMove():Void {
