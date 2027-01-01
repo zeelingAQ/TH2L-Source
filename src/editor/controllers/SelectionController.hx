@@ -52,9 +52,9 @@ class SelectionController {
     }
 
     // 77.49：0x1412c5220 —— commitSustainDrag(grid, history, dirtyOwner)
-    // 78.36：0x1412c5220（719 B）——(history:Dynamic, dirtyOwner:Dynamic)
+    // 78.36：0x1412c5220（719 B）——(grid:Dynamic, history:Dynamic, dirtyOwner:Dynamic)；grid 官方入口未用（已在 f70）
     // 顺序：造记录 → HistoryController.push → 置脏 → cancelSustainDrag（行 0xa7，无条件）
-    public function commitSustainDrag(history:Dynamic, target:Dynamic):Void {
+    public function commitSustainDrag(_grid:Dynamic, history:Dynamic, target:Dynamic):Void {
         if (f29 && f20 != null) {                       // 0xa1 两次空检查
             var n:Dynamic = f20;
             var rec = { lane: untyped n.lane, step: untyped n.step, from: f30, to: untyped n.sustainSteps };
