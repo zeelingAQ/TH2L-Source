@@ -397,6 +397,11 @@ class InputController {
     //   469: 扫 static snapPresets:Array<Int>（全局槽 0x141f791d0，元素 4 字节）与 f08 求最近下标，best=+inf
     //   474: idx = Std.int(Math.min(Math.max(0, idx+dir), len-1))（maxsd 先行，再与 len-1 comisd）
     //   475: f08 = snapPresets[idx]；476: f48 = 0.15（movabs 0x3fc3333333333333）
+    // 78.13: 官方 700 B（0x140fe9fb0–0x140fea27c）行 469/471/474(×4)/475/476
+    //   469: snapPresets 静态数组惰性初始化守卫（[rip] + test/jne）
+    //   471: |snapPresets[i] - f08| 走 cvtdq2pd + andps 绝对掩码，tracking 用 cmovbe
+    //   474: idx+dir → cvtdq2pd → maxsd(0) → 与装箱的 (len-1) 做 comisd/seta → Std.int
+    //   475: f08 = snapPresets[idx]（越界 jae）  476: f48 = 0.15（movabs 0x3fc3333333333333）
     public function _stepSnapPreset(dir:Int):Void {
         var idx:Int = 0;
         var best:Float = Math.POSITIVE_INFINITY;
@@ -410,9 +415,13 @@ class InputController {
             }
             i++;
         }
-        idx = Std.int(Math.min(Math.max(0, idx + dir), n - 1));
-        f08 = snapPresets[idx];
-        f48 = 0.15;
+        var lim:Dynamic = snapPresets.length - 1;                 // 474 官方把 len-1 装箱
+        untyped {
+            idx = Std.int(Math.max(0, idx + dir));                // 474 maxsd
+            if (idx > lim) idx = lim;                             // 474 comisd/seta
+        }
+        f08 = snapPresets[idx];                                   // 475
+        f48 = 0.15;                                               // 476
     }
 
     // 77.21: 官方 680 B（0x140fea2a0–0x140fea548）行号锚点 459/460/461/462
