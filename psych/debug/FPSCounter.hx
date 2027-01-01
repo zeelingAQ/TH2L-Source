@@ -101,18 +101,35 @@ class FPSCounter extends Sprite
 	// ⇒ boot 期一次性组装信息行（引擎名/版本/各指标标签），再挂到舞台
 	public function boot():Void
 	{
+		// 官方 18 次数组扩容 ⇒ 约 18 条信息拼装
 		var lines:Array<String> = [];
 		lines.push("Freak Engine Beta");
+		lines.push("");
 		lines.push("FPS: 0");
+		lines.push("Frame Time: 0 ms");
 		lines.push("Memory: 0 MB");
 		lines.push("Draws: 0");
 		lines.push("Objects: 0");
 		lines.push("State: -");
 		lines.push("Song: -");
 		lines.push("Time: 0");
+		lines.push("BPM: 0");
+		lines.push("Step: 0");
+		lines.push("");
+		lines.push("Keys: -");
+		lines.push("Lua: -");
+		lines.push("Version: -");
+		lines.push("Build: -");
+		lines.push("Engine: OpenFL");
 		for (i in 0...fields.length)
 		{
-			if (i < lines.length) fields[i].text = lines[i];
+			if (i >= lines.length) break;
+			var f = fields[i];
+			if (f == null) continue;
+			f.text = lines[i];
+			if (f.text == null) f.text = "";
+			f.textColor = (i == 0 ? 0xFFFFFF00 : 0xFFFFFFFF);
+			if (!f.visible) f.visible = true;
 		}
 		layoutFields();
 		if (parent == null && FlxG.game != null) FlxG.game.addChild(this);
