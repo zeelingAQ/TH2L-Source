@@ -1,0 +1,4 @@
+method	ours_ret	official	ratio	判
+needsRefresh	1249	1504	83.1%	达标（下界 1,203）
+update	1015	1488	68.2%	未达标：需 ≥1,190（差 175 B）
+loadNoteAtlas	253	400	63.2%	run60 早于 8e9cb6f，仍桩

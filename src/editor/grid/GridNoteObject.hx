@@ -329,7 +329,7 @@ class GridNoteObject extends FlxSpriteGroup {
         target.f288 = true;
     }
 
-    inline public function needsRefresh():Bool {   // 官方 1,504 B / 10 项快照比对
+    public function needsRefresh():Bool {   // 官方 1,504 B / 10 项快照比对
         if (this.f288) return true;                                        // 置脏
         if (this.f2d4 != this.f249) return true;
         if (Math.abs(this.f290 - this.f218.scrollStep) > 0.0001) return true;
@@ -478,8 +478,20 @@ class GridNoteObject extends FlxSpriteGroup {
         return true;                                           // 153（0x99）
     }
 
-    override public function update(elapsed:Float):Void {   // 官方 1,488 B / 13 项比对是 needsRefresh 的内联展开
-        if (needsRefresh()) refreshVisuals();               // 0x140a7eb68 → call refreshVisuals(0x140a7af70)；相等则直接帧收尾
+    override public function update(elapsed:Float):Void {   // 官方 1,488 B；与 needsRefresh(1,504) 只差 16 B ⇒ 官方这里是那 13 项的**独立副本**，不是调用
+        if (this.f288) { refreshVisuals(); return; }
+        if (this.f2d4 != this.f249) { refreshVisuals(); return; }
+        if (Math.abs(this.f290 - this.f218.scrollStep) > 0.0001) { refreshVisuals(); return; }
+        if (Math.abs(this.f298 - this.f218.zoomY) > 0.0001) { refreshVisuals(); return; }
+        if (Math.abs(this.f2c8 - this.f218.viewport.strumLineY) > 0.5) { refreshVisuals(); return; }
+        if (this.f2a0 != this.f218.viewport.x) { refreshVisuals(); return; }
+        if (this.f218.viewport.y == null) { refreshVisuals(); return; }
+        if (this.f2a8 != this.f218.viewport.y) { refreshVisuals(); return; }
+        if (this.f2b0 != this.f218.viewport.width) { refreshVisuals(); return; }
+        if (this.f2b4 != this.f218.viewport.height) { refreshVisuals(); return; }
+        if (this.f2b8 != this.f218.laneCount) { refreshVisuals(); return; }
+        if (Math.abs(this.f2c0 - this.f218.laneWidth) > 0.0001) { refreshVisuals(); return; }
+        if (this.f2d0 != this.f218.snapDivision) refreshVisuals();
     }
 
 }
