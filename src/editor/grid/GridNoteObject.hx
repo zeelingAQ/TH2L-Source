@@ -3,6 +3,7 @@ package editor.grid;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
 import openfl.geom.Rectangle;
+import backend.assets.AtlasLoader;
 
 // 反编译骨架（自动生成）：类名与 40 个方法名取自官方 FreakEngine.exe 的反射字符串，
 // 方法体/参数/返回类型未知。本轮目标仅为「结构接线」：类进产物、方法进 StackFrame，
@@ -267,8 +268,9 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function loadNoteAtlas():Dynamic {
-        return null;
+    public function loadNoteAtlas():Void {   // 官方 400 B / 行 466-468
+        this.f260 = AtlasLoader.getSparrowAtlas("editor-ui/notes", "embed", true);   // 466 静态调用：r9 是 boxed Bool（0x14169ae60 = Bool→Dynamic 装箱）
+        if (this.f260 == null) throw 'GridNoteObject: missing atlas "editor-ui/notes" in embed assets';  // 467/468 官方串 0x14194bae8(63 B)
     }
 
     public function makePooledNoteSprite():FlxSprite {

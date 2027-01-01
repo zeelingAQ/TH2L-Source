@@ -23,7 +23,7 @@ class AtlasLoader {
         return null;
     }
 
-    public function getSparrowAtlas():Dynamic {
+    public static function getSparrowAtlas(path:String, folder:String, ?useCache:Bool):Dynamic {  // 官方 0x140a53710：(out, path, folder, boxed Bool)；被 GridNoteObject.loadNoteAtlas 调用
         return null;
     }
 
