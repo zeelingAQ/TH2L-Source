@@ -154,23 +154,32 @@ class FPSCounter extends Sprite
 	public dynamic function __default_updateText():Void
 	{
 		if (fields.length < 4) return;
-		fields[0].text = 'FPS: ${currentFPS}';
-		fields[1].text = 'Memory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
-		fields[2].text = 'Draws: ${FlxG.drawFramerate}';
-		fields[3].text = 'Objects: ${FlxG.game != null ? "ok" : "-"}';
+		var frameMs = (currentFPS > 0 ? 1000.0 / currentFPS : 0.0);
+		var memTxt = flixel.util.FlxStringUtil.formatBytes(memoryMegas);
+		var t0 = 'FPS: ${currentFPS}';
+		var t1 = 'Frame: ${Std.int(frameMs)} ms';
+		var t2 = 'Memory: ${memTxt}';
+		var t3 = 'Draws: ${FlxG.drawFramerate}';
 		var col = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5) col = 0xFFFF0000;
+		else if (currentFPS < FlxG.drawFramerate * 0.9) col = 0xFFFFFF00;
+		var texts:Array<String> = [t0, t1, t2, t3];
+		var yOff = 0.0;
 		for (i in 0...fields.length)
 		{
 			var f = fields[i];
 			if (f == null) continue;
-			f.textColor = col;
-			if (!f.visible) f.visible = true;
+			f.text = (i < texts.length ? texts[i] : "-");
 			if (f.text == null || f.text == "") f.text = "-";
-			if (f.x != 0) f.x = 0;
-			var ty = 0.0;
-			for (j in 0...i) ty += fields[j].textHeight + 1;
-			if (f.y != ty) f.y = ty;
+			f.textColor = (i == 0 ? col : 0xFFFFFFFF);
+			if (!f.visible) f.visible = true;
+			var tw = f.textWidth;
+			var th = f.textHeight;
+			f.x = 0;
+			f.y = yOff;
+			if (tw < 1) f.width = 1 else f.width = tw;
+			if (th < 1) f.height = 1 else f.height = th;
+			yOff += th + 1;
 		}
 	}
 
