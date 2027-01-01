@@ -52,8 +52,16 @@ class SelectionController {
     }
 
     // 77.49：0x1412c5220 —— commitSustainDrag(grid, history, dirtyOwner)
-    public function commitSustainDrag(?grid:Dynamic, ?history:Dynamic, ?dirtyOwner:Dynamic):Dynamic {
-        return null;
+    // 78.36：0x1412c5220（719 B）——(history:Dynamic, dirtyOwner:Dynamic)
+    // 顺序：造记录 → HistoryController.push → 置脏 → cancelSustainDrag（行 0xa7，无条件）
+    public function commitSustainDrag(history:Dynamic, target:Dynamic):Void {
+        if (f29 && f20 != null) {                       // 0xa1 两次空检查
+            var n:Dynamic = f20;
+            var rec = { lane: untyped n.lane, step: untyped n.step, from: f30, to: untyped n.sustainSteps };
+            untyped history.push(rec);                  // HistoryController.push
+            untyped target.dirty = true;                // [arg2+0x10]=1
+        }
+        cancelSustainDrag();                            // 0xa7 无条件
     }
 
     // 78.30：官方 new（360 B，`0x1412c4480`）实体顺序 = 建数组→count→cur→f70=param1
