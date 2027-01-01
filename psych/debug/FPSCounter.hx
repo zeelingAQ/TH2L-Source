@@ -118,8 +118,8 @@ class FPSCounter extends Sprite
 		if (fields.length < 4) return;
 		fields[0].text = 'FPS: ${currentFPS}';
 		fields[1].text = 'Memory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
-		fields[2].text = 'Draws: ${(flixel.FlxG as Dynamic).drawFramerate}';
-		fields[3].text = 'Objects: ${(flixel.FlxG as Dynamic).game != null ? "ok" : "-"}';
+		fields[2].text = 'Draws: ${FlxG.drawFramerate}';
+		fields[3].text = 'Objects: ${FlxG.game != null ? "ok" : "-"}';
 		var col = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5) col = 0xFFFF0000;
 		for (i in 0...fields.length)
