@@ -1,0 +1,5 @@
+method	ours_ret	official	ratio	判
+loadNoteAtlas	382	400	95.5%	达标
+hitTestScreen	3818	4800	79.5%	差 22 B 进带（下界 3,840）；已改直取版待测
+needsRefresh	1249	1504	83.1%	同 run60
+update	1015	1488	68.2%	run61 早于 3f8b4da（独立副本版待测）
