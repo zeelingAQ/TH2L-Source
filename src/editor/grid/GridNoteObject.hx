@@ -380,8 +380,11 @@ class GridNoteObject extends FlxSpriteGroup {
         return true;                                           // 136（0x88）
     }
 
-    public function screenXInLane():Dynamic {
-        return null;
+    public function screenXInLane(x:Float, lane:Int):Bool {   // 官方 720 B / 行 404-405 / 签名此轮定死：(Float,Int)→Bool
+        var g:EditorGrid = this.f218;                          // 0x194（404）rbx = [rdi+0x218] 带两次空检查
+        var left:Float = g.viewport.x + lane * g.laneWidth;    // （404）"x" 动态取 → ToDouble + (double)lane*[grid+0x238]
+        if (x < left) return false;                            // 0x195（405）comisd x,left; jb → false
+        return x < left + g.laneWidth;                         // （405）left += [grid+0x238]; comisd left,x; seta
     }
 
     public function setLaneNoteColor(o:FlxSprite, lane:Int):Void {   // 官方 624 B / 行 590-596 / vtable 0x2c0=alpha 0x2c8=color
