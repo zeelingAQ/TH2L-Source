@@ -1,0 +1,4 @@
+method	ours_ret	official	ratio	note
+computeHeadRect	3032	3283	92.3%	达标：去 var g 缓存、每处直取 this.f218.* ⇒ 2384→3032（+648）
+setLaneNoteColor	603	624	96.6%	同 run58
+setLaneSustainColor	627	656	95.6%	同 run58
