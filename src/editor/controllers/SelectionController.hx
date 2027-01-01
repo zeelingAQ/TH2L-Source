@@ -112,8 +112,20 @@ class SelectionController {
         }
     }
 
-    public function updateSustainDrag():Dynamic {
-        return null;
+    // 78.34：0x1412c62b0（506 B）——(delta:Float, factor:Float, grid:GridNoteObject)
+    public function updateSustainDrag(delta:Float, factor:Float, target:editor.grid.GridNoteObject):Void {
+        if (!f28) return;                       // 0x8c 拖拽中
+        if (f20 == null) return;                // 0x20 目标音符
+        var ns = f30 + (delta - f38);           // 起点 + 位移
+        if (ns < 0) ns = 0;
+        if (!f29) {
+            if (Math.abs(ns - f30) < Math.max(0.05, factor * 0.2)) return;  // 0x99 阈值
+            f29 = true;
+        }
+        if (Math.abs(ns - f40) > 0.0001) {      // 0x9c 死区
+            f40 = ns;
+            target.setNoteSustainSteps(f20, target, ns);
+        }
     }
 
 }
