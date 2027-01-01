@@ -289,7 +289,7 @@ class GridNoteObject extends FlxSpriteGroup {
         target.f288 = true;
     }
 
-    public function needsRefresh():Bool {   // 官方 1,504 B / 10 项快照比对
+    inline public function needsRefresh():Bool {   // 官方 1,504 B / 10 项快照比对
         if (this.f288) return true;                                        // 置脏
         if (this.f2d4 != this.f249) return true;
         if (Math.abs(this.f290 - this.f218.scrollStep) > 0.0001) return true;
@@ -438,7 +438,8 @@ class GridNoteObject extends FlxSpriteGroup {
         return true;                                           // 153（0x99）
     }
 
-    override public function update(elapsed:Float):Void {   // 官方 1,488 B；父类 FlxTypedSpriteGroup.update(elapsed):Void
+    override public function update(elapsed:Float):Void {   // 官方 1,488 B / 13 项比对是 needsRefresh 的内联展开
+        if (needsRefresh()) refreshVisuals();               // 0x140a7eb68 → call refreshVisuals(0x140a7af70)；相等则直接帧收尾
     }
 
 }
