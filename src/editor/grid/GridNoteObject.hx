@@ -87,8 +87,31 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function computeHeadRect():Dynamic {
-        return null;
+    public function computeHeadRect(note:Dynamic, lane:Int, scale:Float, out:Rectangle):Rectangle {   // 官方 3,283 B / 827 条 / 行 518-544
+        var g:EditorGrid = this.f218;                      // 0x206（518）
+        var vx:Float = g.viewport.x;                       // 0x207（519）tag 2/3/5/4/0 → Float
+        var vw:Int = Std.int(g.viewport.width);            // 0x207（519）tag 3/4/5/0 → Int
+        var ln:Int = note.lane;                            // 0x208（520）
+        var lw:Float = g.laneWidth;                        // 0x209（521）[grid+0x238]
+        var y1:Float = g.viewport.y + g.viewport.strumLineY + (note.step - g.scrollStep) * g.basePixelsPerStep * g.zoomY;   // 0x20a（522）
+        var eps:Float = 16.0 / g.snapDivision;             // 0x20b（523）16.0 / [grid+0x25c]
+        var y2:Float = g.viewport.y + g.viewport.strumLineY + (note.step + eps - g.scrollStep) * g.basePixelsPerStep * g.zoomY;   // （524-526）
+        var yTop:Float = Math.min(y1, y2);
+        var yBot:Float = Math.max(y1, y2);
+        var mid:Int = Std.int(g.laneCount * 0.5);          // 0x20f（527）NaN/奇数 → -1
+        var isMid:Int = (ln == mid) ? 1 : 0;               // 0x210（528）
+        var x:Float = vx + ln * lw + (isMid + 1) + scale;
+        var w:Float = lw - (isMid + 1) - 2 * scale;
+        if (w < 1.0) w = 1.0;                              // 宽下界 1.0
+        var y:Float = yTop + 1.0 + scale;
+        var h:Float = yBot - (yTop + 1.0) - 2 * scale;
+        if (h < 1.0) h = 1.0;                              // 高下界 1.0
+        if (x < vx) x = vx;
+        var rmax:Float = vw + vx - w;
+        if (rmax < vx) rmax = vx;
+        if (x > rmax) x = rmax;
+        out.setTo(x, y, w, h);                             // 0x220（544）setTo 0x1408fd590
+        return out;
     }
 
     public function computeSustainBodyRect(n:Dynamic, src:Rectangle, out:Rectangle):Bool {   // 官方 1,902 B / 行 549-567
