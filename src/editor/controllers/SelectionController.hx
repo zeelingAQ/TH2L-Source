@@ -14,6 +14,14 @@ class SelectionController {
     public var pad14:Int;        // +0x14 占位，保证 selected 落在 +0x18
     public var selected:Array<Dynamic>;  // +0x18 选区数组
 
+    // 78.19：cancelSustainDrag 实证的拖拽态字段（官方在此法内清零）
+    public var f20:Dynamic; // +0x20 拖拽目标音符
+    public var f28:Bool;    // +0x28 拖拽中（与 f29 同一条 word 写入）
+    public var f29:Bool;    // +0x29 拖拽已改脏
+    public var f30:Dynamic; // +0x30 拖拽起点音符
+    public var f38:Dynamic; // +0x38 拖拽原始 step 快照
+    public var f40:Dynamic; // +0x40 拖拽历史条目
+
     // 77.47：簇 C 直写字段（官方 r12=sel 时就地访问）
     public var f48:Bool;    // +0x48 拖拽中
     public var f50:Float;   // +0x50
@@ -21,8 +29,12 @@ class SelectionController {
     public var f60:Float;   // +0x60 拖拽起点 step
     public var f68:Int;     // +0x68 拖拽起点 lane
 
-    public function cancelSustainDrag():Dynamic {
-        return null;
+    public function cancelSustainDrag():Void {
+        f28 = false; f29 = false;   // 171
+        f20 = null;
+        f30 = null;
+        f38 = null;
+        f40 = null;                 // 177
     }
 
     public function clearSelection():Void {
