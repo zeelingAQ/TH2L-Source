@@ -154,33 +154,34 @@ class FPSCounter extends Sprite
 	public dynamic function __default_updateText():Void
 	{
 		if (fields.length < 4) return;
-		var frameMs = (currentFPS > 0 ? 1000.0 / currentFPS : 0.0);
-		var memTxt = flixel.util.FlxStringUtil.formatBytes(memoryMegas);
-		var t0 = 'FPS: ${currentFPS}';
-		var t1 = 'Frame: ${Std.int(frameMs)} ms';
-		var t2 = 'Memory: ${memTxt}';
-		var t3 = 'Draws: ${FlxG.drawFramerate}';
+		var fpsTxt = Std.int(currentFPS) + " / " + FlxG.drawFramerate + " FPS";
+		var banner = "Freak Engine Beta";
+		var memTxt = "Mem: " + flixel.util.FlxStringUtil.formatBytes(memoryMegas);
+		var luaTxt = "Lua GC: N/A";
+		var memNow = cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
+		var luaBytes = cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
+		if (luaBytes > 0) luaTxt = "Lua GC: " + flixel.util.FlxStringUtil.formatBytes(luaBytes);
+		var freeTxt = flixel.util.FlxStringUtil.formatBytes(memNow);
+		var lines:Array<String> = [fpsTxt, banner, memTxt, luaTxt];
 		var col = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5) col = 0xFFFF0000;
 		else if (currentFPS < FlxG.drawFramerate * 0.9) col = 0xFFFFFF00;
-		var texts:Array<String> = [t0, t1, t2, t3];
-		var yOff = 0.0;
-		for (i in 0...fields.length)
+		var i = 0;
+		while (i < fields.length)
 		{
 			var f = fields[i];
-			if (f == null) continue;
-			f.text = (i < texts.length ? texts[i] : "-");
-			if (f.text == null || f.text == "") f.text = "-";
-			f.textColor = (i == 0 ? col : 0xFFFFFFFF);
-			if (!f.visible) f.visible = true;
-			var tw = f.textWidth;
-			var th = f.textHeight;
-			f.x = 0;
-			f.y = yOff;
-			if (tw < 1) f.width = 1 else f.width = tw;
-			if (th < 1) f.height = 1 else f.height = th;
-			yOff += th + 1;
+			if (f != null)
+			{
+				var v = (i < lines.length) ? lines[i] : freeTxt;
+				if (v == null || v == "") v = "N/A";
+				if (f.text != v) f.text = v;
+				if (i == 0) f.textColor = col else f.textColor = 0xFFFFFFFF;
+				var vis = f.visible;
+				if (!vis) f.visible = true;
+			}
+			i++;
 		}
+		layoutFields();
 	}
 
 	public dynamic function updateText():Void __default_updateText();
