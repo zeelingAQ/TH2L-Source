@@ -65,7 +65,11 @@ class SelectionController {
     public function selectAll():Void {
         selected.resize(0);                        // 69
         var arr = f70.notes;                       // +0x70 → +0x220
-        for (n in arr) selected.push(n);           // 70
+        var i = 0;                                 // 70
+        while (i < arr.length) {                   // 70（官方是索引循环 + 基址累加，不是 for-in 迭代器）
+            selected.push(arr[i]);
+            ++i;
+        }
         if (selected.length > 0) {                 // 72
             cur = selected[0];                     // 73
             count = 1;                             // 74
