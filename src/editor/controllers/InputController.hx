@@ -389,8 +389,13 @@ class InputController {
                 HistoryController.redo(f70);
             else
                 HistoryController.undo(f70);
-            untyped f90.dirty = true;
-            f78.clearSelection();
+            untyped f90.dirty = true;                                 // 372
+            f78.clearSelection();                                     // 373
+        }
+        else if (untyped FlxG.keys.justPressed.check(FlxKey.Y)) {     // 375 Y 也走 redo
+            HistoryController.redo(f70);                              // 377
+            untyped f90.dirty = true;                                 // 378
+            f78.clearSelection();                                     // 379
         }
     }
 
