@@ -235,7 +235,7 @@ class InputController {
                         }
                     }
                 }
-            } else if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st)) {
+            } else if (untyped FlxG.keys.pressed.check(FlxKey.SHIFT)) {
                 f78.toggleInMultiSelection(note);   // 249
             } else {
                 f78.selectNote(note, (note.part : Int));   // 253
@@ -254,14 +254,14 @@ class InputController {
             }
         }
         if (untyped FlxG.mouse._leftButton.current == -1 && f78.f48) {   // 309 松手
-            var shiftDown = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st);   // 311
+            var shiftDown = untyped FlxG.keys.pressed.check(FlxKey.SHIFT);   // 311
             f78.commitBoxSelect(f68, shiftDown);
         }
         if (untyped FlxG.mouse._leftButton.current == -1) {   // 322 松手提交延音拖拽
             f78.commitSustainDrag(f70, f80, f90);             // 324 grid / history / dirtyOwner
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x2e, st)     // 326 DELETE
-            || untyped FlxG.keys.checkStatusUnsafe(0x8, st)) {  // 328 BACKSPACE
+        if (untyped FlxG.keys.justPressed.check(0x2e)     // 326 DELETE
+            || untyped FlxG.keys.justPressed.check(0x8)) {  // 328 BACKSPACE
             if (f78.selected.length > 0) {   // 330
                 var arr:Array<Dynamic> = [];   // 331
                 for (i in 0...f78.selected.length) {   // 332
@@ -275,12 +275,12 @@ class InputController {
                 f80.push(arr);   // 335 整批入历史（官方 0x1403e3680 建条目，属构造族，暂以数组占位）
                 untyped { f90.dirty = true; }   // 336
                 f78.clearSelection();   // 337
-                if (untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 338 CONTROL
-                    if (untyped FlxG.keys.checkStatusUnsafe(0x41, st)) f78.selectAll();          // 342 'A'
-                    if (untyped FlxG.keys.checkStatusUnsafe(0x43, st)) f88.copy(f78.selected);   // 344 'C'
-                    if (untyped FlxG.keys.checkStatusUnsafe(0x58, st))                           // 346 'X'
+                if (untyped FlxG.keys.pressed.check(0x11)) {   // 338 CONTROL
+                    if (untyped FlxG.keys.justPressed.check(0x41)) f78.selectAll();          // 342 'A'
+                    if (untyped FlxG.keys.justPressed.check(0x43)) f88.copy(f78.selected);   // 344 'C'
+                    if (untyped FlxG.keys.justPressed.check(0x58))                           // 346 'X'
                         f88.cut(f78.selected, f70, f80, f90);   // 四参：选区 / grid / 历史 / 置脏宿主
-                    if (untyped FlxG.keys.checkStatusUnsafe(0x56, st) && !out && f78.cur != null) {   // 350 'V'
+                    if (untyped FlxG.keys.justPressed.check(0x56) && !out && f78.cur != null) {   // 350 'V'
                         var stp2:Float = untyped f78.cur.step;   // 351
                         var arr3:Array<Dynamic> = f88.paste(stp2, f70, f80, f90);   // 352 四参
                         f78.selected.resize(0);   // 353
@@ -290,7 +290,7 @@ class InputController {
                             f78.count = 1;              // 357
                         }
                     }
-                    if (untyped FlxG.keys.checkStatusUnsafe(0x44, st)) _duplicate();   // 359 'D'
+                    if (untyped FlxG.keys.justPressed.check(0x44)) _duplicate();   // 359 'D'
                 }
             }
         }
