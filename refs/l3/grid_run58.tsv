@@ -1,0 +1,8 @@
+method	ours_ret	official	ratio	note
+setLaneNoteColor	603	624	96.6%	OK 四色+alpha
+setLaneSustainColor	627	656	95.6%	OK maxsd/comisd 夹 0..1
+normalizeSustainSteps	312	320	97.5%	OK（首次量到，前几轮该行落在另一个 chunk）
+computeHeadRect	2384	3283	72.6%	e44fb71 仍是 37d9a8e 初版；改写版在 53067067803
+needsRefresh	253	1504	16.8%	run58 早于 063501f，仍桩
+screenXInLane	253	720	35%	run58 早于 7d9d5bc，仍桩
+update	238	1488	16%	run58 早于 57df756，仍桩
