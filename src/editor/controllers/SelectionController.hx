@@ -95,8 +95,11 @@ class SelectionController {
         return null;
     }
 
-    public function startSustainDrag(?x:Dynamic, ?step:Float):Dynamic {
-        return null;
+    // 78.35：0x1412c5cf0（731 B）——(note:Dynamic, pos:Float)
+    public function startSustainDrag(note:Dynamic, pos:Float):Void {
+        f30 = untyped note.sustainSteps;   // 0x86 起点 step（Dynamic 字段读，官方不缓存）
+        f38 = pos;                         // 鼠标基准
+        f40 = untyped note.sustainSteps;   // 0x87 再读一次
     }
 
     public function toggleInMultiSelection(x:Dynamic):Void {
