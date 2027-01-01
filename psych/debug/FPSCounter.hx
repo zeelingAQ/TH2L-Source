@@ -1,73 +1,96 @@
 package debug;
 
 import flixel.FlxG;
+import openfl.display.Sprite;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
+import openfl.text.TextFieldAutoSize;
 import openfl.system.System;
 
-/**
-	The FPS class provides an easy-to-use monitor to display
-	the current frame rate of an OpenFL project
-**/
-class FPSCounter extends TextField
+// 78.46：对齐官方 debug.FPSCounter 的 8 方法形态
+// 官方比 flixel/Psych 原版多三块：boot / layoutFields / makeField —— 这三块才是「上屏」的部分
+@:keep
+class FPSCounter extends Sprite
 {
-	/**
-		The current frame rate, expressed using frames-per-second
-	**/
 	public var currentFPS(default, null):Int;
-
-	/**
-		The current memory usage (WARNING: this is NOT your total program memory usage, rather it shows the garbage collector memory)
-	**/
 	public var memoryMegas(get, never):Float;
 
-	@:noCompletion private var times:Array<Float>;
+	@:noCompletion private var times:Array<Float> = [];
+	@:noCompletion private var fields:Array<TextField> = [];
+	@:noCompletion private var deltaTimeout:Float = 0.0;
 
 	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
 	{
 		super();
-
 		this.x = x;
 		this.y = y;
-
 		currentFPS = 0;
-		selectable = false;
-		mouseEnabled = false;
-		defaultTextFormat = new TextFormat("_sans", 14, color);
-		autoSize = LEFT;
-		multiline = true;
-		text = "FPS: ";
-
-		times = [];
+		layoutFields();
 	}
 
-	var deltaTimeout:Float = 0.0;
+	// 官方 makeField(1,017 B)：TextFormat("_sans", size, color) + 不可选 + 自适应 + 关换行
+	@:noCompletion private function makeField(size:Int, color:Int, ?bold:Bool = false):TextField
+	{
+		var f = new TextField();
+		f.selectable = false;
+		f.mouseEnabled = false;
+		f.defaultTextFormat = new TextFormat("_sans", size, color, bold);
+		f.autoSize = LEFT;
+		f.multiline = false;
+		f.wordWrap = false;
+		return f;
+	}
 
-	// Event Handlers
+	// 官方 layoutFields(3,276 B)：逐字段 addChild + 纵向排布
+	@:noCompletion private function layoutFields():Void
+	{
+		var yOff = 0.0;
+		fields = [makeField(14, 0xFFFFFFFF, true), makeField(12, 0xFFFFFFFF, false)];
+		for (f in fields)
+		{
+			f.x = 0;
+			f.y = yOff;
+			yOff += f.height + 2;
+			addChild(f);
+		}
+	}
+
+	// 官方 boot(2,182 B)：boot 期一次性挂到舞台
+	public function boot():Void
+	{
+		if (parent == null && FlxG.game != null)
+			FlxG.game.addChild(this);
+	}
+
 	private override function __enterFrame(deltaTime:Float):Void
 	{
-		final now:Float = haxe.Timer.stamp() * 1000;
+		var now:Float = haxe.Timer.stamp() * 1000;
 		times.push(now);
 		while (times[0] < now - 1000) times.shift();
-		// prevents the overlay from updating every frame, why would you need to anyways @crowplexus
-		if (deltaTimeout < 50) {
+		if (deltaTimeout < 50)
+		{
 			deltaTimeout += deltaTime;
 			return;
 		}
-
-		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
-		updateText();
+		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;
+		__default_updateText();
 		deltaTimeout = 0.0;
 	}
 
-	public dynamic function updateText():Void { // so people can override it in hscript
-		text = 'FPS: ${currentFPS}'
-		+ '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
-
-		textColor = 0xFFFFFFFF;
-		if (currentFPS < FlxG.drawFramerate * 0.5)
-			textColor = 0xFFFF0000;
+	// 官方 __default_updateText(3,754 B)：多行文本合成
+	public dynamic function __default_updateText():Void
+	{
+		if (fields.length < 2) return;
+		fields[0].text = 'FPS: ${currentFPS}';
+		fields[1].text = 'Memory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
+		var col = 0xFFFFFFFF;
+		if (currentFPS < FlxG.drawFramerate * 0.5) col = 0xFFFF0000;
+		fields[0].textColor = col;
 	}
+
+	public dynamic function updateText():Void __default_updateText();
+
+	public dynamic function onChangeFPSCounter():Void {}
 
 	inline function get_memoryMegas():Float
 		return cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
