@@ -88,17 +88,16 @@ class GridNoteObject extends FlxSpriteGroup {
     }
 
     public function computeHeadRect(note:Dynamic, lane:Int, scale:Float, out:Rectangle):Rectangle {   // 官方 3,283 B / 827 条 / 行 518-544
-        var g:EditorGrid = this.f218;                      // 0x206（518）
-        var vx:Float = g.viewport.x;                       // 0x207（519）tag 2/3/5/4/0 → Float
-        var vw:Int = Std.int(g.viewport.width);            // 0x207（519）tag 3/4/5/0 → Int
+        var vx:Float = this.f218.viewport.x;               // 0x206（518）HXCPP_CHECK_POINTER(this.f218)
+        var vw:Int = Std.int(this.f218.viewport.width);    // 0x207（519）tag 3/4/5/0 → Int
         var ln:Int = note.lane;                            // 0x208（520）
-        var lw:Float = g.laneWidth;                        // 0x209（521）[grid+0x238]
-        var y1:Float = g.viewport.y + g.viewport.strumLineY + (note.step - g.scrollStep) * g.basePixelsPerStep * g.zoomY;   // 0x20a（522）
-        var eps:Float = 16.0 / g.snapDivision;             // 0x20b（523）16.0 / [grid+0x25c]
-        var y2:Float = g.viewport.y + g.viewport.strumLineY + (note.step + eps - g.scrollStep) * g.basePixelsPerStep * g.zoomY;   // （524-526）
+        var lw:Float = this.f218.laneWidth;                // 0x209（521）[grid+0x238]
+        var y1:Float = this.f218.viewport.y + this.f218.viewport.strumLineY + (note.step - this.f218.scrollStep) * this.f218.basePixelsPerStep * this.f218.zoomY;   // 0x20a（522）
+        var eps:Float = 16.0 / this.f218.snapDivision;     // 0x20b（523）16.0 / [grid+0x25c]
+        var y2:Float = this.f218.viewport.y + this.f218.viewport.strumLineY + (note.step + eps - this.f218.scrollStep) * this.f218.basePixelsPerStep * this.f218.zoomY;   // （524-526）
         var yTop:Float = Math.min(y1, y2);
         var yBot:Float = Math.max(y1, y2);
-        var mid:Int = Std.int(g.laneCount * 0.5);          // 0x20f（527）NaN/奇数 → -1
+        var mid:Int = Std.int(this.f218.laneCount * 0.5);  // 0x20f（527）NaN/奇数 → -1
         var isMid:Int = (ln == mid) ? 1 : 0;               // 0x210（528）
         var x:Float = vx + ln * lw + (isMid + 1) + scale;
         var w:Float = lw - (isMid + 1) - 2 * scale;
