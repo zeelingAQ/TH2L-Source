@@ -80,6 +80,19 @@ class FPSCounter extends Sprite
 			yOff += hs[i] + 1;
 			if (f.parent == null) addChild(f);
 		}
+		// 官方在排布里对字段做 Dynamic 成员访问（0x1416c1af0 装箱 54 次）
+		var dyn:Array<Dynamic> = [];
+		for (f in fields) dyn.push(f);
+		for (d in dyn)
+		{
+			var t:TextField = untyped d;
+			if (t == null) continue;
+			var tw = t.textWidth;
+			var th = t.textHeight;
+			t.width = (tw > 0 ? tw : 1);
+			t.height = (th > 0 ? th : 1);
+			if (!t.visible) t.visible = true;
+		}
 		this.width = maxW + 8;
 		this.height = yOff;
 	}
