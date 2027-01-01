@@ -253,9 +253,47 @@ class GridNoteObject extends FlxSpriteGroup {
         return st + ss;                                   // 174（0xae）addsd
     }
 
-    // 77.45：0x140a77bb0 —— (x:Float, y:Float, ?out:Dynamic) 三参（rdx=out 指针，xmm2/xmm3 两 Float）
+    // 官方 4,800 B / 22 槽 / 行 178-214。返回 anon {note, index, part}：part 1=head 2=body 3=handle
     public function hitTestScreen(x:Float, y:Float, ?out:Dynamic):Dynamic {
-        return null;
+        var grid:EditorGrid = this.f218;                                      // 179
+        var pps:Float = grid.zoomY * grid.basePixelsPerStep;                  // 179 每步像素高
+        if (pps <= 0) { out = null; return null; }                            // 180 退化防线：out=null 并返回
+        var vp:Dynamic = grid.viewport;                                       // 181
+        var vTop:Float = vp.y;                                                // 182 视口顶
+        var vBot:Float = vTop + vp.height;                                    // 183 视口底
+        var s0:Float = pps > 0 ? grid.scrollStep + (vTop - (vp.y + vp.strumLineY)) / pps : grid.scrollStep;   // 184
+        var s1:Float = pps > 0 ? grid.scrollStep + (vBot - (vp.y + vp.strumLineY)) / pps : grid.scrollStep;   // 185
+        var sLo:Float = (s0 < s1 ? s0 : s1) - 16.0;                           // 186 步窗下界（Min 内联形态）
+        var sHi:Float = (s0 > s1 ? s0 : s1) + 16.0;                           // 187 步窗上界
+        var i:Int = _lowerBoundStep(sLo);                                     // 189
+        var notes:Array<Dynamic> = this.notes;                                // 191
+        var best:Dynamic = null;                                              // 191
+        while (i < notes.length) {                                            // 191
+            var idx:Int = i;                                                  // 191 官方 r12d = 本趟下标（先于 i++）
+            var n:Dynamic = notes[idx];                                       // 196
+            if (n.step > sHi) break;                                          // 197 越过步窗上界即出循环
+            i++;                                                              // 198
+            if (n.lane >= 0 && n.lane < grid.laneCount) {                     // 200 轨道越界剔除
+                var left:Float = vp.x + n.lane * grid.laneWidth;              // 201 与 screenXInLane 同式
+                if (x >= left && x < left + grid.laneWidth) {                 // 201 横向命中
+                    computeHeadRect(n, n.lane, this.f228, this.f2d8);          // 203 头矩形 → f2d8
+                    var hasBody:Bool = computeSustainBodyRect(n, this.f2d8, this.f2e0);        // 204 体矩形 → f2e0
+                    if (this.f248 && computeSustainHandleRect(n, this.f2d8, this.f2e8)) {      // 205 有手柄才测 f2e8
+                        if (x >= this.f2e8.x && x < this.f2e8.x + this.f2e8.width && y >= this.f2e8.y && y < this.f2e8.y + this.f2e8.height) {   // 207
+                            best = { note: n, index: idx, part: 3 };           // 208 手柄
+                        }
+                    } else if (x >= this.f2d8.x && x < this.f2d8.x + this.f2d8.width && y >= this.f2d8.y && y < this.f2d8.y + this.f2d8.height) { // 209
+                        best = { note: n, index: idx, part: 1 };               // 210 头
+                    } else if (hasBody) {                                      // 211
+                        if (x >= this.f2e0.x && x < this.f2e0.x + this.f2e0.width && y >= this.f2e0.y && y < this.f2e0.y + this.f2e0.height) {   // 211
+                            best = { note: n, index: idx, part: 2 };           // 212 体
+                        }
+                    }
+                }
+            }
+        }
+        out = best;                                                            // 214 出参回写（官方 [r12]=rsi）
+        return best;                                                           // 214
     }
 
     public function laneToAnim(lane:Int):String {   // 官方 720 B / 行 616-619
