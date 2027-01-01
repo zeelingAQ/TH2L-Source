@@ -297,52 +297,54 @@ class InputController {
     }
 
     public function _handleModes():Void {
-        // 77.51：官方 9,056 B / 30 条语句 / 行锚点槽 0x30(rsp)。本批落 175–184。
-        var st = cast f08;
-        if (untyped FlxG.keys.checkStatusUnsafe(0x58, st)) { f38 = (f38 + 1) % 2; f48 = 0.2; }   // 175 'X'
-        if (untyped FlxG.keys.checkStatusUnsafe(0x70, st)) { f40 = (f40 + 1) % 3; f48 = 0.2; }   // 176 'p'
-        if (untyped FlxG.keys.checkStatusUnsafe(0x48, st)) { f3c = (f3c + 1) % 3; f48 = 0.2; }   // 177 'H'
-        if (untyped FlxG.keys.checkStatusUnsafe(0x43, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st))   // 178 'C' 且非 CONTROL
+        // 77.51：官方 9,056 B / 30 条语句 / 行锚点槽 0x30(rsp)
+        // 78.15：keys 访问形态勘定——官方是 FlxG.keys.<list>.check(k)（FlxBaseKeyList.check 是 inline private，
+        //   内联后 = keyManager.checkStatusUnsafe(k, list.status)）；list 取 +0x18=pressed / +0x20=justPressed，
+        //   实测 19 处 justPressed + 9 处 pressed（CONTROL/SHIFT 恒 pressed，字母/方向/功能键恒 justPressed）
+        if (untyped FlxG.keys.justPressed.check(0x58)) { f38 = (f38 + 1) % 2; f48 = 0.2; }   // 175 'X'
+        if (untyped FlxG.keys.justPressed.check(0x70)) { f40 = (f40 + 1) % 3; f48 = 0.2; }   // 176 'p'
+        if (untyped FlxG.keys.justPressed.check(0x48)) { f3c = (f3c + 1) % 3; f48 = 0.2; }   // 177 'H'
+        if (untyped FlxG.keys.justPressed.check(0x43) && !untyped FlxG.keys.pressed.check(0x11))   // 178 'C' 且非 CONTROL
             f0c = !f0c;
-        if (untyped FlxG.keys.checkStatusUnsafe(0x42, st)) { f60 = !f60; f50 = 0.2; }             // 179 'B'
-        if (untyped FlxG.keys.checkStatusUnsafe(0x47, st)) { f61 = !f61; f58 = 0.2; }             // 180 'G'
-        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.LEFT, st)) _stepSnapPreset(-1);            // 183
-        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.RIGHT, st)) _stepSnapPreset(1);            // 184
-        if (untyped FlxG.keys.checkStatusUnsafe(0x20, st)) f98.togglePlayback();                  // 187 SPACE
-        if (untyped FlxG.keys.checkStatusUnsafe(0x4d, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 188 'M'
+        if (untyped FlxG.keys.justPressed.check(0x42)) { f60 = !f60; f50 = 0.2; }             // 179 'B'
+        if (untyped FlxG.keys.justPressed.check(0x47)) { f61 = !f61; f58 = 0.2; }             // 180 'G'
+        if (untyped FlxG.keys.justPressed.check(FlxKey.LEFT)) _stepSnapPreset(-1);            // 183
+        if (untyped FlxG.keys.justPressed.check(FlxKey.RIGHT)) _stepSnapPreset(1);            // 184
+        if (untyped FlxG.keys.justPressed.check(0x20)) f98.togglePlayback();                  // 187 SPACE
+        if (untyped FlxG.keys.justPressed.check(0x4d) && !untyped FlxG.keys.pressed.check(0x11)) {   // 188 'M'
             f98.f4b = !f98.f4b;
             f48 = 0.15;
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x4e, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 189 'N'
+        if (untyped FlxG.keys.justPressed.check(0x4e) && !untyped FlxG.keys.pressed.check(0x11)) {   // 189 'N'
             f98.f58 = !f98.f58;
             f48 = 0.15;
         }
-        var ctrl:Bool = untyped FlxG.keys.checkStatusUnsafe(0x11, st);   // 192 门：CONTROL
-        if (ctrl && untyped FlxG.keys.checkStatusUnsafe(0x10, st)) {     // 192 门：SHIFT
-            if (untyped FlxG.keys.checkStatusUnsafe(0x26, st)) f98.setPlaybackRate(f98.f20 + 0.25);   // 194 UP
-            if (untyped FlxG.keys.checkStatusUnsafe(0x28, st)) f98.setPlaybackRate(f98.f20 - 0.25);   // 195 DOWN
+        var ctrl:Bool = untyped FlxG.keys.pressed.check(0x11);   // 192 门：CONTROL
+        if (ctrl && untyped FlxG.keys.pressed.check(0x10)) {     // 192 门：SHIFT
+            if (untyped FlxG.keys.justPressed.check(0x26)) f98.setPlaybackRate(f98.f20 + 0.25);   // 194 UP
+            if (untyped FlxG.keys.justPressed.check(0x28)) f98.setPlaybackRate(f98.f20 - 0.25);   // 195 DOWN
         }
         // 190 / 199–204：六槽是 **Dynamic 函数值**（0x141693810 实证 = hx::Object 的「1 实参 → 包成
         //   1 元数组转调 __Run(Array)」默认适配器），`rcx=[r14+槽]; rax=[rcx]; rdx=&实参槽; call [rax+0xf0]`
         //   ⇒ Haxe 写法就是「字段当函数调」，空检查由 hxcpp 自动插入
-        if (untyped FlxG.keys.checkStatusUnsafe(0x56, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 190 'V'
+        if (untyped FlxG.keys.justPressed.check(0x56) && !untyped FlxG.keys.pressed.check(0x11)) {   // 190 'V'
             if (fe0 != null) fe0(null);                                            // +0xe0
             f48 = 0.15;
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x11, st) && untyped FlxG.keys.checkStatusUnsafe(0x4f, st)) {    // 199 CTRL+O
+        if (untyped FlxG.keys.pressed.check(0x11) && untyped FlxG.keys.justPressed.check(0x4f)) {    // 199 CTRL+O
             if (fe8 != null) fe8(null);                                            // +0xe8
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x11, st) && untyped FlxG.keys.checkStatusUnsafe(0x53, st)
-            && untyped FlxG.keys.checkStatusUnsafe(0x10, st)) {                                                    // 200 CTRL+S+SHIFT
+        if (untyped FlxG.keys.pressed.check(0x11) && untyped FlxG.keys.justPressed.check(0x53)
+            && untyped FlxG.keys.pressed.check(0x10)) {                                                    // 200 CTRL+S+SHIFT
             if (ff0 != null) ff0(null);                                            // +0xf0
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x0d, st)) {                                                       // 202 ENTER
+        if (untyped FlxG.keys.justPressed.check(0x0d)) {                                                       // 202 ENTER
             if (ff8 != null) ff8(null);                                            // +0xf8
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x1b, st)) {                                                       // 203 ESCAPE
+        if (untyped FlxG.keys.justPressed.check(0x1b)) {                                                       // 203 ESCAPE
             if (fd0 != null) fd0(null);                                            // +0xd0
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(0x11, st) && untyped FlxG.keys.checkStatusUnsafe(0x52, st)) {      // 204 CTRL+R
+        if (untyped FlxG.keys.pressed.check(0x11) && untyped FlxG.keys.justPressed.check(0x52)) {      // 204 CTRL+R
             if (fd8 != null) fd8(null);                                            // +0xd8
         }
     }
