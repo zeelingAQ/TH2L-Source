@@ -311,16 +311,49 @@ class GridNoteObject extends FlxSpriteGroup {
         if (this.f260 == null) throw 'GridNoteObject: missing atlas "editor-ui/notes" in embed assets';  // 467/468 官方串 0x14194bae8(63 B)
     }
 
-    public function makePooledNoteSprite():FlxSprite {
-        return null;
+    // 官方 0x140a792d0 / 2304 B / 15 槽 / 行 473-489：池化音符精灵（走 atlas，不 makeGraphic）
+    public function makePooledNoteSprite():FlxSprite {              // 473（0x1d9）
+        var s:FlxSprite = new FlxSprite();
+        s.scrollFactor.set(0, 0);                                   // 474（0x1da）+0x60 —— 默认 (1,1)，必须清 0
+        s.active = false;                                           // 475（0x1db）vtable 0x130
+        s.antialiasing = false;                                     // 476（0x1dc）vtable 0x300
+        s.origin.set(0, 0);                                         // 477（0x1dd）+0x148 set_x/set_y
+        s.offset.set(0, 0);                                         // 478（0x1de）+0x150
+        s.visible = false;                                          // 479（0x1df）vtable 0x128
+        s.frames = this.f260;                                       // 481（0x1e1）vtable 0x2e8；480 无槽
+        s.animation.addByPrefix("left", "left", 0, false);          // 482（0x1e2）0x14159ac00
+        s.animation.addByPrefix("down", "down", 0, false);          // 483（0x1e3）
+        s.animation.addByPrefix("up", "up", 0, false);              // 484（0x1e4）
+        s.animation.addByPrefix("right", "right", 0, false);        // 485（0x1e5）
+        s.animation.addByPrefix("mine", "mine", 0, false);          // 486（0x1e6）
+        s.animation.play("left", true);                             // 487（0x1e7）0x1415a02e0，Forced=true
+        return s;                                                   // 489（0x1e9）；488 无槽
     }
 
-    public function makePooledSustainBodySprite():FlxSprite {
-        return null;
+    // 官方 0x140a79bd0 / 1024 B / 行 494-501：池化长条体（1×1 makeGraphic，颜色在 refreshVisuals 上）
+    public function makePooledSustainBodySprite():FlxSprite {      // 494（0x1ee）
+        var s:FlxSprite = new FlxSprite();
+        s.makeGraphic(1, 1);                                        // 494 同槽：new 与 makeGraphic 同行（vtable 0x220）
+        s.scrollFactor.set(0, 0);                                   // 495（0x1ef）+0x60
+        s.active = false;                                           // 496（0x1f0）vtable 0x130
+        s.antialiasing = false;                                     // 497（0x1f1）vtable 0x300
+        s.origin.set(0, 0);                                         // 498（0x1f2）+0x148
+        s.offset.set(0, 0);                                         // 499（0x1f3）+0x150
+        s.visible = false;                                          // 500（0x1f4）vtable 0x128
+        return s;                                                   // 501（0x1f5）
     }
 
-    public function makePooledSustainHandleSprite():FlxSprite {
-        return null;
+    // 官方 0x140a79fd0 / 1024 B / 行 506-513：池化长条手柄（与体完全同构）
+    public function makePooledSustainHandleSprite():FlxSprite {    // 506（0x1fa）
+        var s:FlxSprite = new FlxSprite();
+        s.makeGraphic(1, 1);
+        s.scrollFactor.set(0, 0);                                   // 507（0x1fb）
+        s.active = false;                                           // 508（0x1fc）
+        s.antialiasing = false;                                     // 509（0x1fd）
+        s.origin.set(0, 0);                                         // 510（0x1fe）
+        s.offset.set(0, 0);                                         // 511（0x1ff）
+        s.visible = false;                                          // 512（0x200）
+        return s;                                                   // 513（0x201）
     }
 
     public function markDirty(?target:GridNoteObject):Void {   // 官方 288 B
