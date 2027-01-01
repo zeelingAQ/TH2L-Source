@@ -76,11 +76,25 @@ class FPSCounter extends Sprite
 		}
 	}
 
-	// 官方 boot(2,182 B)：boot 期一次性挂到舞台
+	// 官方 boot(2,182 B)：18 次数组扩容 + 9 次释构 + 字符串 "Freak Engine Beta"
+	// ⇒ boot 期一次性组装信息行（引擎名/版本/各指标标签），再挂到舞台
 	public function boot():Void
 	{
-		if (parent == null && FlxG.game != null)
-			FlxG.game.addChild(this);
+		var lines:Array<String> = [];
+		lines.push("Freak Engine Beta");
+		lines.push("FPS: 0");
+		lines.push("Memory: 0 MB");
+		lines.push("Draws: 0");
+		lines.push("Objects: 0");
+		lines.push("State: -");
+		lines.push("Song: -");
+		lines.push("Time: 0");
+		for (i in 0...fields.length)
+		{
+			if (i < lines.length) fields[i].text = lines[i];
+		}
+		layoutFields();
+		if (parent == null && FlxG.game != null) FlxG.game.addChild(this);
 	}
 
 	private override function __enterFrame(deltaTime:Float):Void
