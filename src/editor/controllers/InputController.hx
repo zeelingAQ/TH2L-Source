@@ -355,15 +355,14 @@ class InputController {
     //      |acc|>eps ⇒ f28 = f30 = f28+acc（官方 movups 16B 双写）
     // 152/157: wheel!=0 && !CONTROL ⇒ s=step/12*fc8；|f30-f28|<=eps ⇒ f30=f28；f30 -= wheel*s
     public function _handleScroll(dt:Float):Void {
-        var st = cast f08;
-        var shift:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st);
+                var shift:Bool = untyped FlxG.keys.pressed.check(FlxKey.SHIFT);
         var step = (shift ? 4.0 : 1.0) * 24.0 / Math.max(0.0001, f10);
         var acc = 0.0;
-        var wDown:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.W, st);
-        var ctrl:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st);
+        var wDown:Bool = untyped FlxG.keys.pressed.check(FlxKey.W);
+        var ctrl:Bool = untyped FlxG.keys.pressed.check(FlxKey.CONTROL);
         if (wDown && !ctrl)
             acc -= step * dt;
-        var sDown:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.S, st);
+        var sDown:Bool = untyped FlxG.keys.pressed.check(FlxKey.S);
         if (sDown && !ctrl)
             acc += step * dt;
         if (Math.abs(acc) > 0.0001) {
@@ -372,7 +371,7 @@ class InputController {
             f30 = v;
         }
         var w:Int = FlxG.mouse.wheel;
-        var ctrl2:Bool = untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st);
+        var ctrl2:Bool = untyped FlxG.keys.pressed.check(FlxKey.CONTROL);
         if (w != 0 && !ctrl2) {
             var s = step / 12.0 * fc8;
             if (Math.abs(f30 - f28) <= 0.0001) f30 = f28;
@@ -383,11 +382,10 @@ class InputController {
     // 77.18: 官方 1754 B —— CONTROL 门控（否 ⇒ 早 return）→ Z 门控 → SHIFT 分叉 redo/undo
     // 行 372: f90 的 +0x10 Bool 置 true（脏标记）  行 373: f78.clearSelection()
     public function _handleUndo():Void {
-        var st = cast f08;
-        if (!untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st))
+        if (!untyped FlxG.keys.pressed.check(FlxKey.CONTROL))    // 358 CONTROL 门（pressed）
             return;
-        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.Z, st)) {
-            if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st))
+        if (untyped FlxG.keys.justPressed.check(FlxKey.Z)) {
+            if (untyped FlxG.keys.pressed.check(FlxKey.SHIFT))
                 HistoryController.redo(f70);
             else
                 HistoryController.undo(f70);
@@ -403,18 +401,17 @@ class InputController {
     //   167: f20 = (Float) wheelObj.<+0x14 Int>（movd/cvtd2pd/movsd，非 z！旧版 f20 = z 已订正）
     //   169: Q(_stepZoomPreset(-1))；170: E(_stepZoomPreset(+1))
     public function _handleZoom():Void {
-        var st = cast f08;
         var w:Int = FlxG.mouse.wheel;
-        if (w != 0 && untyped FlxG.keys.checkStatusUnsafe(FlxKey.CONTROL, st)) {
-            var factor = untyped FlxG.keys.checkStatusUnsafe(FlxKey.SHIFT, st) ? 1.06 : 1.12;
+        if (w != 0 && untyped FlxG.keys.pressed.check(FlxKey.CONTROL)) {
+            var factor = untyped FlxG.keys.pressed.check(FlxKey.SHIFT) ? 1.06 : 1.12;
             var z = Math.pow(factor, w) * f18;
             if (fa8 > z) z = fa8;
             if (z > fb0) z = fb0;
             f18 = z;
             f20 = w;
         }
-        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.Q, st)) _stepZoomPreset(-1);
-        if (untyped FlxG.keys.checkStatusUnsafe(FlxKey.E, st)) _stepZoomPreset(1);
+        if (untyped FlxG.keys.justPressed.check(FlxKey.Q)) _stepZoomPreset(-1);
+        if (untyped FlxG.keys.justPressed.check(FlxKey.E)) _stepZoomPreset(1);
     }
 
     // 77.23: 官方 744 B（0x140fe9fb0–0x140fea298）行号锚点 469/471/474/475/476
