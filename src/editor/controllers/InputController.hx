@@ -421,12 +421,14 @@ class InputController {
     //   461: i = floor(i)；f18 = fa0[i]（fa0 是 Dynamic ⇒ 动态取下标 + 越界判 jae）
     //   462: f20 = (double) wheelObj.<+0x14 Int>（与 _handleZoom 167 同一形态）
     public function _stepZoomPreset(dir:Int):Void {
-        var i:Int = dir + _findNearestZoomIndex(f18);
-        var n:Int = fa0.length;
-        if (i < 0) i = 0;
-        if (i > n - 1) i = n - 1;
-        f18 = fa0[i];
-        f20 = FlxG.mouse.wheel;
+        var i:Int = dir + _findNearestZoomIndex(f18);            // 459 lea (%rsi,%rax,1)
+        var lim:Dynamic = fa0.length - 1;                        // 460 官方把 len-1 装箱（0x14169aba0），比较走 __ToDouble
+        untyped {
+            if (i < 0) i = 0;                                    // 460 jns → 否则 0.0
+            if (i > lim) i = lim;                                // 460 comisd/seta 上限夹
+        }
+        f18 = fa0[Std.int(i)];                                   // 461 Std.int(0x14069d790) → movsd (%rax,%rbx,8)
+        f20 = FlxG.mouse.wheel;                                  // 462 (double) wheelObj.<+0x14>
     }
 
     // 1c: 官方 412 B —— 与 applyZoomLerp 同公式，字段对 +0x28/+0x30，速度共用 +0xc0；**返回 Void**（官方无置位返回）
