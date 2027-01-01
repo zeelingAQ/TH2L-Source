@@ -25,8 +25,10 @@ class SelectionController {
         return null;
     }
 
-    public function clearSelection():Dynamic {
-        return null;
+    public function clearSelection():Void {
+        cur = null;
+        count = 0;
+        selected.resize(0);
     }
 
     // 77.47：0x1412c4c10 —— commitBoxSelect(grid, shiftDown:Bool)
