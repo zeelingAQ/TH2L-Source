@@ -47,7 +47,32 @@ class SelectionController {
     }
 
     // 77.47：0x1412c4c10 —— commitBoxSelect(grid, shiftDown:Bool)
-    public function commitBoxSelect(?a:Dynamic, ?shift:Bool):Dynamic {
+    // 78.41：0x1412c4c10（1,547 B）——框选提交。S5 四读已证：lane×2 / step×2
+    // 第一遍只落外框 + 判定骨架，用实测值定 S5 还差多少
+    public function commitBoxSelect(box:Dynamic, shift:Bool):Dynamic {
+        var b:Dynamic = box;
+        var lo = Std.int(untyped b.x);          // S1 两次 Std.int
+        var hi = Std.int(untyped b.y);
+        untyped selected.resize(0);              // S2 先清空
+        if (f70 != null) {
+            var ns = f70.notes;                  // S3/S4
+            var i = 0;
+            while (i < ns.length) {
+                var n = ns[i];
+                ++i;
+                if (n == null) continue;
+                var l = untyped n.lane;          // 读 1
+                if (l == null) continue;
+                var ld:Float = l;
+                var l2 = untyped n.lane;         // 读 2（官方不缓存）
+                var st = untyped n.step;         // 读 3
+                if (st == null) continue;
+                var sd:Float = st;
+                var s2 = untyped n.step;         // 读 4
+                if (Std.int(ld) >= lo && Std.int(sd) <= hi) untyped selected.push(n);
+            }
+        }
+        if (selected.length > 0) { cur = selected[0]; count = selected.length; }
         return null;
     }
 
