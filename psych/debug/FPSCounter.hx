@@ -25,6 +25,8 @@ class FPSCounter extends Sprite
 		this.x = x;
 		this.y = y;
 		currentFPS = 0;
+		// 官方 new(1,296 B) 里 makeField 调用 4 次 ⇒ 四个字段在构造器里建
+		fields = [makeField(14, 0xFFFFFFFF, true), makeField(12, 0xFFB0B0B0), makeField(12, 0xFFB0B0B0), makeField(12, 0xFFB0B0B0)];
 		layoutFields();
 	}
 
@@ -45,7 +47,6 @@ class FPSCounter extends Sprite
 	@:noCompletion private function layoutFields():Void
 	{
 		var yOff = 0.0;
-		fields = [makeField(14, 0xFFFFFFFF, true), makeField(12, 0xFFFFFFFF, false)];
 		for (f in fields)
 		{
 			f.x = 0;
@@ -80,9 +81,11 @@ class FPSCounter extends Sprite
 	// 官方 __default_updateText(3,754 B)：多行文本合成
 	public dynamic function __default_updateText():Void
 	{
-		if (fields.length < 2) return;
+		if (fields.length < 4) return;
 		fields[0].text = 'FPS: ${currentFPS}';
 		fields[1].text = 'Memory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
+		fields[2].text = 'Draws: ${FlxG.drawFramerate}';
+		fields[3].text = 'Time: ${Std.int(haxe.Timer.stamp())}';
 		var col = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5) col = 0xFFFF0000;
 		fields[0].textColor = col;
