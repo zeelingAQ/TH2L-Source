@@ -23,7 +23,8 @@ class GridNoteObject extends FlxSpriteGroup {
     public var f230:Float;             // +0x230 **Float = 0.24**（0x3fceb851eb851eb8，体宽比例）
     public var f238:Float;             // +0x238 **Float = 4.0**（0x4010000000000000，handle 高下界）
     public var f240:Float;             // +0x240 **Float = 1.0**（体高下界）
-    public var f248:Int;               // +0x248 Int = 0（new 里 mov word [rdi+0x248],0）
+    public var f248:Bool;              // +0x248 Bool = false（new 里 mov WORD [rdi+0x248],0 一次清 2 字节）
+    public var f249:Bool;              // +0x249 Bool = false（同上；needsRefresh 与 f2d4 比对）
     public var f250:Map<String,Int>;   // +0x250 = defaultDirectionOffsetsX()（new 行 0x4c）
     public var f258:Map<String,Int>;   // +0x258 = defaultDirectionOffsetsY()（new 行 0x4d）
     public var f260:Dynamic;           // +0x260 note atlas（loadNoteAtlas 落 +0x260）
@@ -288,8 +289,20 @@ class GridNoteObject extends FlxSpriteGroup {
         target.f288 = true;
     }
 
-    public function needsRefresh():Dynamic {
-        return null;
+    public function needsRefresh():Bool {   // 官方 1,504 B / 10 项快照比对
+        if (this.f288) return true;                                        // 置脏
+        if (this.f2d4 != this.f249) return true;
+        if (Math.abs(this.f290 - this.f218.scrollStep) > 0.0001) return true;
+        if (Math.abs(this.f298 - this.f218.zoomY) > 0.0001) return true;
+        if (Math.abs(this.f2c8 - this.f218.viewport.strumLineY) > 0.5) return true;   // 容差 0.5
+        if (this.f2a0 != this.f218.viewport.x) return true;
+        if (this.f218.viewport.y == null) return true;
+        if (this.f2a8 != this.f218.viewport.y) return true;
+        if (this.f2b0 != this.f218.viewport.width) return true;
+        if (this.f2b4 != this.f218.viewport.height) return true;
+        if (this.f2b8 != this.f218.laneCount) return true;
+        if (Math.abs(this.f2c0 - this.f218.laneWidth) > 0.0001) return true;
+        return this.f2d0 != this.f218.snapDivision;
     }
 
     public function new(grid:EditorGrid) {   // 官方 1,003 B / 行槽 0x45,0x44,0x34,0x33,0x32,0x25,0x4a,0x4c,0x4d,0x4e,0x4f
@@ -313,7 +326,8 @@ class GridNoteObject extends FlxSpriteGroup {
         f278 = [];                                        // 0x34（call 0x140012560 = Array create）
         f270 = [];                                        // 0x33
         f268 = [];                                        // 0x32
-        f248 = 0;                                         // mov word [rdi+0x248],0
+        f248 = false;                                     // mov WORD [rdi+0x248],0 ⇒ 0x248/0x249 两个 Bool
+        f249 = false;
         f240 = 1.0;                                       // movabs 0x3ff0000000000000
         f238 = 4.0;                                       // movabs 0x4010000000000000
         f230 = 0.24;                                      // movabs 0x3fceb851eb851eb8
