@@ -28,6 +28,9 @@ class SelectionController {
     public var f58:Int;     // +0x58
     public var f60:Float;   // +0x60 拖拽起点 step
     public var f68:Int;     // +0x68 拖拽起点 lane
+    // 78.28：+0x70 = 构造器第 1 个参数（对象指针）；其 +0x220 是 Array（len@+0x10、base@+0x18）
+    // 已定宿主 = editor.grid.GridNoteObject（该类 +0x220 就是 notes:Array<Dynamic>）
+    public var f70:editor.grid.GridNoteObject;  // +0x70 网格（grid）
 
     public function cancelSustainDrag():Void {
         f28 = false; f29 = false;   // 171
@@ -59,8 +62,14 @@ class SelectionController {
         return null;
     }
 
-    public function selectAll():Dynamic {
-        return null;
+    public function selectAll():Void {
+        selected.resize(0);                        // 69
+        var arr = f70.notes;                       // +0x70 → +0x220
+        for (n in arr) selected.push(n);           // 70
+        if (selected.length > 0) {                 // 72
+            cur = selected[0];                     // 73
+            count = 1;                             // 74
+        }
     }
 
     public function selectNote(?x:Dynamic, ?part:Int):Dynamic {
