@@ -56,7 +56,14 @@ class SelectionController {
         return null;
     }
 
-    public function new() {}
+    // 78.30：官方 new（360 B，`0x1412c4480`）实体顺序 = 建数组→count→cur→f70=param1
+    public function new(g:editor.grid.GridNoteObject):Void {
+        super();
+        selected = [];                 // 0x18 = new Array（call 0x140012560）
+        count = 0;                     // 0x10
+        cur = null;                    // 0x08
+        f70 = g;                       // 0x1f 行：+0x70 = 构造器第 1 个形参
+    }
 
     public function pruneInvalidSelections():Dynamic {
         return null;
