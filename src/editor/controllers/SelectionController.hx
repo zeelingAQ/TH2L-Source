@@ -64,8 +64,17 @@ class SelectionController {
         f70 = g;                       // 0x1f 行：+0x70 = 构造器第 1 个形参
     }
 
-    public function pruneInvalidSelections():Dynamic {
-        return null;
+    public function pruneInvalidSelections():Void {
+        if (f70.notes.indexOf(cur) < 0) {          // 0x74 当前音符失效 → 清选区状态
+            cur = null;
+            count = 0;
+            cancelSustainDrag();
+        }
+        var i = selected.length - 1;               // 0x77 倒序遍历
+        while (i >= 0) {                           // 0x79
+            if (f70.notes.indexOf(selected[i]) < 0) selected.splice(i, 1);  // 0x7a 逐个剔除
+            --i;                                   // 0x7b
+        }
     }
 
     public function selectAll():Void {
