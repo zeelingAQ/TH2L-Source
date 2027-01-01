@@ -99,8 +99,11 @@ class SelectionController {
         }
     }
 
-    public function selectNote(?x:Dynamic, ?part:Int):Dynamic {
-        return null;
+    // 78.38：0x1412c39d0（333 B）——两处落地写：[目标+0x08]=音符实体、[目标+0x10]=Std.int(part)
+    public function selectNote(x:Dynamic, part:Int):Dynamic {
+        cur = x;                 // +0x08
+        count = part;            // +0x10
+        return null;             // [sret]=0
     }
 
     // 78.35：0x1412c5cf0（731 B）——(note:Dynamic, pos:Float)
