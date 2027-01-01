@@ -322,6 +322,29 @@ class InputController {
             if (untyped FlxG.keys.checkStatusUnsafe(0x26, st)) f98.setPlaybackRate(f98.f20 + 0.25);   // 194 UP
             if (untyped FlxG.keys.checkStatusUnsafe(0x28, st)) f98.setPlaybackRate(f98.f20 - 0.25);   // 195 DOWN
         }
+        // 190 / 199–204：六槽是 **Dynamic 函数值**（0x141693810 实证 = hx::Object 的「1 实参 → 包成
+        //   1 元数组转调 __Run(Array)」默认适配器），`rcx=[r14+槽]; rax=[rcx]; rdx=&实参槽; call [rax+0xf0]`
+        //   ⇒ Haxe 写法就是「字段当函数调」，空检查由 hxcpp 自动插入
+        if (untyped FlxG.keys.checkStatusUnsafe(0x56, st) && !untyped FlxG.keys.checkStatusUnsafe(0x11, st)) {   // 190 'V'
+            if (fe0 != null) fe0(null);                                            // +0xe0
+            f48 = 0.15;
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x11, st) && untyped FlxG.keys.checkStatusUnsafe(0x4f, st)) {    // 199 CTRL+O
+            if (fe8 != null) fe8(null);                                            // +0xe8
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x11, st) && untyped FlxG.keys.checkStatusUnsafe(0x53, st)
+            && untyped FlxG.keys.checkStatusUnsafe(0x10, st)) {                                                    // 200 CTRL+S+SHIFT
+            if (ff0 != null) ff0(null);                                            // +0xf0
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x0d, st)) {                                                       // 202 ENTER
+            if (ff8 != null) ff8(null);                                            // +0xf8
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x1b, st)) {                                                       // 203 ESCAPE
+            if (fd0 != null) fd0(null);                                            // +0xd0
+        }
+        if (untyped FlxG.keys.checkStatusUnsafe(0x11, st) && untyped FlxG.keys.checkStatusUnsafe(0x52, st)) {      // 204 CTRL+R
+            if (fd8 != null) fd8(null);                                            // +0xd8
+        }
     }
 
     // 77.17: 官方 2283 B —— 五段逐条反汇编翻译（141/144/145/152/157）
