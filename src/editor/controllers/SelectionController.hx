@@ -18,9 +18,9 @@ class SelectionController {
     public var f20:Dynamic; // +0x20 拖拽目标音符
     public var f28:Bool;    // +0x28 拖拽中（与 f29 同一条 word 写入）
     public var f29:Bool;    // +0x29 拖拽已改脏
-    public var f30:Dynamic; // +0x30 拖拽起点音符
-    public var f38:Dynamic; // +0x38 拖拽原始 step 快照
-    public var f40:Dynamic; // +0x40 拖拽历史条目
+    public var f30:Float;   // +0x30 拖拽起点 step（updateSustainDrag 用 movsd 读）
+    public var f38:Float;   // +0x38 拖拽起点的鼠标基准（delta − f38）
+    public var f40:Float;   // +0x40 已应用的 step（0.0001 死区）
 
     // 77.47：簇 C 直写字段（官方 r12=sel 时就地访问）
     public var f48:Bool;    // +0x48 拖拽中
@@ -32,9 +32,9 @@ class SelectionController {
     public function cancelSustainDrag():Void {
         f28 = false; f29 = false;   // 171
         f20 = null;
-        f30 = null;
-        f38 = null;
-        f40 = null;                 // 177
+        f30 = 0;
+        f38 = 0;
+        f40 = 0;                 // 177
     }
 
     public function clearSelection():Void {
@@ -71,9 +71,17 @@ class SelectionController {
         return null;
     }
 
-    // 77.47：0x1412c5fd0 —— toggleInMultiSelection(x:Dynamic)
-    public function toggleInMultiSelection(?x:Dynamic):Dynamic {
-        return null;
+    public function toggleInMultiSelection(x:Dynamic):Void {
+        var i = selected.indexOf(x);                 // 51
+        if (i >= 0) selected.splice(i, 1);           // 51 命中→移除
+        else selected.push(x);                       // 55 未命中→追加
+        if (selected.length > 0) {                   // 57
+            cur = selected[selected.length - 1];      // 57
+            count = 1;                               // 58
+        } else {
+            cur = null;                              // 63
+            count = 0;
+        }
     }
 
     public function updateSustainDrag():Dynamic {
