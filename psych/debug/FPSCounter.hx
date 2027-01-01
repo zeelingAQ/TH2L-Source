@@ -44,15 +44,35 @@ class FPSCounter extends Sprite
 	}
 
 	// 官方 layoutFields(3,276 B)：逐字段 addChild + 纵向排布
+	// 官方 layoutFields(3,276 B)：样式背景（beginFill/lineStyle/drawRect/endFill）
+	// + 逐字段 textWidth/textHeight 测量（各 8 次）+ visible×4 + 纵向排布
 	@:noCompletion private function layoutFields():Void
 	{
+		var maxW = 0.0;
+		var maxH = 0.0;
+		for (f in fields)
+		{
+			if (f == null) continue;
+			if (!f.visible) f.visible = true;
+			var tw = f.textWidth;
+			if (tw > maxW) maxW = tw;
+			var th = f.textHeight;
+			if (th > maxH) maxH = th;
+		}
+		var g = this.graphics;
+		g.clear();
+		g.beginFill(0x000000, 0.45);
+		g.lineStyle(1, 0xFFFFFF, 0.25);
+		g.drawRect(-4, -4, maxW + 8, maxH * fields.length + 8);
+		g.endFill();
 		var yOff = 0.0;
 		for (f in fields)
 		{
+			if (f == null) continue;
 			f.x = 0;
 			f.y = yOff;
-			yOff += f.height + 2;
-			addChild(f);
+			yOff += f.textHeight + 1;
+			if (f.parent == null) addChild(f);
 		}
 	}
 
