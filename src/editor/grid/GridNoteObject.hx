@@ -2,6 +2,7 @@ package editor.grid;
 
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
+import flixel.math.FlxRect;
 import openfl.geom.Rectangle;
 import backend.assets.AtlasLoader;
 
@@ -406,7 +407,166 @@ class GridNoteObject extends FlxSpriteGroup {
         return (r.y + r.height) >= viewTop && viewBottom >= r.y;
     }
 
-    public function refreshVisuals():Dynamic {
+    // 78.09/78.10：官方 0x140a7af70 / 9,856 B / 2,369 条 / 109 行号槽（槽偏移 [rsp+0x50]，行 219–388）
+    // 控制流只有两个回边：主循环 0x140a7d153、隐藏余量循环 0x140a7d301；其余全直线。
+    // 三个池：体 f270 / 手柄 f278 / 音符 f268，池游标 pi 在循环尾自增（lane 越界 continue 跳过自增）。
+    public function refreshVisuals():Dynamic {                         // 行 219–388
+        var vTop:Float = this.f218.viewport.y;                          // 219（0xdb）
+        var vpH:Float = this.f218.viewport.height;                      // 221
+        var vBot:Float = vTop + vpH;                                    // 223（0xdf）
+        var pps:Float = this.f218.zoomY * this.f218.basePixelsPerStep;   // 224（0xe0）
+        var s0:Float = pps > 0 ? this.f218.scrollStep + (vTop - (this.f218.viewport.y + this.f218.viewport.strumLineY)) / pps : this.f218.scrollStep;   // 225（0xe1）
+        var s1:Float = pps > 0 ? this.f218.scrollStep + (vBot - (this.f218.viewport.y + this.f218.viewport.strumLineY)) / pps : this.f218.scrollStep;   // 225
+        var sLo:Float = (s0 < s1 ? s0 : s1) - 16.0;                     // 无槽（Math.min 内联，0x141800530=16.0）
+        var sHi:Float = (s0 > s1 ? s0 : s1) + 16.0;                      // 无槽 → [rbp-0x20]
+        var i:Int = _lowerBoundStep(sLo);                               // 229（0xe5）
+        var notes:Array<Dynamic> = this.notes;                          // 233（0xe9）
+        var len:Int = notes.length;
+        var pi:Int = 0;                                                 // [rbp-0x30] 池游标
+        while (i < len) {                                               // 236（0xec）循环头 0x140a7b700
+            var n:Dynamic = notes[i];                                   // 236
+            if (n.step > sHi) break;                                    // 237（0xed）jne 0x140a7d159
+            i++;                                                        // 237
+            if (n.lane < 0 || n.lane >= this.f218.laneCount) continue;    // 240（0xf0）两处 continue 口 0x140a7d13f/0x140a7d13b
+            ensurePoolCapacity(pi + 1);                                  // 242（0xf2）[rbp-0x58] = pi+1
+            var body:FlxSprite = this.f270[pi];                          // 243（0xf3）
+            var handle:FlxSprite = this.f278[pi];                        // 244（0xf4）
+            var note:FlxSprite = this.f268[pi];                          // 245（0xf5）末尾清 r15=0
+            computeHeadRect(n, n.lane, this.f228, this.f2d8);            // 247（0xf7）sret → [rbp+0x280]
+            var rx:Float = this.f2d8.x;                                  // 248（0xf8）xmm14
+            var ry:Float = this.f2d8.y;                                  // 249（0xf9）xmm11
+            var rw:Float = this.f2d8.width;                              // 250（0xfa）xmm13
+            var rh:Float = this.f2d8.height;                             // 251（0xfb）xmm12
+            var hasBody:Bool = computeSustainBodyRect(n, this.f2d8, this.f2e0);        // 253（0xfd）
+            body.visible = hasBody && (this.f2e0.y + this.f2e0.height >= vTop) && (vBot >= this.f2e0.y);   // 254
+            if (body.visible) {                                          // 255（0xff）
+                var by:Float = Math.max(this.f2e0.y, vTop);              // 257（0x101）
+                var bbot:Float = Math.min(vBot, this.f2e0.y + this.f2e0.height);   // 258（0x102）xmm6
+                body.x = this.f2e0.x;                                    // 259（0x103）
+                body.y = by;                                             // 260（0x104）
+                body.scale.x = this.f2e0.width;                          // 261（0x105）
+                body.scale.y = Math.max(1.0, bbot - by);                 // 262（0x106）
+                var ln:Int = n.lane;                                     // 263（0x107）Dynamic→Int
+                body.alpha = 0.65;                                       // 0x141834578 = 0.65
+                switch (ln % 4) {                                        // and 0x80000003
+                    case 0: body.color = 0x6A94FF;
+                    case 1: body.color = 0xB586FF;
+                    case 2: body.color = 0x5FC9FF;
+                    default: body.color = 0x7EDCFF;
+                }
+            }
+            if (this.f248) {                                             // 266（0x10a）
+                var hasH:Bool = computeSustainHandleRect(n, this.f2d8, this.f2e8);        // 267（0x10b）
+                handle.visible = hasH && (this.f2e8.y + this.f2e8.height >= vTop) && (vBot >= this.f2e8.y);   // 267/268
+                if (handle.visible) {                                    // 270（0x10e）
+                    var hy:Float = Math.max(this.f2e8.y, vTop);          // 271（0x10f）
+                    var hbot:Float = Math.min(vBot, this.f2e8.y + this.f2e8.height);   // 272（0x110）
+                    handle.x = this.f2e8.x;                              // 273（0x111）
+                    handle.y = hy;                                       // 274（0x112）
+                    handle.scale.x = this.f2e8.width;                    // 275（0x113）
+                    handle.scale.y = Math.max(1.0, hbot - hy);           // 276（0x114）
+                    var lnH:Int = n.lane;                                // 276 块内自取 lane（官方 __GetField "lane"）
+                    handle.alpha = 0.92;                                 // 0x14194bbe8 = 0.92
+                    switch (lnH % 4) {
+                        case 0: handle.color = 0x6A94FF;
+                        case 1: handle.color = 0xB586FF;
+                        case 2: handle.color = 0x5FC9FF;
+                        default: handle.color = 0x7EDCFF;
+                    }
+                }
+            }
+            if (this.f249) {                                             // 281（0x119）像素矩形模式（独占，末尾落到循环尾）
+                if (note.frame == null || note.frameWidth != 1 || note.frameHeight != 1) note.makeGraphic(1, 1);   // 283（0x11b）
+                rw = Math.max(rw, 2.0);                                  // 0x1417fa488 = 2.0
+                rh = Math.max(rh, 2.0);
+                if (ry < vTop) { rh -= vTop - ry; ry = vTop; }           // 上裁剪
+                if (ry + rh > vBot) rh = vBot - ry;                      // 下裁剪
+                note.visible = rh >= 1.0;                                // 297（0x129）
+                if (note.visible) {                                      // 298（0x12a）
+                    note.x = rx;                                         // 300（0x12c）
+                    note.y = ry;                                         // 301（0x12d）
+                    note.scale.x = rw;                                   // 302（0x12e）
+                    note.scale.y = rh;                                   // 303（0x12f）
+                    note.origin.set(0, 0);                               // 304（0x130）FlxBasePoint.set 是 inline ⇒ 两次 setter
+                    note.clipRect = null;                                // 305（0x131）r15=0
+                    var lnP:Int = n.lane;                                // 306 块内自取 lane
+                    note.alpha = 1.0;                                    // 306（0x132）
+                    switch (lnP % 4) {
+                        case 0: note.color = 0xC24B99;
+                        case 1: note.color = 0x00FFFF;
+                        case 2: note.color = 0x12FA05;
+                        default: note.color = 0xF9393F;
+                    }
+                }
+            } else {                                                     // f249=false ⇒ 图集模式（0x140a7c538 起）
+                if (note.frames != this.f260) {                          // 310（0x136）相等判定走 0xa8 助手
+                    note.frames = this.f260;                             // 312（0x138）set_frames 槽 0x2e8
+                    note.animation.addByPrefix("left", "left", 0, false);   // 313（0x139）frameRate 显式 0、looped 显式 false
+                    note.animation.addByPrefix("down", "down", 0, false);   // 314（0x13a）
+                    note.animation.addByPrefix("up", "up", 0, false);       // 315（0x13b）
+                    note.animation.addByPrefix("right", "right", 0, false); // 316（0x13c）
+                    note.animation.addByPrefix("mine", "mine", 0, false);   // 317（0x13d）
+                    note.origin.set(0, 0);                               // 318（0x13e）
+                }
+                var dn:String = switch (Std.int((n.lane : Float) % 4)) {  // 322（0x142）float 取模（fmod）→ Int
+                    case 0: "left";
+                    case 1: "down";
+                    case 2: "up";
+                    default: "right";
+                }
+                if (note.animation.curAnim == null || note.animation.curAnim.name != dn) note.animation.play(dn, true);   // 323/325（0x145）
+                note.origin.set(0, 0);                                   // 326（0x146）
+                var fw:Float = Math.max(1.0, note.frameWidth);           // 330（0x14a）
+                var fh:Float = Math.max(1.0, note.frameHeight);          // 331（0x14b）
+                var sc:Float = Math.max(2.0, Math.min(rw, rh));          // 无槽：min 后抬到 2.0
+                sc = sc / Math.max(fw, fh);                              // 无槽：归一化到帧高
+                var nx:Float = rx + (rw - sc * fw) * 0.5;                // 水平居中（0x1417fccf8 = 0.5）
+                var ny:Float = ry + (rh - sc * fh) * 0.5;                // 垂直居中
+                var dx:Float = 0;                                        // 338（0x152）f250 = 方向 X 偏移表
+                if (this.f250 != null && this.f250.exists(dn)) dx = (this.f250.get(dn) : Float);
+                nx += dx * sc;
+                var dy:Float = 0;                                        // 339（0x153）f258 = 方向 Y 偏移表
+                if (this.f258 != null && this.f258.exists(dn)) dy = (this.f258.get(dn) : Float);
+                ny += dy * sc;
+                var nbot:Float = ny + sc * fh;                           // 无槽：xmm6
+                note.visible = (nbot >= vTop) && (vBot >= ny);           // 342/343（0x156/0x157）
+                if (note.visible) {                                      // 344
+                    note.x = nx;                                         // 345（0x159）
+                    note.y = ny;                                         // 346（0x15a）
+                    note.scale.x = sc;                                   // 347（0x15b）
+                    note.scale.y = sc;                                   // 348（0x15c）
+                    note.color = 0xFFFFFF;                               // 349（0x15d）
+                    if (ny < vTop || nbot > vBot) {                      // 无槽：出视口一侧就按比例裁剪
+                        var t:Float = Math.max(0.0, (vTop - ny) / sc);   // 顶侧裁掉的比例
+                        var b:Float = (vBot - ny) / sc;                  // 底侧比例上限
+                        var vh:Float = Math.max(0.5, Math.min(b, (vBot - ny) / sc) - t);   // 至少留 0.5
+                        note.clipRect = new FlxRect(0, t, fw, vh);       // 355（0x163）0x140c287d0
+                    } else if (note.clipRect != null) {                   // 357（0x165）[sprite+0x180] = clipRect 本体
+                        note.clipRect = null;                            // 358（0x166）
+                    }
+                }
+            }
+            pi++;                                                        // 循环尾 0x140a7d11c
+        }
+        while (pi < this.f284) {                                         // 366（0x16e）隐藏余量池精灵 0x140a7d170
+            this.f268[pi].visible = false;                               // 366
+            this.f270[pi].visible = false;                               // 367（0x16f）
+            this.f278[pi].visible = false;                               // 368（0x170）
+            pi++;
+        }
+        this.f284 = pi;                                                  // 372（0x172）池上界 = 已用数
+        this.f288 = false;                                               // 372 清脏
+        this.f290 = this.f218.scrollStep;                                // 373（0x175）快照：滚动步
+        this.f298 = this.f218.zoomY;                                     // 374（0x176）快照：纵向缩放
+        this.f2a0 = this.f218.viewport.x;                                // 375（0x177）快照：视口 x
+        this.f2a8 = this.f218.viewport.y;                                // 376（0x178）
+        this.f2b0 = Std.int(this.f218.viewport.width);                   // 377（0x179）Dynamic→Int
+        this.f2b4 = Std.int(this.f218.viewport.height);                  // 378（0x17a）
+        this.f2b8 = this.f218.laneCount;                                 // 379（0x17b）
+        this.f2c0 = this.f218.laneWidth;                                 // 380（0x17c）
+        this.f2c8 = this.f218.viewport.strumLineY;                       // 381（0x17d）
+        this.f2d0 = this.f218.snapDivision;                              // 382（0x17e）
+        this.f2d4 = this.f249;                                           // 383（0x17f）末尾字节拷贝
         return null;
     }
 
