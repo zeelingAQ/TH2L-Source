@@ -48,44 +48,36 @@ class FPSCounter extends Sprite
 	// + 逐字段 textWidth/textHeight 测量（各 8 次）+ visible×4 + 纵向排布
 	@:noCompletion private function layoutFields():Void
 	{
-		var entries:Array<Dynamic> = [];
+		var ws:Array<Float> = [];
+		var hs:Array<Float> = [];
 		for (f in fields)
 		{
 			if (f == null) continue;
-			var e:Dynamic = { field: f, w: 0.0, h: 0.0, vis: true };
-			entries.push(e);
+			if (!f.visible) f.visible = true;
+			ws.push(f.textWidth);
+			hs.push(f.textHeight);
 		}
 		var maxW = 0.0;
 		var maxH = 0.0;
-		for (e in entries)
+		for (i in 0...ws.length)
 		{
-			var f:TextField = untyped e.field;
-			if (!f.visible) f.visible = true;
-			var tw = f.textWidth;
-			var th = f.textHeight;
-			untyped e.w = tw;
-			untyped e.h = th;
-			if (tw > maxW) maxW = tw;
-			if (th > maxH) maxH = th;
+			if (ws[i] > maxW) maxW = ws[i];
+			if (hs[i] > maxH) maxH = hs[i];
 		}
 		var g = this.graphics;
 		g.clear();
 		g.beginFill(0x000000, 0.45);
 		g.lineStyle(1, 0xFFFFFF, 0.25);
-		g.drawRect(-4, -4, maxW + 8, maxH * entries.length + 8);
+		g.drawRect(-4, -4, maxW + 8, maxH * hs.length + 8);
 		g.endFill();
 		var yOff = 0.0;
-		for (e in entries)
+		for (i in 0...fields.length)
 		{
-			var f:TextField = untyped e.field;
-			var w:Float = untyped e.w;
-			var h:Float = untyped e.h;
+			var f = fields[i];
+			if (f == null) continue;
 			f.x = 0;
 			f.y = yOff;
-			f.width = (w > maxW ? w : maxW);
-			f.height = (h > 0 ? h : 1);
-			if (!f.visible) f.visible = true;
-			yOff += h + 1;
+			yOff += hs[i] + 1;
 			if (f.parent == null) addChild(f);
 		}
 		this.width = maxW + 8;
