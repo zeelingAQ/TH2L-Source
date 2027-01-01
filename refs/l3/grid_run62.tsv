@@ -1,0 +1,4 @@
+method	ours_ret	official	ratio	判
+update	1228	1488	82.5%	达标（run61 1015 → 13 项独立副本 1228，+213 B）
+hitTestScreen	3861	4800	80.4%	达标（run61 3818 → 每处直取 3861，+43 B）
+needsRefresh	1249	1504	83.1%	达标（回退非 inline 后仍 1249，与 run61 同）
