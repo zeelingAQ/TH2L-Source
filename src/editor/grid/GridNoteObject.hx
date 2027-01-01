@@ -384,12 +384,28 @@ class GridNoteObject extends FlxSpriteGroup {
         return null;
     }
 
-    public function setLaneNoteColor():Dynamic {
-        return null;
+    public function setLaneNoteColor(o:FlxSprite, lane:Int):Void {   // 官方 624 B / 行 590-596 / vtable 0x2c0=alpha 0x2c8=color
+        o.alpha = 1.0;                                              // 0x24e（590）movsd xmm1,1.0 → call [rax+0x2c0]
+        var m:Int = lane % 4;                                       // （591）and 0x80000003 取模
+        switch (m) {                                                // （592）
+            case 0: o.color = 0xC24B99;                             // 0x251（593）
+            case 1: o.color = 0x00FFFF;                             // 0x252（594）
+            case 2: o.color = 0x12FA05;                             // 0x253（595）
+            default: o.color = 0xF9393F;                            // 0x254（596）
+        }
     }
 
-    public function setLaneSustainColor():Dynamic {
-        return null;
+    public function setLaneSustainColor(o:FlxSprite, lane:Int, alpha:Float):Void {   // 官方 656 B / 行 602-608
+        var a:Float = Math.max(0, alpha);                           // maxsd xmm0(0),xmm6
+        if (a > 1.0) a = 1.0;                                       // comisd + 条件 movaps
+        o.alpha = a;                                                // 0x25a（602）
+        var m:Int = lane % 4;                                       // （603）
+        switch (m) {                                                // （604）
+            case 0: o.color = 0x6A94FF;                             // 0x25d（605）
+            case 1: o.color = 0xB586FF;                             // 0x25e（606）
+            case 2: o.color = 0x5FC9FF;                             // 0x25f（607）
+            default: o.color = 0x7EDCFF;                            // 0x260（608）
+        }
     }
 
     public function setNoteSustainSteps(n:Dynamic, owner:GridNoteObject, s:Float):Void {   // 官方 688 B / 行 164-168
