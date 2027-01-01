@@ -254,15 +254,14 @@ class GridNoteObject extends FlxSpriteGroup {
     }
 
     // 官方 4,800 B / 22 槽 / 行 178-214。返回 anon {note, index, part}：part 1=head 2=body 3=handle
+    // 78.06 口径：每处 this.f218.* 直取（不缓存局部 grid），hxcpp 对字段链不做 CSE，缓存会系统性少掉空检查站点
     public function hitTestScreen(x:Float, y:Float, ?out:Dynamic):Dynamic {
-        var grid:EditorGrid = this.f218;                                      // 179
-        var pps:Float = grid.zoomY * grid.basePixelsPerStep;                  // 179 每步像素高
+        var pps:Float = this.f218.zoomY * this.f218.basePixelsPerStep;         // 179 每步像素高
         if (pps <= 0) { out = null; return null; }                            // 180 退化防线：out=null 并返回
-        var vp:Dynamic = grid.viewport;                                       // 181
-        var vTop:Float = vp.y;                                                // 182 视口顶
-        var vBot:Float = vTop + vp.height;                                    // 183 视口底
-        var s0:Float = pps > 0 ? grid.scrollStep + (vTop - (vp.y + vp.strumLineY)) / pps : grid.scrollStep;   // 184
-        var s1:Float = pps > 0 ? grid.scrollStep + (vBot - (vp.y + vp.strumLineY)) / pps : grid.scrollStep;   // 185
+        var vTop:Float = this.f218.viewport.y;                                // 182 视口顶
+        var vBot:Float = this.f218.viewport.y + this.f218.viewport.height;    // 183 视口底
+        var s0:Float = pps > 0 ? this.f218.scrollStep + (vTop - (this.f218.viewport.y + this.f218.viewport.strumLineY)) / pps : this.f218.scrollStep;   // 184
+        var s1:Float = pps > 0 ? this.f218.scrollStep + (vBot - (this.f218.viewport.y + this.f218.viewport.strumLineY)) / pps : this.f218.scrollStep;   // 185
         var sLo:Float = (s0 < s1 ? s0 : s1) - 16.0;                           // 186 步窗下界（Min 内联形态）
         var sHi:Float = (s0 > s1 ? s0 : s1) + 16.0;                           // 187 步窗上界
         var i:Int = _lowerBoundStep(sLo);                                     // 189
@@ -273,9 +272,9 @@ class GridNoteObject extends FlxSpriteGroup {
             var n:Dynamic = notes[idx];                                       // 196
             if (n.step > sHi) break;                                          // 197 越过步窗上界即出循环
             i++;                                                              // 198
-            if (n.lane >= 0 && n.lane < grid.laneCount) {                     // 200 轨道越界剔除
-                var left:Float = vp.x + n.lane * grid.laneWidth;              // 201 与 screenXInLane 同式
-                if (x >= left && x < left + grid.laneWidth) {                 // 201 横向命中
+            if (n.lane >= 0 && n.lane < this.f218.laneCount) {                // 200 轨道越界剔除
+                var left:Float = this.f218.viewport.x + n.lane * this.f218.laneWidth;                        // 201 与 screenXInLane 同式
+                if (x >= left && x < left + this.f218.laneWidth) {            // 201 横向命中
                     computeHeadRect(n, n.lane, this.f228, this.f2d8);          // 203 头矩形 → f2d8
                     var hasBody:Bool = computeSustainBodyRect(n, this.f2d8, this.f2e0);        // 204 体矩形 → f2e0
                     if (this.f248 && computeSustainHandleRect(n, this.f2d8, this.f2e8)) {      // 205 有手柄才测 f2e8
