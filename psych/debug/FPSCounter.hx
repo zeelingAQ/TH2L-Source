@@ -27,6 +27,11 @@ class FPSCounter extends Sprite
 		currentFPS = 0;
 		// 官方 new(1,296 B) 里 makeField 调用 4 次 ⇒ 四个字段在构造器里建
 		fields = [makeField(14, 0xFFFFFFFF, true), makeField(12, 0xFFB0B0B0), makeField(12, 0xFFB0B0B0), makeField(12, 0xFFB0B0B0)];
+		// 官方 new 里 TextField.set_text 调 4 次 ⇒ 构造器就把四行初始文本写进去
+		fields[0].text = "0 / " + FlxG.drawFramerate + " FPS";
+		fields[1].text = "Freak Engine Beta";
+		fields[2].text = flixel.util.FlxStringUtil.formatBytes(memoryMegas);
+		fields[3].text = "Lua GC: N/A";
 		layoutFields();
 	}
 
