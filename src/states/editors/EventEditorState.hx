@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.Discord;
+
 // 反编译骨架（自动生成）：类名与 135 个方法名取自官方 FreakEngine.exe 的反射字符串，
 // 方法体/参数/返回类型未知。本轮目标仅为「结构接线」：类进产物、方法进 StackFrame，
 // 方法体是空桩（return null），不代表行为已对齐；行为对齐属 L3 反编译阶段。
@@ -143,7 +145,7 @@ class EventEditorState extends backend.MusicBeatState {
         rect.makeGraphic(50, 100, 0xFF000000, true, null);
         f180 = rect;
         // 0x13d：Discord 状态（官方 0x13d 段 369 B，参数字符串实测："Event Editor" / "Stage: " + 字段）
-        backend.DiscordClient.changePresence('Event Editor', 'Stage: ' + f128);
+        DiscordClient.changePresence('Event Editor', 'Stage: ' + f128);
         super.create();
     }
 
