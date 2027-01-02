@@ -268,7 +268,9 @@ class EventEditorState extends backend.MusicBeatState {
         return null;
     }
 
-    public function new() {}
+    public function new() {
+        super();
+    }
 
     public function onLoadCancel():Dynamic {
         return null;
