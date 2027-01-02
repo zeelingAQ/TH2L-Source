@@ -140,10 +140,10 @@ class EventEditorState extends backend.MusicBeatState {
         flixel.FlxG.cameras.add(cast cam3);
         // 0x12c / 0x12d：new FlxSprite() -> f180，再 makeGraphic(50,100,0xFF000000,true,false)
         var rect = new flixel.FlxSprite();
-        rect.makeGraphic(50, 100, 0xFF000000, true, false);
+        rect.makeGraphic(50, 100, 0xFF000000, true, null);
         f180 = rect;
         // 0x13d：Discord 状态（官方 0x13d 段 369 B，参数字符串实测："Event Editor" / "Stage: " + 字段）
-        backend.Discord.changePresence('Event Editor', 'Stage: ' + f128);
+        backend.DiscordClient.changePresence('Event Editor', 'Stage: ' + f128);
         super.create();
     }
 
