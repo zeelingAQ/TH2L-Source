@@ -170,12 +170,12 @@ class FPSCounter extends Sprite
 				var o:Dynamic = (i < rows.length) ? rows[i] : null;
 				var lb:String = untyped o.label;
 				var vv:String = untyped o.value;
-				var cc:Int = untyped o.color;
+				var cc:Dynamic = untyped o.color;
 				var lb2:String = untyped o.label;
 				var t = (lb2 != null ? lb2 : "") + ": " + (vv != null ? vv : "N/A");
 				if (lb == null || lb == "") t = (vv != null ? vv : "N/A");
 				if (f.text != t) f.text = t;
-				f.textColor = (cc == null ? 0xFFFFFFFF : cc);
+				f.textColor = (cc == null ? 0xFFFFFFFF : (cc : Int));
 				var vis = f.visible;
 				if (!vis)
 				{
