@@ -15,7 +15,9 @@ class EventEditorState extends backend.MusicBeatState {
 
     // —— 字段按官方偏移命名（语义未定前不改名，78.53 口径）——
     @:noCompletion var f158:Dynamic = null;   // 主相机
-    @:noCompletion var f160:Dynamic = null;   // 副相机
+    @:noCompletion var f160:Dynamic = null;   // 相机2（0x123 构造，0x125 入 FlxG.cameras）
+    @:noCompletion var f168:Dynamic = null;   // 相机3（0x127 构造，0x129 设 zoom，0x12a 入 FlxG.cameras）
+    @:noCompletion var f180:Dynamic = null;   // 0x12c 构造的 sprite 组（0x12d 置黑 0xff000000）
     @:noCompletion var f218:Bool = false;     // 缩放平滑开关
     @:noCompletion var f260:Bool = false;     // sectionHit 相机缩放总闸
     @:noCompletion var f268:Float = 0.0;      // 每 section 缩放步长
@@ -128,9 +130,13 @@ class EventEditorState extends backend.MusicBeatState {
         // 0x122：initPsychCamera() -> this.f158
         f158 = initPsychCamera();
         // 0x123：新相机 -> this.f160，随后 0x125 add(...)
-        var hud = new flixel.FlxCamera(0, 0, flixel.FlxG.width, flixel.FlxG.height, 1.0);
-        f160 = hud;
-        add(cast hud);
+        var cam2 = new flixel.FlxCamera(0, 0, flixel.FlxG.width, flixel.FlxG.height, 1.0);
+        f160 = cam2;
+        flixel.FlxG.cameras.add(cast cam2);
+        // 0x127 / 0x129 / 0x12a：第三台相机（3 个 Bool 置 1 后构造）→ 设 zoom → 入 cameras
+        var cam3 = new flixel.FlxCamera(0, 0, flixel.FlxG.width, flixel.FlxG.height, 1.0);
+        f168 = cam3;
+        flixel.FlxG.cameras.add(cast cam3);
         super.create();
     }
 
