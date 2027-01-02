@@ -74,12 +74,50 @@ class EventEditorState extends backend.MusicBeatState {
     override function beatHit():Void {
         if (f8c == f118) return;
         var c1:Dynamic = f_d0;
-        if (untyped c1.f_d != 0 && f8c == untyped c1.f34c * f2e8 && !StringTools.startsWith(untyped c1.f338, "sing")
-            && untyped c1.f269 == 0 && untyped c1.f250 <= 0) untyped c1.dance();
+        if (c1 != null && untyped c1.f_d != 0) {
+            if (f8c == untyped c1.f34c * f2e8) {
+                if (!StringTools.startsWith(untyped c1.f338, "sing")) {
+                    if (untyped c1.f269 == 0 && untyped c1.f250 <= 0) untyped c1.dance();
+                }
+            }
+        }
         var c2:Dynamic = f_e0;
-        if (f8c == untyped c2.f34c * f2e8 && !StringTools.startsWith(untyped c2.f338, "sing")
-            && untyped c2.f269 == 0 && untyped c2.f250 <= 0) untyped c2.dance();
+        if (c2 != null) {
+            if (f8c == untyped c2.f34c * f2e8) {
+                if (!StringTools.startsWith(untyped c2.f338, "sing")) {
+                    if (untyped c2.f269 == 0 && untyped c2.f250 <= 0) untyped c2.dance();
+                }
+            }
+        }
         super.beatHit();
+    }
+
+    public function boot():Dynamic {
+        return null;
+    }
+
+    public function buildEventsArray():Dynamic {
+        return null;
+    }
+
+    public function callOnLuas():Dynamic {
+        return null;
+    }
+
+    public function captureDefaultCharacterNames():Dynamic {
+        return null;
+    }
+
+    public function changeEventValue():Dynamic {
+        return null;
+    }
+
+    public function clearSongAudioCache():Dynamic {
+        return null;
+    }
+
+    public function clearStage():Dynamic {
+        return null;
     }
 
     override function create():Void {
