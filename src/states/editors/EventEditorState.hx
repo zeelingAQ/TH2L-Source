@@ -7,6 +7,11 @@ package states.editors;
 
 @:keep
 class EventEditorState extends backend.MusicBeatState {
+    @:noCompletion var f8c:Int = 0;            // curBeat（官方 +0x8c）
+    @:noCompletion var f118:Int = 0;           // 上一个已处理的 beat
+    @:noCompletion var f2e8:Int = 0;           // beat→动作换算系数
+    @:noCompletion var f_d0:Dynamic = null;    // 角色 1
+    @:noCompletion var f_e0:Dynamic = null;    // 角色 2
 
     // —— 字段按官方偏移命名（语义未定前不改名，78.53 口径）——
     @:noCompletion var f158:Dynamic = null;   // 主相机
@@ -65,7 +70,26 @@ class EventEditorState extends backend.MusicBeatState {
         return null;
     }
 
+    // 官方 1,085 B：先比 f8c/f118，再对 f_d0 / f_e0 两个角色做同一套判定，最后 super
     override function beatHit():Void {
+        if (f8c == f118) return;
+        var c1:Dynamic = f_d0;
+        if (c1 != null && untyped c1.f_d != 0) {
+            if (f8c == untyped c1.f34c * f2e8) {
+                if (!StringTools.startsWith(untyped c1.f338, "sing")) {
+                    if (untyped c1.f269 == 0 && untyped c1.f250 <= 0) untyped c1.dance();
+                }
+            }
+        }
+        var c2:Dynamic = f_e0;
+        if (c2 != null) {
+            if (f8c == untyped c2.f34c * f2e8) {
+                if (!StringTools.startsWith(untyped c2.f338, "sing")) {
+                    if (untyped c2.f269 == 0 && untyped c2.f250 <= 0) untyped c2.dance();
+                }
+            }
+        }
+        super.beatHit();
     }
 
     public function boot():Dynamic {
