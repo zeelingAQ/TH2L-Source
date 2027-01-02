@@ -20,7 +20,10 @@ class EventEditorState extends backend.MusicBeatState {
     @:noCompletion var f160:Dynamic = null;   // 相机2（0x123 构造，0x125 入 FlxG.cameras）
     @:noCompletion var f168:Dynamic = null;   // 相机3（0x127 构造，0x129 设 zoom，0x12a 入 FlxG.cameras）
     @:noCompletion var f180:Dynamic = null;   // 0x12c 构造的 sprite（0x12d makeGraphic 50x100 黑）
-    @:noCompletion var f128:String = '';      // 0x13d 拼进 "Stage: " 的字符串字段
+    @:noCompletion var f128:String = '';      // 0x13d 拼进 "Stage: " / 0x141 传给 getStageFile
+    @:noCompletion var f120:Dynamic = null;   // 0x141/0x144 的 StageFile
+    @:noCompletion var f410:Dynamic = null;   // 0x137/0x139 的成员（offset 0x410，0x139 置 visible=false）
+    @:noCompletion var f418:Dynamic = null;   // 0x138/0x13a 的成员（offset 0x418，0x13a 置 visible=false）
     @:noCompletion var f218:Bool = false;     // 缩放平滑开关
     @:noCompletion var f260:Bool = false;     // sectionHit 相机缩放总闸
     @:noCompletion var f268:Float = 0.0;      // 每 section 缩放步长
@@ -144,8 +147,21 @@ class EventEditorState extends backend.MusicBeatState {
         var rect = new flixel.FlxSprite();
         rect.makeGraphic(50, 100, 0xFF000000, true, null);
         f180 = rect;
+        // 0x131：f180.scrollFactor.set(20.0, 20.0)（常量 0x141800538=20.0，实测两处）
+        untyped f180.scrollFactor.set(20.0, 20.0);
+        // 0x133：add(f180)
+        add(cast f180);
+        // 0x139 / 0x13a：两个成员置 visible=false（byte +0x70）
+        untyped f410.visible = false;
+        untyped f418.visible = false;
         // 0x13d：Discord 状态（官方 0x13d 段 369 B，参数字符串实测："Event Editor" / "Stage: " + 字段）
         DiscordClient.changePresence('Event Editor', 'Stage: ' + f128);
+        // 0x141 / 0x144：StageFile 兜底（getStageFile(f128) 为 null 时退回 "stage" 并回写 f128）
+        f120 = backend.StageData.getStageFile(f128);
+        if (f120 == null) {
+            f120 = backend.StageData.getStageFile('stage');
+            f128 = 'stage';
+        }
         super.create();
     }
 
