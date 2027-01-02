@@ -6,7 +6,7 @@ package states.editors;
 // 对应清单：refs/exe_names_official.txt / work/missing_classes_methods.tsv
 
 @:keep
-class EventEditorState {
+class EventEditorState extends backend.MusicBeatState {
     public function UIEvent():Dynamic {
         return null;
     }
@@ -55,8 +55,7 @@ class EventEditorState {
         return null;
     }
 
-    public function beatHit():Dynamic {
-        return null;
+    override function beatHit():Void {
     }
 
     public function boot():Dynamic {
@@ -87,8 +86,7 @@ class EventEditorState {
         return null;
     }
 
-    public function create():Dynamic {
-        return null;
+    override function create():Void {
     }
 
     public function createChartGrid():Dynamic {
@@ -99,8 +97,7 @@ class EventEditorState {
         return null;
     }
 
-    public function destroy():Dynamic {
-        return null;
+    override function destroy():Void {
     }
 
     public function destroyEventValueUI():Dynamic {
@@ -445,8 +442,7 @@ class EventEditorState {
         return null;
     }
 
-    public function sectionHit():Dynamic {
-        return null;
+    override function sectionHit():Void {
     }
 
     public function setEditorAnimSpeed():Dynamic {
@@ -497,8 +493,7 @@ class EventEditorState {
         return null;
     }
 
-    public function update():Dynamic {
-        return null;
+    override function update(elapsed:Float):Void {
     }
 
     public function updateCharacterAnimations():Dynamic {
