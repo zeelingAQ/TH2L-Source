@@ -154,34 +154,43 @@ class FPSCounter extends Sprite
 	public dynamic function __default_updateText():Void
 	{
 		if (fields.length < 4) return;
-		var fpsTxt = Std.int(currentFPS) + " / " + FlxG.drawFramerate + " FPS";
-		var banner = "Freak Engine Beta";
-		var memTxt = "Mem: " + flixel.util.FlxStringUtil.formatBytes(memoryMegas);
-		var luaTxt = "Lua GC: N/A";
-		var memNow = cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
-		var luaBytes = cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
-		if (luaBytes > 0) luaTxt = "Lua GC: " + flixel.util.FlxStringUtil.formatBytes(luaBytes);
-		var freeTxt = flixel.util.FlxStringUtil.formatBytes(memNow);
-		var lines:Array<String> = [fpsTxt, banner, memTxt, luaTxt];
-		var col = 0xFFFFFFFF;
-		if (currentFPS < FlxG.drawFramerate * 0.5) col = 0xFFFF0000;
-		else if (currentFPS < FlxG.drawFramerate * 0.9) col = 0xFFFFFF00;
+		var mem = memoryMegas;
+		var rows:Array<Dynamic> = [];
+		rows.push({label: "FPS", value: Std.int(currentFPS) + " / " + FlxG.drawFramerate, color: (currentFPS < FlxG.drawFramerate * 0.5 ? 0xFFFF0000 : (currentFPS < FlxG.drawFramerate * 0.9 ? 0xFFFFFF00 : 0xFFFFFFFF))});
+		rows.push({label: "Engine", value: "Freak Engine Beta", color: 0xFFB0B0B0});
+		rows.push({label: "Mem", value: flixel.util.FlxStringUtil.formatBytes(mem), color: 0xFFB0B0B0});
+		rows.push({label: "Lua GC", value: "N/A", color: 0xFFB0B0B0});
+		var yOff = 0.0;
 		var i = 0;
 		while (i < fields.length)
 		{
 			var f = fields[i];
 			if (f != null)
 			{
-				var v = (i < lines.length) ? lines[i] : freeTxt;
-				if (v == null || v == "") v = "N/A";
-				if (f.text != v) f.text = v;
-				if (i == 0) f.textColor = col else f.textColor = 0xFFFFFFFF;
+				var o:Dynamic = (i < rows.length) ? rows[i] : null;
+				var lb:String = untyped o.label;
+				var vv:String = untyped o.value;
+				var cc:Int = untyped o.color;
+				var lb2:String = untyped o.label;
+				var t = (lb2 != null ? lb2 : "") + ": " + (vv != null ? vv : "N/A");
+				if (lb == null || lb == "") t = (vv != null ? vv : "N/A");
+				if (f.text != t) f.text = t;
+				f.textColor = (cc == null ? 0xFFFFFFFF : cc);
 				var vis = f.visible;
-				if (!vis) f.visible = true;
+				if (!vis)
+				{
+					f.visible = true;
+				}
+				var tw = f.textWidth;
+				var th = f.textHeight;
+				if (tw < 1) f.width = 1 else f.width = tw;
+				if (th < 1) f.height = 1 else f.height = th;
+				f.x = 0;
+				f.y = yOff;
+				yOff += th + 1;
 			}
 			i++;
 		}
-		layoutFields();
 	}
 
 	public dynamic function updateText():Void __default_updateText();
