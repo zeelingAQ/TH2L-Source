@@ -57,6 +57,7 @@ class FPSCounter extends Sprite
 			ws.push(f.textWidth);
 			hs.push(f.textHeight);
 		}
+		var yOff = 0.0;
 		var maxW = 0.0;
 		var maxH = 0.0;
 		for (i in 0...ws.length)
