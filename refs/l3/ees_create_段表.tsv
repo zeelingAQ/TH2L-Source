@@ -1,0 +1,72 @@
+0	0x11d	0	162		Object
+1	0x11f	162	13	clearStoredMemory	
+2	0x120	175	13	clearUnusedMemory	
+3	0x122	188	33	initPsychCamera	
+4	0x123	221	108		
+5	0x124	329	151		Object
+6	0x125	480	103	add	Object
+7	0x127	583	120		
+8	0x128	703	142		Object
+9	0x129	845	80	set_zoom	Object
+10	0x12a	925	116	add	Object
+11	0x12c	1041	94		
+12	0x12d	1135	151		Object
+13	0x12e	1286	82		Object
+14	0x12f	1368	184		Object
+15	0x130	1552	180		Object
+16	0x131	1732	147		Object
+17	0x132	1879	78		Object
+18	0x133	1957	44	add	
+19	0x135	2001	35		
+20	0x136	2036	35		
+21	0x137	2071	147	add	Object
+22	0x138	2218	147	add	Object
+23	0x139	2365	71		Object
+24	0x13a	2436	71		Object
+25	0x13d	2507	369	changePresence	Event Editor|Stage: |details|state|Objec
+26	0x141	2876	68	getStageFile	
+27	0x144	2944	114	getStageFile	stage
+28	0x14b	3058	126	int	
+29	0x14c	3184	151		Object
+30	0x14d	3335	134		Object
+31	0x14e	3469	177		Object
+32	0x14f	3646	44	add	
+33	0x151	3690	127	int	
+34	0x152	3817	147		Object
+35	0x153	3964	134		Object
+36	0x154	4098	177		Object
+37	0x155	4275	44	add	
+38	0x157	4319	16	createChartGrid	
+39	0x158	4335	16	loadCustomEvents	
+40	0x159	4351	16	makeUI	
+41	0x15b	4367	216		
+42	0x15c	4583	211	setFormat	left|Object
+43	0x15d	4794	134		Object
+44	0x15e	4928	183		Object
+45	0x15f	5111	44	add	
+46	0x161	5155	183		
+47	0x162	5338	204	setFormat	Object
+48	0x163	5542	134		Object
+49	0x164	5676	183		Object
+50	0x165	5859	44	add	
+51	0x167	5903	211		
+52	0x168	6114	210	setFormat	Object
+53	0x169	6324	134		Object
+54	0x16a	6458	183		Object
+55	0x16b	6641	44	add	
+56	0x16d	6685	81	set_visible	Object
+57	0x171	6766	218		Object
+58	0x172	6984	77		Object
+59	0x173	7061	166		Object
+60	0x174	7227	83		Object
+61	0x175	7310	171		Object
+62	0x176	7481	134		Object
+63	0x177	7615	183		Object
+64	0x178	7798	44	add	
+65	0x17a	7842	189		Loading Event Editor...
+66	0x17b	8031	224	setFormat	center|Object
+67	0x17c	8255	171		Object
+68	0x17d	8426	134		Object
+69	0x17e	8560	181		Object
+70	0x17f	8741	44	add	
+71	0x181	8785	170	create	
