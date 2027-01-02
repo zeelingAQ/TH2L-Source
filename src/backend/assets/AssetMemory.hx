@@ -7,11 +7,11 @@ package backend.assets;
 
 @:keep
 class AssetMemory {
-    public function clearStoredMemory():Dynamic {
+    public static function clearStoredMemory():Dynamic {
         return null;
     }
 
-    public function clearUnusedMemory():Dynamic {
+    public static function clearUnusedMemory():Dynamic {
         return null;
     }
 

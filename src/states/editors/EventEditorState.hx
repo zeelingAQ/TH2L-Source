@@ -128,7 +128,7 @@ class EventEditorState extends backend.MusicBeatState {
         // 0x122：initPsychCamera() -> this.f158
         f158 = initPsychCamera();
         // 0x123：新相机 -> this.f160，随后 0x125 add(...)
-        var hud = new flixel.FlxCamera(0, 0, FlxG.width, FlxG.height, 1.0);
+        var hud = new flixel.FlxCamera(0, 0, flixel.FlxG.width, flixel.FlxG.height, 1.0);
         f160 = hud;
         add(cast hud);
         super.create();
