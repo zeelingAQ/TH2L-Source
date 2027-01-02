@@ -70,7 +70,6 @@ class FPSCounter extends Sprite
 		g.lineStyle(1, 0xFFFFFF, 0.25);
 		g.drawRect(-4, -4, maxW + 8, maxH * hs.length + 8);
 		g.endFill();
-		var yOff = 0.0;
 		for (i in 0...fields.length)
 		{
 			var f = fields[i];
@@ -160,7 +159,6 @@ class FPSCounter extends Sprite
 		rows.push({label: "Engine", value: "Freak Engine Beta", color: 0xFFB0B0B0});
 		rows.push({label: "Mem", value: flixel.util.FlxStringUtil.formatBytes(mem), color: 0xFFB0B0B0});
 		rows.push({label: "Lua GC", value: "N/A", color: 0xFFB0B0B0});
-		var yOff = 0.0;
 		var i = 0;
 		while (i < fields.length)
 		{
@@ -181,13 +179,6 @@ class FPSCounter extends Sprite
 				{
 					f.visible = true;
 				}
-				var tw = f.textWidth;
-				var th = f.textHeight;
-				if (tw < 1) f.width = 1 else f.width = tw;
-				if (th < 1) f.height = 1 else f.height = th;
-				f.x = 0;
-				f.y = yOff;
-				yOff += th + 1;
 			}
 			i++;
 		}
