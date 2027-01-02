@@ -155,11 +155,13 @@ class FPSCounter extends Sprite
 	{
 		if (fields.length < 4) return;
 		var mem = memoryMegas;
+		var luaBytes = cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
+		var col = (currentFPS < FlxG.drawFramerate * 0.5 ? 0xFFFF0000 : (currentFPS < FlxG.drawFramerate * 0.9 ? 0xFFFFFF00 : 0xFFFFFFFF));
 		var rows:Array<Dynamic> = [];
-		rows.push({label: "FPS", value: Std.int(currentFPS) + " / " + FlxG.drawFramerate, color: (currentFPS < FlxG.drawFramerate * 0.5 ? 0xFFFF0000 : (currentFPS < FlxG.drawFramerate * 0.9 ? 0xFFFFFF00 : 0xFFFFFFFF))});
-		rows.push({label: "Engine", value: "Freak Engine Beta", color: 0xFFB0B0B0});
-		rows.push({label: "Mem", value: flixel.util.FlxStringUtil.formatBytes(mem), color: 0xFFB0B0B0});
-		rows.push({label: "Lua GC", value: "N/A", color: 0xFFB0B0B0});
+		rows.push({value: Std.int(currentFPS) + " / " + FlxG.drawFramerate + " FPS", color: col});
+		rows.push({value: "Freak Engine Beta", color: 0xFFB0B0B0});
+		rows.push({value: flixel.util.FlxStringUtil.formatBytes(mem), color: 0xFFB0B0B0});
+		rows.push({value: "Lua GC: " + (luaBytes > 0 ? flixel.util.FlxStringUtil.formatBytes(luaBytes) : "N/A"), color: 0xFFB0B0B0});
 		var i = 0;
 		while (i < fields.length)
 		{
@@ -167,13 +169,10 @@ class FPSCounter extends Sprite
 			if (f != null)
 			{
 				var o:Dynamic = (i < rows.length) ? rows[i] : null;
-				var lb:String = untyped o.label;
 				var vv:String = untyped o.value;
+				var vv2:String = untyped o.value;
 				var cc:Dynamic = untyped o.color;
-				var lb2:String = untyped o.label;
-				var t = (lb2 != null ? lb2 : "") + ": " + (vv != null ? vv : "N/A");
-				if (lb == null || lb == "") t = (vv != null ? vv : "N/A");
-				if (f.text != t) f.text = t;
+				f.text = (vv != null ? vv : (vv2 != null ? vv2 : "N/A"));
 				f.textColor = (cc == null ? 0xFFFFFFFF : (cc : Int));
 				var vis = f.visible;
 				if (!vis)
@@ -183,6 +182,7 @@ class FPSCounter extends Sprite
 			}
 			i++;
 		}
+		layoutFields();
 	}
 
 	public dynamic function updateText():Void __default_updateText();
