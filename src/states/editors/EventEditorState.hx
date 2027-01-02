@@ -7,6 +7,16 @@ package states.editors;
 
 @:keep
 class EventEditorState extends backend.MusicBeatState {
+
+    // —— 字段按官方偏移命名（语义未定前不改名，78.53 口径）——
+    @:noCompletion var f158:Dynamic = null;   // 主相机
+    @:noCompletion var f160:Dynamic = null;   // 副相机
+    @:noCompletion var f218:Bool = false;     // 缩放平滑开关
+    @:noCompletion var f260:Bool = false;     // sectionHit 相机缩放总闸
+    @:noCompletion var f268:Float = 0.0;      // 每 section 缩放步长
+    @:noCompletion var f490:Bool = false;
+    @:noCompletion var f491:Bool = false;
+    @:noCompletion static var f_static:Dynamic = null;
     public function UIEvent():Dynamic {
         return null;
     }
@@ -444,7 +454,20 @@ class EventEditorState extends backend.MusicBeatState {
         return null;
     }
 
+    // 官方 674 B：相机缩放两段（f268*0.015 / f268*0.03，门槛 1.35）+ moveCameraSection 三闸 + super
     override function sectionHit():Void {
+        if (f260) {
+            var cam1:Dynamic = f158;
+            if (cam1 != null && untyped cam1.zoom < 1.35) {
+                if (f218) {
+                    untyped cam1.zoom = f268 * 0.015 + untyped cam1.zoom;
+                    var cam2:Dynamic = f160;
+                    if (cam2 != null) untyped cam2.zoom = f268 * 0.03 + untyped cam2.zoom;
+                }
+            }
+        }
+        if (f490 && !f491 && f_static != null) moveCameraSection();
+        super.sectionHit();
     }
 
     public function setEditorAnimSpeed():Dynamic {
