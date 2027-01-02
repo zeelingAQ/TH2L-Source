@@ -73,15 +73,51 @@ class EventEditorState extends backend.MusicBeatState {
     // 官方 1,085 B：先比 f8c/f118，再对 f_d0 / f_e0 两个角色做同一套判定，最后 super
     override function beatHit():Void {
         if (f8c == f118) return;
-        if (f_d0 != null && untyped f_d0.f_d != 0 && f8c == untyped f_d0.f34c * f2e8) {
-            if (!StringTools.startsWith(untyped f_d0.f338, "sing") && untyped f_d0.f269 == 0 && untyped f_d0.f250 <= 0)
-                untyped f_d0.dance();
+        var c1:Dynamic = f_d0;
+        if (c1 != null && untyped c1.f_d != 0) {
+            if (f8c == untyped c1.f34c * f2e8) {
+                if (!StringTools.startsWith(untyped c1.f338, "sing")) {
+                    if (untyped c1.f269 == 0 && untyped c1.f250 <= 0) untyped c1.dance();
+                }
+            }
         }
-        if (f_e0 != null && f8c == untyped f_e0.f34c * f2e8) {
-            if (!StringTools.startsWith(untyped f_e0.f338, "sing") && untyped f_e0.f269 == 0 && untyped f_e0.f250 <= 0)
-                untyped f_e0.dance();
+        var c2:Dynamic = f_e0;
+        if (c2 != null) {
+            if (f8c == untyped c2.f34c * f2e8) {
+                if (!StringTools.startsWith(untyped c2.f338, "sing")) {
+                    if (untyped c2.f269 == 0 && untyped c2.f250 <= 0) untyped c2.dance();
+                }
+            }
         }
         super.beatHit();
+    }
+
+    public function boot():Dynamic {
+        return null;
+    }
+
+    public function buildEventsArray():Dynamic {
+        return null;
+    }
+
+    public function callOnLuas():Dynamic {
+        return null;
+    }
+
+    public function captureDefaultCharacterNames():Dynamic {
+        return null;
+    }
+
+    public function changeEventValue():Dynamic {
+        return null;
+    }
+
+    public function clearSongAudioCache():Dynamic {
+        return null;
+    }
+
+    public function clearStage():Dynamic {
+        return null;
     }
 
     override function create():Void {
