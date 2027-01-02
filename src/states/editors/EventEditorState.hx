@@ -120,7 +120,18 @@ class EventEditorState extends backend.MusicBeatState {
         return null;
     }
 
+    // 官方 9,135 B / 72 段 / 源行 0x11d–0x181（285–385）。本版落 4 段（0x11f–0x124），其余见台账 78.56 段表
     override function create():Void {
+        // 0x11f / 0x120
+        backend.assets.AssetMemory.clearStoredMemory();
+        backend.assets.AssetMemory.clearUnusedMemory();
+        // 0x122：initPsychCamera() -> this.f158
+        f158 = initPsychCamera();
+        // 0x123：新相机 -> this.f160，随后 0x125 add(...)
+        var hud = new flixel.FlxCamera(0, 0, FlxG.width, FlxG.height, 1.0);
+        f160 = hud;
+        add(cast hud);
+        super.create();
     }
 
     public function createChartGrid():Dynamic {
